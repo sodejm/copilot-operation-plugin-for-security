@@ -164,3 +164,80 @@ def no_duplicate(remote, retried):
     assert retried["result"]["state"] == "uncertain"
     assert len(remote["calls"]) == 1
     assert remote["approvals"].get_authorization(remote["authorization"].authorization_id).status == "consumed"
+
+
+@when("cancellation reaches the remote journal before delayed admission", target_fixture="cancelled")
+def cancel_before_admission(remote):
+    from tests.test_operation_runs import call
+
+    remote["store"].claim(remote["run_id"], authorization_id=remote["authorization"].authorization_id)
+    return call(remote["service"], "cops.run.cancel", {"run_id": remote["run_id"]})
+
+
+@then("authenticated cancellation prevents worker dispatch")
+def cancelled_without_dispatch(remote, cancelled):
+    from cops.execution.remote_runs import RemoteRunError
+
+    record = cancelled["result"]
+    assert record["state"] == "cancelled"
+    proof = record["remote_observation"]
+    assert proof["attestation"]["mac"]
+    assert proof["observation"]["cancellation_requested"] is True
+    assert proof["observation"]["dispatch_started"] is False
+    runtime = remote["state"].runtime
+    with pytest.raises(RemoteRunError, match="remote_execution_not_repeatable"):
+        runtime.journal.admit(proof["observation"]["binding"], runtime.principal)
+    assert remote["calls"] == []
+
+
+@when("the remote journal is replaced before cancellation")
+def replace_before_cancel(remote, tmp_path):
+    from cops.execution.remote_runs import RemoteRunJournal, RemoteRunService
+    from tests.test_operation_runs import call
+
+    runtime = remote["state"].runtime
+    replacement = tmp_path / "replacement"
+    replacement.mkdir(mode=0o700)
+    remote["state"].runtime = RemoteRunService(RemoteRunJournal(replacement / "runs.sqlite3"), runtime.worker,
+                                             runtime.host, runtime.worker_identity, runtime.principal)
+    result = call(remote["service"], "cops.run.cancel", {"run_id": remote["run_id"]})
+    assert result["error"]["code"] == "remote_ledger_changed"
+
+
+@then("the run stays uncertain with cancellation intent and cannot retry")
+def cancelled_replacement_uncertain(remote):
+    from tests.test_operation_runs import call
+
+    result = call(remote["service"], "cops.run.resume", {"run_id": remote["run_id"]})
+    assert result["result"]["state"] == "uncertain"
+    assert result["result"]["cancellation_requested"] is True
+    assert remote["calls"] == []
+
+
+@when("the running pure attempt is cancelled and its lease expires")
+def expire_cancelled_pure(runtime_service, accepted):
+    store = runtime_service._runtime().store
+    store.clock = lambda: 100.0
+    run_id = accepted["result"]["run_id"]
+    store.claim(run_id)
+    store.cancel(run_id)
+    store.clock = lambda: 10**12
+
+
+@then("recovery cancels the pure attempt without another handler call")
+def no_pure_retry(runtime_service, accepted, monkeypatch):
+    from tests.test_operation_runs import call
+
+    calls = []
+
+    def forbidden(*args, **kwargs):
+        calls.append(True)
+        raise AssertionError("cancelled work dispatched")
+
+    monkeypatch.setattr(runtime_service, "_dispatch", forbidden)
+    result = call(runtime_service, "cops.run.resume", {"run_id": accepted["result"]["run_id"]})
+    assert result["result"]["state"] == "cancelled"
+    assert result["result"]["attempt"] == 1
+    assert result["result"]["operation_result"] is None
+    assert result["result"]["evidence_refs"] == []
+    assert calls == []

@@ -196,7 +196,12 @@ class RunStore:
             if self.clock() < record["lease_expires_at"]:
                 raise OperationError("run_busy")
             if record["state"] == "running":
-                record["state"] = "uncertain" if record["controlled"] else "queued"
+                if record["controlled"]:
+                    record["state"] = "uncertain"
+                elif record["cancellation_requested"]:
+                    record.update(state="cancelled", operation_result=None, evidence_refs=[], recovery_actions=[])
+                else:
+                    record["state"] = "queued"
             record.update(lease_token=None, lease_expires_at=None, lease_until=None)
             if record["controlled"]:
                 record["recovery_actions"] = ["reconcile_worker_effects"]
@@ -210,23 +215,24 @@ class RunStore:
     def claim(self, run_id, *, authorization_id=None, retry=False):
         with self._transaction() as connection:
             record = self._recover(connection, self._read(connection, run_id))
-            if record["state"] in TERMINAL:
-                raise OperationError("run_terminal")
-            if record["state"] == "uncertain" and not retry:
-                raise OperationError("recovery_required")
-            if authorization_id is not None:
-                alias(authorization_id)
-                if record["authorization_id"] not in {None, authorization_id}:
-                    raise OperationError("run_binding_changed")
-                owner = connection.execute("SELECT run_id FROM authorizations WHERE id=?", (authorization_id,)).fetchone()
-                if owner is not None and owner[0] != run_id:
-                    raise OperationError("authorization_replayed")
-                connection.execute("INSERT OR IGNORE INTO authorizations VALUES (?,?)", (authorization_id, run_id))
-                record["authorization_id"] = authorization_id
-            record.update(state="running", attempt=record["attempt"] + 1, lease_token=uuid.uuid4().hex,
-                          lease_expires_at=self.clock() + self.lease_seconds,
-                          lease_until=self.clock() + self.lease_seconds)
-            return self._write(connection, record)
+            if record["state"] not in TERMINAL:
+                if record["state"] == "uncertain" and (not retry or record["cancellation_requested"]):
+                    raise OperationError("recovery_required")
+                if authorization_id is not None:
+                    alias(authorization_id)
+                    if record["authorization_id"] not in {None, authorization_id}:
+                        raise OperationError("run_binding_changed")
+                    owner = connection.execute("SELECT run_id FROM authorizations WHERE id=?", (authorization_id,)).fetchone()
+                    if owner is not None and owner[0] != run_id:
+                        raise OperationError("authorization_replayed")
+                    connection.execute("INSERT OR IGNORE INTO authorizations VALUES (?,?)", (authorization_id, run_id))
+                    record["authorization_id"] = authorization_id
+                record.update(state="running", attempt=record["attempt"] + 1, lease_token=uuid.uuid4().hex,
+                              lease_expires_at=self.clock() + self.lease_seconds,
+                              lease_until=self.clock() + self.lease_seconds)
+                return self._write(connection, record)
+        # Commit any terminal recovery before rejecting the new claim.
+        raise OperationError("run_terminal")
 
     def finish(self, run_id, lease_token, state, result=None, error=None, evidence_refs=None):
         if result is not None and len(encode(result)) > MAX_BYTES // 2:
@@ -260,7 +266,14 @@ class RunStore:
             if expected_authorization != record["authorization_id"]:
                 raise OperationError("run_binding_changed")
             if record["state"] in TERMINAL:
-                return record
+                prior = (record["remote_observation"] or {}).get("observation")
+                if (record["state"] == "cancelled" and prior and observation is not None
+                        and prior["store_id"] != observation["observation"]["store_id"]):
+                    # Cancellation proves no dispatch only in the observed store,
+                    # unlike a completed result proving that execution occurred.
+                    record["state"] = "uncertain"
+                else:
+                    return record
             if observation is not None:
                 current = observation["observation"]
                 prior = (record["remote_observation"] or {}).get("observation")

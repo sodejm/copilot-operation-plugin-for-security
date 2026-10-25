@@ -68,8 +68,11 @@ Pure ad hoc calls remain stateless and do not require this configuration.
   forbidden. Run records bind the operation declaration and accepted inputs.
 - `cops.run.resume` atomically claims one attempt, releases the database lock, then
   dispatches. `status`, `cancel`, and `recover` are separate calls. Persisted leases
-  prevent concurrent admission. An expired pure attempt may be retried; an expired
-   controlled attempt becomes `uncertain` and cannot be automatically replayed.
+  prevent concurrent admission. An expired uncancelled pure attempt may be retried;
+  an expired pure attempt with cancellation intent becomes terminal `cancelled`,
+  clears its lease and suppresses payload/evidence without another handler call.
+  An expired controlled attempt remains `uncertain`, even with cancellation intent,
+  and cannot be automatically replayed.
   No lease expiration proves that a remote process stopped.
 - Queued cancellation is terminal. Running cancellation is a request, not proof of
   termination or rollback. Pure cancelled results are suppressed. A verified remote
@@ -88,7 +91,10 @@ Pure ad hoc calls remain stateless and do not require this configuration.
    protocol. Only verified completion or verified cancellation before dispatch can
    resolve uncertainty. A fresh `not_found` is not a result: exact resume is allowed
    only under the lifecycle specification's immutable binding and one-use authority
-   guarantees. Free text and peer results cannot clear uncertainty.
+   guarantees. Cancellation tombstones are bounded to their remote journal, not
+   proof about historical effects in a replaced store. Changed-store evidence
+   preserves uncertainty and cancellation-requested runs cannot retry.
+   Free text and peer results cannot clear uncertainty.
 - State is owner-only POSIX SQLite in an owner-only directory, with no-follow
   directory/file checks, bounded documents, row count and reserved output capacity.
   Unsupported platforms fail closed for persistence; existing pure tools remain

@@ -87,6 +87,8 @@ def test_not_found_and_duplicate_authorization_cannot_dispatch(tmp_path):
     envelope = _envelope(_plan())
     binding = execution_binding(envelope)
     assert runtime.journal.observe(binding, "relay-1")["state"] == "not_found"
+    with runtime.journal._transaction() as connection:
+        assert connection.execute("SELECT count(*) FROM remote_runs").fetchone()[0] == 0
     execute(runtime, envelope)
     another = dict(envelope, request_id=str(uuid.uuid4()))
     with pytest.raises(RemoteRunError):

@@ -41,3 +41,21 @@ Feature: Progressive headless workbench requests
     Then authenticated not-found leaves the run uncertain
     When the harness resumes the exact immutable execution
     Then consumed authority prevents duplicate effects and uncertainty remains
+
+  Scenario: Cancellation before remote admission fences delayed execution
+    Given an authority-backed remote lifecycle runtime
+    When cancellation reaches the remote journal before delayed admission
+    Then authenticated cancellation prevents worker dispatch
+
+  Scenario: A replacement journal cannot cancel historical effects
+    Given an authority-backed remote lifecycle runtime
+    When a controlled attempt expires before remote dispatch
+    Then authenticated not-found leaves the run uncertain
+    When the remote journal is replaced before cancellation
+    Then the run stays uncertain with cancellation intent and cannot retry
+
+  Scenario: Cancelled pure work is not retried after lease expiry
+    Given a private local operation runtime
+    When the harness durably accepts a sample task
+    When the running pure attempt is cancelled and its lease expires
+    Then recovery cancels the pure attempt without another handler call

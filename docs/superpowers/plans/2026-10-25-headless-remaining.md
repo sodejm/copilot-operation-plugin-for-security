@@ -105,3 +105,30 @@ Recovery preserves unresolved local/remote journals and independent authority
 history. A local code revert cannot undo provider effects. The checkpoint covers
 phase-1 runtime/lifecycle paths; the remaining intentional pilot work stays local
 and is not an independently shippable, clean-tree release claim.
+
+## Parent-approved phase-1 cancellation follow-up
+
+Persist cancel-before-admission as a full-binding/principal cancelled tombstone in
+the existing remote journal schema. Use the admission IMMEDIATE transaction for
+atomic arbitration, retain idempotent matching cancellation and deny mismatches.
+Reserve the authorization ID and count tombstones against the existing 256-row cap;
+capacity failure must not acknowledge successful remote cancellation. Keep status
+not-found non-persistent and running/completed observations truthful.
+
+A tombstone proves cancellation only within its journal, not historical effects in
+an undetected replacement. Later changed-store evidence preserves local uncertainty;
+never retry a cancellation-requested run. Recover an expired cancelled pure lease
+to terminal cancelled without another handler call, clear its lease and suppress
+payload/evidence. Preserve uncancelled pure retry and controlled uncertainty.
+Direct claim rejection must commit terminal recovery rather than roll it back.
+
+Regress both transaction orderings using deterministic coordination, delayed
+execution, authenticated observations, reopen, repeats, binding/principal conflicts,
+authorization reservation, capacity failure, status-only absence, recover/resume/
+direct claim and late results. Update the lifecycle/headless specifications,
+executable Gherkin and operations/security documentation. Run focused tests,
+`make check-headless PYTHON=.venv/bin/python`, `make check PYTHON=.venv/bin/python`,
+scoped lint/documentation/private-data checks, then create a new scoped signed
+checkpoint without amending the previous one. Independent human review and native/
+live qualification remain pending. Preserve the unrelated pilot work and journals;
+a code revert cannot undo historical effects or clear persisted cancellation intent.

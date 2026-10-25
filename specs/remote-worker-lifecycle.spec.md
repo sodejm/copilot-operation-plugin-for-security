@@ -30,6 +30,14 @@ No remote MCP listener, provider provisioning or approval issuer is introduced.
   terminates/reaps its own process group and suppresses captured output. Stop later
   steps and perform only existing ownership/plan-authorized cleanup. No caller can
   signal a supplied PID. Non-idempotent interrupted effects remain uncertain.
+- A cancel query for an absent exact binding persists a `cancelled` tombstone with
+  its full binding and principal, `dispatch_started=false` and cancellation intent.
+  Tombstone insertion and admission serialize in the same IMMEDIATE transaction;
+  whichever wins, cancellation accepted before begin prevents dispatch. Matching
+  repeats are idempotent; mismatched binding/principal cannot mutate the row.
+  Tombstones reserve authorization IDs and count toward the 256-row journal cap.
+  At capacity cancellation fails closed, without acknowledging persisted intent.
+  Status-only not-found observations never insert a row.
 - Control responses are supervisor-attested under a separate schema/domain, binding
   the complete query, fresh nonce, observation, store identity, incarnation and
   revision. Existing execution attestation remains unchanged. Same relay UID/GID is
@@ -46,6 +54,10 @@ No remote MCP listener, provider provisioning or approval issuer is introduced.
 - Only authenticated matching terminal observations may resolve local uncertainty.
   Deny stale revisions, changed stores, substituted worker/plan/auth IDs and invalid
   receipts. Not-found, running, interrupted and transport failure cannot clear it.
+- A cancellation tombstone proves cancellation only within its journal. Changed-store
+  evidence preserves uncertainty, including after an earlier tombstone; it cannot
+  establish cancellation of historical effects in a missing/replaced journal.
+  A run with persisted cancellation intent is never retried.
 - Resume may retry after a fresh matching `not_found` only with the original run,
   plan, worker, deployment and authorization binding, through the trusted SSH
   dispatcher whose worker atomically consumes one-use authority before provider

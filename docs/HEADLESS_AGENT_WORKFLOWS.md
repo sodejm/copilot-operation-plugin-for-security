@@ -113,7 +113,10 @@ Changed semantic input conflicts. Terminal results are returned without reexecut
 
 SQLite admission fences competing processes with a private attempt token and a
 120-second lease. Execution happens outside the database transaction. An expired
-pure attempt can be recovered and retried. A still-active lease reports `run_busy`;
+uncancelled pure attempt can be recovered and retried. A pure attempt with persisted
+cancellation intent becomes terminal `cancelled` on expiry, clears its lease and
+suppresses payload/evidence without another handler call. Controlled expiry remains
+uncertain even when cancellation was requested. A still-active lease reports `run_busy`;
 lease expiration is not proof that a process stopped. Queued cancellation is
 terminal; running cancellation is a request. Pure results arriving after requested
 cancellation are suppressed. A verified worker result is retained even if a
@@ -173,7 +176,22 @@ second effect and the local run stays uncertain. Changing authorization IDs is n
 a recovery mechanism. A changed previously observed store blocks this retry.
 
 `cancel` first persists local intent, then forwards an authenticated request for an
-admitted controlled run. It does not accept a PID or promise rollback. The remote
+admitted controlled run. If the query arrives before remote admission, the journal
+atomically persists a cancelled tombstone with the full binding and relay principal;
+later exact admission cannot dispatch. Matching cancels are idempotent, while changed
+bindings/principals cannot mutate it. Tombstones reserve authorization IDs and count
+toward the same 256-row cap as admissions. Capacity exhaustion rejects cancellation
+without acknowledging durable remote intent; local cancellation intent remains.
+Status-only not-found never creates a tombstone. No schema migration is needed;
+the existing remote journal schema retains these rows across restart.
+
+A tombstone proves cancellation only within that journal, not absence of historical
+effects in an undetected replacement. Later changed-store evidence preserves local
+uncertainty, even after an earlier tombstone. Never retry a cancellation-requested
+run. Preserve and independently inspect historical journals and authority records;
+do not replace them as a recovery shortcut.
+
+Cancellation does not accept a PID or promise rollback. The remote
 execution loop owns process-group termination, later-step suppression and existing
 ownership-bound cleanup. A separate control process stays responsive without
 threads around subprocess resource-limit setup; it has no execution worker.

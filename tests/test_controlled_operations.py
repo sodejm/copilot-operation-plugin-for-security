@@ -105,14 +105,23 @@ def test_binding_change_and_untrusted_plan_fields_fail_before_dispatch(tmp_path)
     assert approvals.get_authorization(authorization.authorization_id).status == "approved"
 
 
-def test_controlled_lease_recovery_cannot_replay(tmp_path):
+@pytest.mark.parametrize("cancel", [False, True])
+def test_controlled_lease_recovery_cannot_replay(tmp_path, cancel):
     service, store, backend, approvals, authorization, calls = setup(tmp_path)
     clock = [100.0]
     store.clock = lambda: clock[0]
     run_id = call(service, "cops.controlled.submit", {"plan_ref": "sample-plan"})["result"]["run_id"]
     store.claim(run_id, authorization_id=authorization.authorization_id)
+    if cancel:
+        store.cancel(run_id)
     clock[0] = 1000
     assert store.recover(run_id)["state"] == "uncertain"
+    assert store.get(run_id)["cancellation_requested"] is cancel
+    if cancel:
+        from cops.operations.contracts import OperationError
+
+        with pytest.raises(OperationError, match="recovery_required"):
+            store.claim(run_id, retry=True)
     assert call(service, "cops.run.resume", {"run_id": run_id})["result"]["state"] == "uncertain"
     assert calls == []
 

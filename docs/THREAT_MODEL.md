@@ -82,6 +82,23 @@ control process serves exact-schema status/cancel requests. Domain-separated
 attestations bind a fresh nonce and the complete query/observation. No supplied PID,
 path, result override or process-global worker registry crosses that boundary.
 
+Pre-admission cancellation inserts a full-binding/principal cancelled tombstone in
+the existing journal schema under the same IMMEDIATE transaction as admission.
+This closes the cancel-first/delayed-admission race; admission-first cancellation
+still fences begin. Matching repeats are idempotent and mismatches cannot mutate
+the record. Tombstones reserve authorization IDs, consume the existing 256-row cap
+and survive restart. Capacity exhaustion fails closed without claiming successful
+remote cancellation; status-only absence remains non-persistent. An authenticated
+relay principal can exhaust this bounded journal, so retention and availability
+remain operator responsibilities; no anti-replay rows are automatically evicted.
+
+Tombstones prove cancellation only in their journal. They cannot prove absence of
+historical effects after undetected journal replacement. Later changed-store
+evidence preserves local uncertainty, including after a prior cancelled observation;
+cancellation-requested runs cannot retry. A cancelled expired pure lease terminalizes
+without another handler call and suppresses payload/evidence. Controlled expiry
+remains uncertain and running/completed worker outcomes remain truthful.
+
 Abuse cases: forge absence after a lost reply, replace a remote journal, replay an
 older revision, swap authority during retry, race cancellation/reconciliation with
 original delivery, or make a control service inherit execution capability. Local
@@ -102,7 +119,10 @@ Validation: `test_remote_reconciliation.py`, `test_remote_run_status.py`,
 `test_remote_run_cancellation.py`, run/controlled tests and headless Gherkin cover
 pre-dispatch exact retry, lost reply plus replaced journal after real consumption,
 changed store, invalid/stale observations, interrupted cancellation and worker-free
-control denial. `tests/integration/test_remote_lifecycle_control.py` is a Linux
+control denial. Deterministically coordinated transaction tests exercise both
+cancel/admit orderings; additional regressions cover tombstone reopen, conflicts,
+capacity, authorization reservation and cancelled pure recovery/direct claims.
+`tests/integration/test_remote_lifecycle_control.py` is a Linux
 kernel-peer/control-process gate, not role-separated deployment evidence; it skips
 on other kernels. Residual risks: trusted supervisor verification-key custody and
 authority durability, same relay UID/GID sharing one principal, operator-managed

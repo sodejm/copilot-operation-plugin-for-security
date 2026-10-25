@@ -86,6 +86,41 @@ def test_pure_crash_recovery_uses_fenced_attempt(tmp_path):
     assert call(service, "cops.run.resume", {"run_id": run_id})["result"]["state"] == "succeeded"
 
 
+@pytest.mark.parametrize("entry", ["recover", "resume", "claim"])
+def test_cancelled_pure_lease_expiry_never_redispatches(tmp_path, monkeypatch, entry):
+    clock = [100.0]
+    store = RunStore(tmp_path / "private", clock=lambda: clock[0], lease_seconds=10)
+    service = OperationService(run_store=store)
+    run_id = call(service, "cops.run.create", {"request": request()})["result"]["run_id"]
+    attempt = store.claim(run_id)
+    assert store.cancel(run_id)["state"] == "running"
+    clock[0] = 111
+    calls = []
+
+    def forbidden(*args, **kwargs):
+        calls.append(True)
+        raise AssertionError("cancelled expired work called its handler")
+
+    monkeypatch.setattr(service, "_dispatch", forbidden)
+    if entry == "claim":
+        with pytest.raises(OperationError, match="run_terminal"):
+            store.claim(run_id)
+    else:
+        assert call(service, "cops.run." + entry, {"run_id": run_id})["result"]["state"] == "cancelled"
+    reopened = RunStore(tmp_path / "private", clock=lambda: clock[0])
+    record = reopened.get(run_id)
+    assert record["state"] == "cancelled"
+    assert record["cancellation_requested"] is True
+    assert record["attempt"] == 1
+    assert record["lease_token"] is record["lease_until"] is record["lease_expires_at"] is None
+    assert record["operation_result"] is None
+    assert record["evidence_refs"] == record["recovery_actions"] == []
+    assert call(service, "cops.run.resume", {"run_id": run_id})["result"]["state"] == "cancelled"
+    assert calls == []
+    late = store.finish(run_id, attempt["lease_token"], "succeeded", {"late": True}, evidence_refs=["late"])
+    assert late == record
+
+
 def test_queued_cancel_and_unconfigured_storage(tmp_path):
     service = OperationService(run_store=RunStore(tmp_path / "private"))
     run_id = call(service, "cops.run.create", {"request": request()})["result"]["run_id"]

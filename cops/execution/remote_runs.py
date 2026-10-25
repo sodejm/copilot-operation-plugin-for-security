@@ -186,18 +186,22 @@ class RemoteRunJournal(CleanupJournal):
                 if existing["state"] != "completed":
                     raise RemoteRunError("remote_execution_not_repeatable")
                 return existing
-            if connection.execute("SELECT count(*) FROM remote_runs").fetchone()[0] >= 256:
-                raise RemoteRunError("remote_journal_capacity")
-            record = {"binding": binding, "principal": principal, "state": "accepted", "revision": 1,
-                      "dispatch_started": False, "cancellation_requested": False, "authorized_run": None,
-                      "updated_at": utc_now()}
-            raw = canonical(record)
-            try:
-                connection.execute("INSERT INTO remote_runs VALUES (?,?,?,?)", (binding["execution_id"],
-                                   binding["authorization_id"], hashlib.sha256(raw).hexdigest(), raw))
-            except sqlite3.IntegrityError as exc:
-                raise RemoteRunError("remote_authorization_reused") from exc
-            return record
+            return self._insert(connection, binding, principal)
+
+    @staticmethod
+    def _insert(connection, binding, principal, *, cancelled=False):
+        if connection.execute("SELECT count(*) FROM remote_runs").fetchone()[0] >= 256:
+            raise RemoteRunError("remote_journal_capacity")
+        record = {"binding": binding, "principal": principal, "state": "cancelled" if cancelled else "accepted",
+                  "revision": 1, "dispatch_started": False, "cancellation_requested": cancelled,
+                  "authorized_run": None, "updated_at": utc_now()}
+        raw = canonical(record)
+        try:
+            connection.execute("INSERT INTO remote_runs VALUES (?,?,?,?)", (binding["execution_id"],
+                               binding["authorization_id"], hashlib.sha256(raw).hexdigest(), raw))
+        except sqlite3.IntegrityError as exc:
+            raise RemoteRunError("remote_authorization_reused") from exc
+        return record
 
     def begin(self, execution_id):
         self._owner()
@@ -249,6 +253,10 @@ class RemoteRunJournal(CleanupJournal):
                 if cancel and record["state"] in {"accepted", "running", "interrupted"} and not record["cancellation_requested"]:
                     record["cancellation_requested"] = True
                     self._write(connection, record)
+            elif cancel:
+                # The same transaction arbitrates with admission, including the
+                # capacity and one-use authorization reservation.
+                record = self._insert(connection, binding, principal, cancelled=True)
             else:
                 record = {"state": "not_found", "revision": 0, "dispatch_started": False,
                           "cancellation_requested": False, "authorized_run": None, "updated_at": utc_now()}

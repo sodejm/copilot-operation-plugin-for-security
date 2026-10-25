@@ -180,6 +180,56 @@ def test_cancel_before_worker_dispatch_is_authenticated_not_an_override(tmp_path
     assert approvals.get_authorization(authorization.authorization_id).status == "approved"
 
 
+def test_cancel_before_delayed_admission_is_authenticated_and_blocks_dispatch(tmp_path, monkeypatch):
+    import uuid
+
+    from cops.execution.remote_lifecycle import payload_binding
+    from cops.execution.remote_runs import RemoteRunError
+
+    service, store, backend, approvals, authorization, calls, state = bridge(tmp_path, monkeypatch)
+    run_id = call(service, "cops.controlled.submit", {"plan_ref": "sample-plan"})["result"]["run_id"]
+    store.claim(run_id, authorization_id=authorization.authorization_id)
+    result = call(service, "cops.run.cancel", {"run_id": run_id})
+    assert result["result"]["state"] == "cancelled"
+    assert result["result"]["remote_observation"]["attestation"]["mac"]
+    plan = backend.plan("sample-plan")
+    binding = payload_binding(str(uuid.UUID(run_id.removeprefix("run-"))), authorization.authorization_id,
+                              plan, state.runtime.host, backend.worker_identity,
+                              min(25, plan.limits["max_duration_seconds"]), min(65536, plan.limits["max_output_bytes"]))
+    with pytest.raises(RemoteRunError, match="remote_execution_not_repeatable"):
+        state.runtime.journal.admit(binding, "relay")
+    assert call(service, "cops.run.resume", {"run_id": run_id})["result"]["state"] == "cancelled"
+    assert calls == []
+    assert approvals.get_authorization(authorization.authorization_id).status == "approved"
+
+
+@pytest.mark.parametrize("prior_cancelled", [False, True])
+def test_replaced_store_tombstone_cannot_cancel_historical_effects(tmp_path, monkeypatch, prior_cancelled):
+    service, store, backend, approvals, authorization, calls, state = bridge(tmp_path, monkeypatch)
+    run_id = call(service, "cops.controlled.submit", {"plan_ref": "sample-plan"})["result"]["run_id"]
+    store.claim(run_id, authorization_id=authorization.authorization_id)
+    if prior_cancelled:
+        assert call(service, "cops.run.cancel", {"run_id": run_id})["result"]["state"] == "cancelled"
+    else:
+        assert call(service, "cops.run.reconcile", {"run_id": run_id})["result"]["state"] == "uncertain"
+    prior = store.get(run_id)["remote_observation"]
+    replacement = tmp_path / "replacement"
+    replacement.mkdir(mode=0o700)
+    state.runtime = RemoteRunService(RemoteRunJournal(replacement / "runs.sqlite3"), state.runtime.worker,
+                                     "worker.example.test", backend.worker_identity, "relay")
+    store.cancel(run_id)
+    observed = backend.query("cancel", "sample-plan", authorization.authorization_id, run_id,
+                             store.get(run_id)["expected_binding"]).to_dict()
+    assert observed["observation"]["state"] == "cancelled"
+    record = store.observe(run_id, observed, expected_authorization=authorization.authorization_id)
+    assert record["state"] == "uncertain"
+    assert record["remote_error"] == "remote_ledger_changed"
+    assert record["remote_observation"] == prior
+    state.lose_reply = False
+    assert call(service, "cops.run.resume", {"run_id": run_id})["result"]["state"] == "uncertain"
+    assert calls == []
+
+
 def test_older_worker_unavailable_retains_intent_and_uncertainty(tmp_path):
     service, store, backend, approvals, authorization, calls = setup(tmp_path, interrupt=True)
     run_id = call(service, "cops.controlled.submit", {"plan_ref": "sample-plan"})["result"]["run_id"]
