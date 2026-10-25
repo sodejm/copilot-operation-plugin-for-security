@@ -1,5 +1,33 @@
 # Security Model & Trust Boundaries
 
+## Headless operations and informal handoffs
+
+The local operation service accepts bounded inline data, never agent-selected
+commands, imports, filesystem destinations or network targets. Discovery is inert.
+Exploratory tasks and peer notes require no formal engagement and are unverified
+data; escalation produces a proposal with no authority. Existing exact-plan,
+worker and one-time execution approval boundaries remain unchanged. An opt-in
+runtime uses opaque operator-provisioned plans with the existing SSH dispatcher;
+tool input cannot provide plans, destinations, keys or approval material. SOC
+mutations still return new snapshots without arbitrary output-file writes.
+The optional MCP SDK runs over stdio only; request framing and content-free error
+handling limit disclosure. Inputs must already be redacted, and returned task/note
+text is not a DLP-filtered finding. A local process has its host OS rights, not an
+automatic sandbox. Cancellation may leave a pure computation running, but dispatches
+no external action for pure calls. For controlled resume, cancellation is not proof
+of termination or absence of effects. The private run ledger retains inputs and
+observations and fences concurrent attempts. Authenticated SSH lifecycle queries
+retain uncertainty for not-found, running and interrupted work; only verified
+completion or cancellation before dispatch can resolve it. An explicit exact retry
+after a fresh matching not-found uses the original immutable binding and the
+worker's atomic one-use authority gate, never a new authorization or a replayed
+receipt. Consumed/unknown authority, changed stores, stale or invalid observations
+cannot establish success or absence of effects. A control-only service cannot
+inherit an execution worker from another service in its process.
+Its permissions and corruption hashes do not defend against its own administrator.
+Peer response acceptance binds installed skill bytes and scope but remains untrusted
+evidence, never execution proof. See [headless operations](HEADLESS_AGENT_WORKFLOWS.md).
+
 ## API import and persistence
 
 Imported API documents are untrusted evidence. Hash exact source bytes and reject

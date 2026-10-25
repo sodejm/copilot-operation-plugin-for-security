@@ -63,6 +63,7 @@ from .offline_research import (
     validate_offline_request,
     verify_isolation_observation,
 )
+from .process import cancellation_requested
 from .sandbox import ExecutionSandbox, LinuxBubblewrapSandbox, OfflineIsolationViolation
 
 
@@ -533,7 +534,9 @@ class IsolatedWorker:
             credential_resolver=self.credential_resolver,
             egress_identity_verifier=self._egress_identity_verifier,
         )
-        operation_egress_policies = self._preflight_execution_request(plan_model, cancel_requested=cancel_requested)
+        operation_egress_policies = self._preflight_execution_request(
+            plan_model, cancel_requested=cancel_requested or cancellation_requested()
+        )
         self._verify_plan_compatibility(plan_model)
 
         # Compatibility and workspace safety are part of the pre-consumption gate.
@@ -761,6 +764,11 @@ class IsolatedWorker:
                 for operation_index, (op, operation_egress_policy) in enumerate(
                     zip(plan_model.operations, operation_egress_policies, strict=True)
                 ):
+                    if cancellation_requested():
+                        status = "cancelled"
+                        status_reason = "execution cancellation requested; remaining operations not dispatched"
+                        overall_exit_code = 130
+                        break
                     step_id = op["step_id"]
                     tool = op["tool"]
                     action = op["action"]
@@ -822,6 +830,7 @@ class IsolatedWorker:
                     stdout_bytes = b""
                     stderr_bytes = b""
                     timed_out = False
+                    process_cancelled = False
                     output_limit_exceeded = False
                     artifact_reservation = None
                     prepared_cleanup_failed = False
@@ -1041,6 +1050,7 @@ class IsolatedWorker:
                                     stderr_bytes = proc.stderr
                                     timed_out = proc.timed_out
                                     output_limit_exceeded = proc.output_limit_exceeded
+                                    process_cancelled = getattr(proc, "cancelled", False)
                                     exit_code = proc.returncode
                             finally:
                                 try:
@@ -1143,7 +1153,7 @@ class IsolatedWorker:
                     # A bounded prefix can end inside an arbitrarily long secret.
                     # Suppress all raw output on timeout or overflow before any
                     # redaction, digest, telemetry, or artifact persistence.
-                    if timed_out or output_limit_exceeded:
+                    if timed_out or output_limit_exceeded or process_cancelled:
                         stdout_bytes = b""
                         stderr_bytes = b""
                     if timed_out:
@@ -1193,6 +1203,12 @@ class IsolatedWorker:
                             status = "partial"
                             status_reason = f"verified executable cleanup failed at step '{step_id}'"
                         overall_exit_code = 1
+                        break
+
+                    if process_cancelled:
+                        status = "uncertain" if adapter_dispatched and not is_idempotent else "cancelled"
+                        status_reason = f"cancellation stopped the process at step '{step_id}'; external effects are not rolled back"
+                        overall_exit_code = 130
                         break
 
                     if timed_out:

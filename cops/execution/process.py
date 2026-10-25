@@ -10,8 +10,27 @@ import signal
 import subprocess
 import time
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
+
+_CANCELLATION: ContextVar[Callable[[], bool] | None] = ContextVar("cops_execution_cancellation", default=None)
+
+
+@contextmanager
+def cancellation_scope(callback):
+    """Installation-owned execution context, not a user-selected signal target."""
+    token = _CANCELLATION.set(callback)
+    try:
+        yield
+    finally:
+        _CANCELLATION.reset(token)
+
+
+def cancellation_requested():
+    callback = _CANCELLATION.get()
+    return bool(callback and callback())
 
 
 @dataclass(frozen=True)
@@ -21,6 +40,7 @@ class BoundedProcessResult:
     returncode: int
     timed_out: bool
     output_limit_exceeded: bool
+    cancelled: bool = False
 
     @property
     def captured_bytes(self) -> int:
@@ -138,6 +158,8 @@ def run_bounded_process(
         raise RuntimeError("kernel resource enforcement is supported only on Linux")
     if defer_process_limit and resource_limits is None:
         raise ValueError("a deferred process limit requires resource limits")
+    if cancellation_requested():
+        return BoundedProcessResult(b"", b"", 130, False, False, cancelled=True)
 
     process = subprocess.Popen(
         list(command),
@@ -162,6 +184,7 @@ def run_bounded_process(
     deadline = time.monotonic() + timeout_seconds
     timed_out = False
     overflow = False
+    cancelled = False
     terminated = False
     drain_deadline: float | None = None
 
@@ -173,6 +196,11 @@ def run_bounded_process(
             os.set_blocking(stream.fileno(), False)
             selector.register(stream, selectors.EVENT_READ, name)
         while selector.get_map():
+            if not terminated and cancellation_requested():
+                cancelled = True
+                terminated = True
+                _terminate_process_group(process, process_group_id)
+                drain_deadline = time.monotonic() + 0.5
             remaining_time = deadline - time.monotonic()
             if not terminated and remaining_time <= 0:
                 timed_out = True
@@ -238,12 +266,13 @@ def run_bounded_process(
                 _terminate_process_group(process, process_group_id)
                 process.wait(timeout=2)
 
-    stdout = b"" if timed_out or overflow else bytes(captured["stdout"])
-    stderr = b"" if timed_out or overflow else bytes(captured["stderr"])
+    stdout = b"" if timed_out or overflow or cancelled else bytes(captured["stdout"])
+    stderr = b"" if timed_out or overflow or cancelled else bytes(captured["stderr"])
     return BoundedProcessResult(
         stdout=stdout,
         stderr=stderr,
         returncode=returncode,
         timed_out=timed_out,
         output_limit_exceeded=overflow,
+        cancelled=cancelled,
     )

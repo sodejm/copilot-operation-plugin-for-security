@@ -170,6 +170,7 @@ class SSHRemoteExecutionReceiver:
     workspace_dir: Path | str | None = None
     max_request_bytes: int = 64 * 1024
     max_response_bytes: int = 1024 * 1024
+    lifecycle: Any = None
 
     def serve_one(self, input_stream: BinaryIO, output_stream: BinaryIO) -> None:
         serve_one_remote_execution_request(
@@ -181,6 +182,7 @@ class SSHRemoteExecutionReceiver:
             workspace_dir=self.workspace_dir,
             max_request_bytes=self.max_request_bytes,
             max_response_bytes=self.max_response_bytes,
+            lifecycle=self.lifecycle,
         )
 
 
@@ -286,17 +288,21 @@ def serve_one_remote_execution_request(
     workspace_dir: Path | str | None = None,
     max_request_bytes: int = 64 * 1024,
     max_response_bytes: int = 1024 * 1024,
+    lifecycle: Any = None,
 ) -> None:
     if max_request_bytes < 1 or max_response_bytes < 1:
         raise SSHExecutionError("remote execution byte limits must be positive")
     document = _read_one_json_document(input_stream, max_request_bytes=max_request_bytes)
-    response = handle_remote_execution_request(
-        document,
-        expected_host=expected_host,
-        expected_worker_identity=expected_worker_identity,
-        worker=worker,
-        workspace_dir=workspace_dir,
-    )
+    if lifecycle is not None:
+        response = lifecycle.execute(document, workspace_dir=workspace_dir)
+    else:
+        response = handle_remote_execution_request(
+            document,
+            expected_host=expected_host,
+            expected_worker_identity=expected_worker_identity,
+            worker=worker,
+            workspace_dir=workspace_dir,
+        )
     encoded = json.dumps(response, sort_keys=True, separators=(",", ":")).encode("utf-8") + b"\n"
     if len(encoded) > max_response_bytes:
         raise SSHExecutionError("remote execution response exceeds the byte limit")
@@ -326,11 +332,21 @@ def relay_remote_execution_request(
         raise SSHExecutionError("remote worker relay config is not verified")
     if max_request_bytes < 1 or max_response_bytes < 1:
         raise SSHExecutionError("remote execution byte limits must be positive")
-    request = _validate_remote_execution_request(
-        document,
-        expected_host=config.expected_host,
-        expected_worker_identity=config.worker_identity,
-    )
+    from .execution.remote_lifecycle import ATTESTED_OBSERVATION_SCHEMA, QUERY_SCHEMA, validate_query
+
+    payload = document.get("payload") if isinstance(document, dict) else None
+    control = isinstance(payload, dict) and payload.get("schema_version") == QUERY_SCHEMA
+    if control:
+        from types import SimpleNamespace
+
+        validate_query(document, config.expected_host, config.worker_identity)
+        request = SimpleNamespace(request_id=document["request_id"], timeout_seconds=5.0)
+        socket_path = config.supervisor_socket_path.with_name(config.supervisor_socket_path.name + ".control")
+    else:
+        request = _validate_remote_execution_request(
+            document, expected_host=config.expected_host, expected_worker_identity=config.worker_identity,
+        )
+        socket_path = config.supervisor_socket_path
     encoded = json.dumps(document, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8") + b"\n"
     if len(encoded) > max_request_bytes:
         raise SSHExecutionError("remote execution request exceeds the byte limit")
@@ -339,12 +355,12 @@ def relay_remote_execution_request(
     supervisor = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
         _verify_supervisor_socket(
-            config.supervisor_socket_path,
+            socket_path,
             supervisor_uid=config.supervisor_uid,
             supervisor_gid=config.supervisor_gid,
         )
         supervisor.settimeout(_remaining(deadline))
-        supervisor.connect(str(config.supervisor_socket_path))
+        supervisor.connect(str(socket_path))
         _verify_supervisor_peer(
             supervisor,
             supervisor_uid=config.supervisor_uid,
@@ -377,8 +393,11 @@ def relay_remote_execution_request(
     if response["host"] != config.expected_host or response["worker_id"] != config.worker_identity:
         raise SSHExecutionError("remote worker supervisor response identity mismatch")
     payload = response["payload"]
-    if not isinstance(payload, dict) or set(payload) != {"schema_version", "authorized_run", "attestation"}:
+    expected_payload = {"schema_version", "observation" if control else "authorized_run", "attestation"}
+    if not isinstance(payload, dict) or set(payload) != expected_payload:
         raise SSHExecutionError("remote worker supervisor response payload is invalid")
+    if control and payload["schema_version"] != ATTESTED_OBSERVATION_SCHEMA:
+        raise SSHExecutionError("remote control response schema is invalid")
     # The operator verifies the supervisor's attestation before accepting the
     # authorized run. The unprivileged relay must preserve the signed payload.
     return response

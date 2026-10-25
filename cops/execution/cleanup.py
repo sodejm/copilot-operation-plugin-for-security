@@ -450,6 +450,20 @@ class CleanupJournal:
             required_schema_version=required_schema_version,
         )
 
+    def receipt_observation(self, run_id: str) -> dict[str, Any] | None:
+        """Return bounded receipt identity/status, never host paths or effect data."""
+        with closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT sequence,payload_json FROM cleanup_events WHERE run_id=? AND event_type='cleanup_receipt' "
+                "ORDER BY sequence DESC LIMIT 1", (run_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        from cops.evidence.canonical import decode_json
+
+        receipt = CleanupReceipt.from_dict(decode_json(row["payload_json"].encode("utf-8")))
+        return {"sequence": row["sequence"], "status": receipt.status, "receipt_digest": receipt.evidence_hash}
+
     def recoverable_runs(self, worker_identity: str) -> tuple[RecoveredCleanupRun, ...]:
         try:
             with closing(self._connect()) as connection:

@@ -2,6 +2,26 @@
 
 Thank you for improving this project.
 
+For the headless operation pilot, keep declarations and package feature mappings
+aligned with actual handlers: run `python3 scripts/check_headless_operations.py
+--generate` after intentional changes, then `make check-headless
+PYTHON=.venv/bin/python` with `requirements-mcp.txt` installed. The dedicated gate
+requires the SDK; a skipped optional MCP test in `make check` is not conformance
+evidence. Preserve loose exploratory requests and the separate exact-plan execution
+boundary. See [headless workflows](docs/HEADLESS_AGENT_WORKFLOWS.md).
+
+Persistent changes additionally require run/delegation, controlled-dispatch and
+inventory tests in the dedicated headless gate. Exercise real process interruption
+and approval-store consumption, not only callback counts. Keep production approval
+and supervisor verification paths independent of test-only injected dispatchers.
+The headless gate also runs remote status/reconciliation/cancellation tests and the
+Linux kernel-peer control test (an explicit platform skip elsewhere). Preserve both
+safe pre-dispatch exact retry and lost-reply/replaced-journal anti-duplication cases.
+An authenticated not-found is not terminal evidence. Do not add implicit workers
+to control-only services or substitute new approval during uncertain recovery.
+New public skills/CLI declarations must appear in generated feature inventory;
+unmapped steps remain unsupported rather than silently increasing coverage claims.
+
 API import changes must preserve exact source hashes and keep report redaction
 separate from lossless approval digests. Run
 `python -m pytest tests/test_web_api_import_safety.py`, then synchronize and check

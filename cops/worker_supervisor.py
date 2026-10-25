@@ -291,6 +291,19 @@ def _credential_resolver(
 
 def build_receiver(config: WorkerSupervisorConfig) -> SSHRemoteExecutionReceiver:
     """Build the production worker using only provisioned local inputs."""
+    from cops.execution.remote_control import principal
+    from cops.execution.remote_runs import RemoteRunJournal, RemoteRunService
+
+    journal = RemoteRunJournal(config.cleanup_journal_path.with_name(config.cleanup_journal_path.name + ".remote.sqlite3"))
+    journal.acquire_owner()
+    try:
+        return _build_owned_receiver(config, journal, RemoteRunService, principal(config))
+    except BaseException:
+        journal.close_owner()
+        raise
+
+
+def _build_owned_receiver(config, journal, lifecycle_type, control_principal):
     inventory = WorkerCapabilityInventory.from_file(
         config.inventory_path, expected_worker_identity=config.worker_identity
     )
@@ -324,10 +337,12 @@ def build_receiver(config: WorkerSupervisorConfig) -> SSHRemoteExecutionReceiver
         cleanup_journal_path=config.cleanup_journal_path,
     )
     worker.recover_pending_cleanup()
+    journal.start_incarnation()
     return SSHRemoteExecutionReceiver(
         expected_host=config.expected_host,
         expected_worker_identity=config.worker_identity,
         worker=worker,
+        lifecycle=lifecycle_type(journal, worker, config.expected_host, config.worker_identity, control_principal),
     )
 
 
@@ -404,7 +419,13 @@ def serve_forever(config: WorkerSupervisorConfig, receiver: SSHRemoteExecutionRe
         or stat.S_IMODE(parent.st_mode) != 0o2710
     ):
         raise WorkerSupervisorError("supervisor socket directory ownership or mode is unsafe")
-    if config.socket_path.exists() or config.socket_path.is_symlink():
+    lifecycle = getattr(receiver, "lifecycle", None)
+    if lifecycle is not None:
+        from cops.execution.remote_control import control_socket_path
+
+        lifecycle.journal.remove_owned_socket("execution", config.socket_path)
+        lifecycle.journal.remove_owned_socket("control", control_socket_path(config))
+    elif config.socket_path.exists() or config.socket_path.is_symlink():
         raise WorkerSupervisorError("supervisor socket path already exists")
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
         old_umask = os.umask(0o117)
@@ -419,10 +440,25 @@ def serve_forever(config: WorkerSupervisorConfig, receiver: SSHRemoteExecutionRe
             config.supervisor_gid,
         ):
             raise WorkerSupervisorError("bound supervisor socket identity is unsafe")
+        if lifecycle is not None:
+            lifecycle.journal.register_socket("execution", config.socket_path)
         listener.listen(8)
+        listener.settimeout(0.25)
+        control = None
         try:
+            lifecycle = getattr(receiver, "lifecycle", None)
+            if lifecycle is not None:
+                from cops.execution.remote_control import ControlProcess
+
+                control = ControlProcess(config, lifecycle.journal.path)
+                lifecycle.journal.register_socket("control", control.path)
             while True:
-                connection, _ = listener.accept()
+                if control is not None and not control.process.is_alive():
+                    raise WorkerSupervisorError("worker control process stopped")
+                try:
+                    connection, _ = listener.accept()
+                except TimeoutError:
+                    continue
                 with connection:
                     try:
                         serve_connection(connection, config, receiver, attestor)
@@ -430,7 +466,25 @@ def serve_forever(config: WorkerSupervisorConfig, receiver: SSHRemoteExecutionRe
                         # The relay receives EOF; errors must not expose local paths or secrets.
                         continue
         finally:
-            config.socket_path.unlink(missing_ok=True)
+            if control is not None:
+                control.close()
+            lifecycle = getattr(receiver, "lifecycle", None)
+            if lifecycle is not None:
+                try:
+                    from cops.execution.remote_control import control_socket_path
+
+                    lifecycle.journal.remove_owned_socket("control", control_socket_path(config))
+                    lifecycle.journal.remove_owned_socket("execution", config.socket_path)
+                finally:
+                    lifecycle.journal.close_owner()
+            else:
+                try:
+                    current = os.lstat(config.socket_path)
+                except FileNotFoundError:
+                    pass
+                else:
+                    if stat.S_ISSOCK(current.st_mode) and (current.st_dev, current.st_ino) == (bound.st_dev, bound.st_ino):
+                        config.socket_path.unlink()
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -17,6 +17,99 @@ COPS distributes security operations plugins and skills, local validation/market
 
 ## Drafting and routing boundary
 
+### Headless CLI/MCP pilot and exploratory collaboration
+
+Source: `cops/operations/`, `cops/mcp/`, and
+`specs/headless-agent-interface.spec.md`. Owner: COPS maintainers. Independent
+human validation remains pending.
+
+Untrusted harness requests and peer notes cross strict JSON/schema admission into
+explicit offline handlers. Threats include command/path injection, oversized or
+ambiguous JSON, fake approvals in informal messages, implementation substitution,
+private values in SDK errors, and cancelled work incorrectly reported complete.
+Implemented controls: bounded strict decoding, named allowlisted handlers,
+installation-owned SOC paths, no agent-selected output destinations, pure snapshot
+transformations, content-free errors, bounded stdio framing, and a separate proposal
+without authority for escalation. Existing signed exact-plan and replay controls
+are unchanged. The optional SDK adds dependency risk; its protocol tests do not
+establish dependency vulnerability status or live-provider conformance.
+
+Validation: `tests/test_headless_operations.py`, `tests/test_cops_mcp.py`,
+`tests/test_headless_distribution.py`, and executable headless BDD scenarios cover
+malformed input, hostile extra fields, sample non-execution, missing dependencies,
+cancellation suppression, retry and standalone runtime behavior. Residual risks:
+caller-supplied text still requires redaction/classification; the trusted local
+installation can run code with host rights; pure worker threads may finish after
+cancellation; there is no authenticated multi-tenant remote service. The optional
+durable lifecycle is described below. Bundle hashes do not authenticate a publisher.
+
+The persistent extension adds `cops/operations/runs.py`, `runtime.py`,
+`controlled.py`, `delegation.py` and `inventory.py`. An operator-only configuration
+crosses into the trusted SSH client and private POSIX SQLite state; agent input
+supplies only named plans, run IDs and opaque authorization references. Accepted
+run inputs and results are sensitive retained data. Owner-only no-follow storage,
+bounded admission and serialized claims protect other OS principals, not a hostile
+same-user administrator. Recorded implementation/deployment digests detect drift;
+changing installation code requires a service restart.
+
+Abuse cases include competing resume, idempotency-key substitution, plan/worker
+changes during admission, replayed authorization IDs, duplicate peer responses,
+scope substitution, cancellation mistaken for rollback and expired leases mistaken
+for proof a worker stopped. Implemented controls fence claims, capture the exact
+configured plan/worker before dispatch, reserve authorization IDs once, recheck
+current skill bindings and keep controlled lease expiry uncertain. The existing
+SSH verifier authenticates supervisor results and lifecycle observations; it does
+not independently prove provider effects. The client holds the existing
+supervisor-verification material, not execution-approval signing keys. Independent
+approval issuance/consumption remains at the worker authority.
+
+Tests in `test_operation_runs.py`, `test_controlled_operations.py`,
+`test_operation_delegation.py` and `test_operation_inventory.py` cover process loss
+after real approval-store consumption, fenced retry, expiry denial, cancellation
+races, drift and unsupported-feature reporting. MCP/export tests exercise the
+local boundary. Residual assumptions: trusted installation/configuration, classified
+retained inputs, operator reconciliation of unknown effects, no remote multi-tenant
+isolation, no live-provider or deployment qualification, and pending independent
+human review. Source indexing is not a complete requirements inventory or proof
+that unsupported public CLI steps have typed implementations.
+
+The SSH lifecycle extension (`remote_runs.py`, `remote_lifecycle.py`,
+`remote_control.py`) adds a protected admission journal, persistent store identity,
+supervisor incarnation and monotonic run revision. Admission binds execution UUID,
+authorization, plan/engagement/worker, execution payload and relay principal before
+worker scratch preparation. One supervisor owns execution; a separate worker-free
+control process serves exact-schema status/cancel requests. Domain-separated
+attestations bind a fresh nonce and the complete query/observation. No supplied PID,
+path, result override or process-global worker registry crosses that boundary.
+
+Abuse cases: forge absence after a lost reply, replace a remote journal, replay an
+older revision, swap authority during retry, race cancellation/reconciliation with
+original delivery, or make a control service inherit execution capability. Local
+transactions reserve authority IDs and fence leases; observation updates preserve
+verified terminal results. Not-found/running/interrupted observations cannot
+terminalize uncertainty. Explicit retry after fresh matching not-found retains the
+original run/plan/worker/deployment/authorization and goes through the trusted SSH
+worker. `ApprovalControlClient.consume_authorization` creates a fresh consumption
+request per worker invocation; only transport retry within that single invocation
+reuses its request ID. `ApprovalStore.atomically_consume_request` commits one-use
+consumption before adapter/provider effects, so a replaced run journal cannot
+restore consumed authority. Worker scratch preparation precedes consumption and
+remains ownership-journaled; this is not a claim of zero local side effects on a
+rejected retry. Loss/rollback of the independent authority store is outside this
+guarantee and must block production recovery, not justify replay.
+
+Validation: `test_remote_reconciliation.py`, `test_remote_run_status.py`,
+`test_remote_run_cancellation.py`, run/controlled tests and headless Gherkin cover
+pre-dispatch exact retry, lost reply plus replaced journal after real consumption,
+changed store, invalid/stale observations, interrupted cancellation and worker-free
+control denial. `tests/integration/test_remote_lifecycle_control.py` is a Linux
+kernel-peer/control-process gate, not role-separated deployment evidence; it skips
+on other kernels. Residual risks: trusted supervisor verification-key custody and
+authority durability, same relay UID/GID sharing one principal, operator-managed
+retention/capacity, non-idempotent provider effects requiring independent inspection,
+and host loss preventing cleanup. COPS maintainers own qualification before live
+use; live worker/provider qualification and independent human review remain pending.
+
 Plain-language triggers select a specialist; they do not confer execution
 authority. An attacker could try to present draft notes, an imported endpoint,
 or a routing recommendation as approval. Drafts must record unknowns and must

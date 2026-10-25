@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- Reconcile controlled runs through authenticated SSH lifecycle observations; keep
+  missing/interrupted work uncertain and preserve verified results across races.
+  Permit only immutable, one-use-authority-gated exact retry after fresh not-found.
+  Fix local ledger transactions, restart paths, lease fencing and private runtime
+  configuration; keep control-only services execution-incapable.
+
+- Add opt-in durable local operation runs with idempotent acceptance, fenced resume,
+  cancellation and crash recovery. Dispatch only operator-registered controlled
+  plans through the existing attested SSH and one-use approval path; uncertain
+  effects never auto-replay. Add optional product-skill-bound peer response records
+  and source-indexed feature inventories with explicit unsupported work. Keep loose
+  exploration independent of persistent setup and remote hosting out of scope.
+
+- Add a shared headless operation service, JSON CLI and optional local stdio MCP
+  adapter for existing offline assessments and SOC case operations. Support
+  task-only exploratory requests and informal notes without formal engagement
+  setup; escalation remains a proposal with no execution authority. Add reviewed
+  standalone export, pilot feature mappings, and SDK/export conformance gates.
+  Package-wide completion, live integration and remote hosting remain unclaimed.
+
 - Collect bounded local Windows service DACL configuration evidence without
   modifying services. Add an actual SCM vulnerable/corrected/denied acceptance
   fixture with verified cleanup after success and failure, gated on Windows CI.

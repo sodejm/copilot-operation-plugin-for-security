@@ -172,6 +172,36 @@ class SSHExecutionDispatcher:
         )
         return authorized_run
 
+    def status(self, **arguments):
+        return self._control("status", **arguments)
+
+    def cancel(self, **arguments):
+        return self._control("cancel", **arguments)
+
+    def _control(self, operation, *, approved_worker_identity, authorization_id, action_plan,
+                 execution_id, timeout_seconds=30.0, max_output_bytes=65_536):
+        from .remote_lifecycle import make_query, payload_binding, verify_observation
+
+        if not isinstance(action_plan, ActionPlan):
+            raise SSHExecutionError("control requires an installed ActionPlan")
+        _validate_execution_limits(timeout_seconds, max_output_bytes)
+        endpoint = self._inventory.resolve(approved_worker_identity)
+        if not endpoint.attestation_key_id or not endpoint.attestation_key:
+            raise SSHExecutionError("trusted endpoint lacks supervisor response attestation configuration")
+        binding = payload_binding(execution_id, authorization_id, action_plan, endpoint.host,
+                                  approved_worker_identity, timeout_seconds, max_output_bytes)
+        query = make_query(binding, operation, host=endpoint.host, worker=approved_worker_identity)
+        response = self._remote.request(approved_worker_identity, query["payload"], request_id=query["request_id"])
+        if response.worker_id != approved_worker_identity or response.host != endpoint.host:
+            raise SSHExecutionError("remote control endpoint mismatch")
+        verified = verify_observation(response.payload, query, key_id=endpoint.attestation_key_id,
+                                      key=endpoint.attestation_key)
+        run = verified.document["authorized_run"]
+        if run is not None:
+            validate_remote_authorized_run(RemoteAuthorizedRun.from_dict(run),
+                approved_worker_identity=approved_worker_identity, authorization_id=authorization_id, action_plan=action_plan)
+        return verified
+
 
 def validate_remote_authorized_run(
     authorized_run: RemoteAuthorizedRun,

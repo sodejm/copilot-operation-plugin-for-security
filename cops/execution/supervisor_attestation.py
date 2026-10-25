@@ -103,6 +103,12 @@ class SupervisorResponseAttestor:
     def attest(self, request: bytes, response: bytes) -> bytes:
         request_document = _decode_line(request, "request")
         response_document = _decode_line(response, "response")
+        from .remote_lifecycle import QUERY_SCHEMA, attest_observation
+
+        request_payload = request_document.get("payload")
+        if isinstance(request_payload, dict) and request_payload.get("schema_version") == QUERY_SCHEMA:
+            signed = attest_observation(request_document, response_document, key_id=self._key_id, key=self._key)
+            return canonical(signed) + b"\n"
         claims, authorized_run = _claims_from_documents(request_document, response_document)
         unsigned = {
             "schema_version": SUPERVISOR_ATTESTATION_SCHEMA,

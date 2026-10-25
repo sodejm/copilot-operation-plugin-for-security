@@ -42,6 +42,34 @@ flowchart TD
 
 ## The Five Core Architectural Pillars
 
+### Headless operation boundary
+
+`cops.operations` is the shared standard-library invocation service for pilot
+artifact assessments, SOC case transformations and loose exploratory requests.
+`cops tools` and optional `cops.mcp` expose the same allowlisted operations and
+schemas. Discovery never imports implementation payloads. The harness owns
+conversation, model calls and peer-agent launch. Exploration grants no authority;
+existing strict handoffs, exact ActionPlans and single-use execution approvals
+remain separate and unchanged. The operator-only standalone bundle supplies
+runtime dependencies without source-checkout assumptions. Package operation
+manifests describe pilot mappings, not whole-package completion. See
+[Headless workbench operations](docs/HEADLESS_AGENT_WORKFLOWS.md).
+
+An optional installation-owned runtime adds private SQLite run/delegation state.
+Atomic claims fence concurrent resume; execution runs outside transactions. Pure
+attempts can recover after lease expiry, while controlled expiry remains uncertain.
+Fresh attested SSH lifecycle observations reconcile only matching terminal evidence;
+not-found is never a result. Explicit exact retry requires the original immutable
+binding and atomic one-use authority before provider effects. Supervisor restart
+retains remote admission tombstones; replacing that journal does not restore
+consumed authority. A separate worker-free control process serves status/cancel
+while execution owns its process group and cleanup. Opaque plan references use the attested SSH
+dispatcher and independent worker approval authority. No tool accepts raw plans,
+paths, signing material or destinations. Optional peer bindings resolve product
+skills and retain untrusted response claims without granting authority. A source
+inventory records unsupported CLI/prose steps explicitly instead of calling them
+implemented features. Remote hosting and remote reconciliation APIs are not added.
+
 ### 1. The Master Catalog (`catalog/`)
 Instead of each AI assistant maintaining its own separate list of plugins, COPS maintains **one canonical inventory**:
 - **`catalog/plugins.json`**: Records every plugin's unique ID, display name, semantic version, primary category, and feature tags.
