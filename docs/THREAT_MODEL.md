@@ -81,6 +81,26 @@ private payloads and real identifiers must never be copied into this document.
 | Caller-supplied engagement, plan, run, finding, and evidence records → offline assessment report → operator | All records and free text are untrusted. Contract and semantic checks constrain scope, provenance, evidence links, and coverage claims; hashes establish internal integrity, not source authenticity or authorized execution. Reports can still disclose identifiers or repeat false source assertions. |
 | Operator-supplied reproduction plan and local artifacts → offline preflight → private report | Plan fields, HTTPS source URIs, acquisition receipts, artifact bytes, version claims, and lab references are untrusted declarations. Descriptor-relative, no-follow reads and bounded streaming hashes check local consistency; they do not authenticate sources, authorize execution, or bind bytes after preflight. The report is a local metadata result, not lab evidence. |
 
+### Native offline skill pack
+
+The optional installer renders 38 reviewed skills from explicit local source
+mappings. Imported evidence and canonical instructions remain untrusted. Rendering
+rejects symlinks, traversal, duplicate installed paths and conflicting existing
+files before publishing. A failed publication removes only files whose inode and
+bytes still match the staged copy, preserving concurrent operator edits. This
+protects against accidental replacement; the installer shares the local user's
+filesystem authority and cannot defend against a malicious same-user process.
+
+Installed launchers expose bounded local artifact reviews, with static-only
+subsets for mixed IR and AD workflows. IR review checks a saved plan's hash and
+expiry without executing or issuing approvals; AD inventory rejects path queries.
+Saved threat-intelligence claims do not trigger provider calls. Sentinel and SOC
+facets disclose shared evaluators, and evidence hashes establish consistency,
+not independent corroboration or source authenticity. Public CLI and MCP routes
+select fixed runnable workflows; user text cannot select modules, commands or
+arbitrary evidence paths. Native qualification proves discovery and local
+help/demo execution for the measured host versions, not live-provider behavior.
+
 ### Discovery live execution boundary
 
 The active-discovery and six service-family CLI commands reject `--mode live`
@@ -411,9 +431,9 @@ validation before the affected release/capability expansion and schedule P2 with
 - Attack path / prerequisite: A compromised dependency, image or workflow obtains developer or release authority.
 - Inherent impact: High; likelihood: Medium; priority: P1.
 - Existing evidence / limitation: Repository validation is evidence of local checks, not proof of dependency provenance or hosted policy.
-- Local validation tooling: The reviewed gate pins Semgrep 1.182.0 and Trivy
-  0.76.1 and exact direct Python validation-tool versions. The October 25, 2026
-  refresh checked official release metadata and retains the same reviewed rules,
+- Local validation tooling: The reviewed gate pins Semgrep 1.186.0 and Trivy
+  0.76.2 and exact direct Python validation-tool versions. The December 4, 2026
+  refresh checked installed official release versions and retains the same reviewed rules,
   severity thresholds and exact-commit checks. Regressions reject obsolete scanner
   versions before any remote update. Dependency downloads and mutable advisory
   feeds still require trusted distribution/cache access; these pins do not freeze

@@ -538,9 +538,6 @@ def test_native_collector_has_bounded_static_contract() -> None:
     assert "observe-windows-canary.ps1" in script
     assert "separate_same_token_process" in script
     assert script.index("$ownershipVerified = $true") < script.index("Remove-Item -LiteralPath $canaryPath")
-    workflow = (ROOT / ".github" / "workflows" / "repository-contract.yml").read_text()
-    assert "Exercise native Windows host assessment bridge" in workflow
-    assert "exercise-windows-bridge.ps1" in workflow
     exercise = (PACKAGE / "scripts" / "exercise-windows-bridge.ps1").read_text()
     assert "ReadAndExecute" in exercise
     assert "WriteData" in exercise

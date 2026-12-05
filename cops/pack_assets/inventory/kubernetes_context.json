@@ -1,0 +1,1 @@
+{"mode":"offline","plan":{"namespaces":["saved"],"surfaces":["api_server","namespaced_resources"]},"observation":{"namespace_access":[{"namespace":"saved","status":"accessible"}],"surface_access":[{"surface":"api_server","status":"accessible"},{"surface":"namespaced_resources","status":"denied"}]}}

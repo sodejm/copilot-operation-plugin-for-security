@@ -6,7 +6,7 @@ import re
 import stat
 from typing import Any
 
-from .adapters import EXPECTED_SKILLS, verify_adapters
+from .adapters import EXPECTED_SKILLS, rendered_skills, verify_adapters
 from .contracts import validate_library
 from .errors import ContentError
 from .paths import PACKAGE_ROOT, SKILLS_DIR, load_json
@@ -81,8 +81,11 @@ def validate_package() -> dict[str, Any]:
         _validate_skill(SKILLS_DIR / name / "SKILL.md", name)
 
     subject = release_subject()
+    projections = rendered_skills()
     for relative in subject["artifacts"]:
         path = PACKAGE_ROOT / relative
+        if relative in projections and not path.exists() and not path.is_symlink():
+            continue
         if path.is_symlink() or not stat.S_ISREG(path.stat().st_mode):
             raise ContentError(f"release input is not a regular file: {relative}")
     return {

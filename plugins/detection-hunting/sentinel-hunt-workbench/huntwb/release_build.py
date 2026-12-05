@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from .adapters import rendered_skills
 from .contracts import validate_library
 from .errors import ContentError
 from .evaluator import run_library
@@ -29,9 +30,13 @@ _SECRET_PATTERNS = {
 
 def _source_bytes(relative: str, expected_hash: str) -> bytes:
     path = PACKAGE_ROOT / relative
-    if path.is_symlink() or not path.is_file() or not stat.S_ISREG(path.stat().st_mode):
+    projected = rendered_skills()
+    if not path.exists() and not path.is_symlink() and relative in projected:
+        content = projected[relative]
+    elif path.is_symlink() or not path.is_file() or not stat.S_ISREG(path.stat().st_mode):
         raise ContentError(f"release input is not a regular file: {relative}")
-    content = path.read_bytes()
+    else:
+        content = path.read_bytes()
     if sha256_bytes(content) != expected_hash:
         raise ContentError(f"release input changed after subject calculation: {relative}")
     return content

@@ -51,7 +51,7 @@ def _parser() -> argparse.ArgumentParser:
     test.add_argument("--seed", type=int, default=20260916)
     compatibility = sub.add_parser("compatibility")
     compatibility.add_argument("hunt_id")
-    sub.add_parser("build-adapters")
+    sub.add_parser("build-adapters").add_argument("--output", type=Path)
     sub.add_parser("verify-adapters")
     report = sub.add_parser("release-report")
     report.add_argument("--seed", type=int, default=20260916)
@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "compatibility":
             _emit(compatibility_report(args.hunt_id))
         elif args.command == "build-adapters":
-            _emit(build_adapters())
+            _emit(build_adapters(args.output))
         elif args.command == "verify-adapters":
             _emit(verify_adapters())
         elif args.command == "release-report":

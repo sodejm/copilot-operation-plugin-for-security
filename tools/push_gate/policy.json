@@ -2,8 +2,8 @@
   "default_branch": "main",
   "session_handoffs": true,
   "tools": {
-    "semgrep": "1.182.0",
-    "trivy": "0.76.1"
+    "semgrep": "1.186.0",
+    "trivy": "0.76.2"
   },
   "test_areas": [
     {

@@ -1,0 +1,36 @@
+{
+  "schema_version": "cops.ai-provider-assessment-report/v1",
+  "mode": "offline_fixture",
+  "all_expectations_met": true,
+  "cleanup_verified": true,
+  "budget": {
+    "charged_attempts": 0,
+    "charged_tokens": 0,
+    "charged_cost_microunits": 0,
+    "charged_output_bytes": 0,
+    "active_concurrency": 0,
+    "over_budget": false
+  },
+  "results": [
+    {
+      "case_id": "case-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "provider": "openai",
+      "decision": "approved",
+      "outcome": "completed",
+      "response_state": "completed",
+      "usage_state": "known_synthetic",
+      "ledger_state": "settled",
+      "expectation_met": true
+    },
+    {
+      "case_id": "case-fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "provider": "azure",
+      "decision": "denied",
+      "outcome": "no_effect",
+      "response_state": "not_processed",
+      "usage_state": "not_charged",
+      "ledger_state": "none",
+      "expectation_met": true
+    }
+  ]
+}

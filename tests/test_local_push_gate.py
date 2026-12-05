@@ -68,7 +68,7 @@ class PolicyTests(unittest.TestCase):
                         with self.assertRaises(GATE.GateError):
                             GATE.require_draft_protection(ROOT, url, config)
 
-    def test_draft_review_workflow_blocks_until_ready_and_all_jobs_pass(self):
+    def test_draft_review_workflow_requires_the_offline_pack_on_every_platform(self):
         workflow = (ROOT / GATE.REVIEW_WORKFLOW).read_text()
         events = workflow.split("  pull_request:", 1)[1].split("  push:", 1)[0]
         for event in (
@@ -80,36 +80,27 @@ class PolicyTests(unittest.TestCase):
         ):
             self.assertIn(event, events)
         jobs, validate = workflow.split("  validate:\n")
-        for job in ("isolated-service-laboratory", "portability-smoke"):
-            self.assertIn(
-                f"  {job}:\n    if: github.event_name != 'pull_request' || !github.event.pull_request.draft",
-                jobs,
-            )
-        self.assertIn(
-            "needs: [isolated-service-laboratory, portability-smoke]", validate
-        )
+        self.assertNotIn("github.event.pull_request.draft", jobs)
+        self.assertIn("name: Isolated service laboratory", jobs)
+        self.assertIn("name: Operator smoke (${{ matrix.os }})", jobs)
+        self.assertIn("os: [ubuntu-latest, macos-latest, windows-latest]", jobs)
+        self.assertIn("fail-fast: false", jobs)
+        self.assertIn("tests/test_pack_artifacts.py", jobs)
+        self.assertIn("-k test_installed_runtimes_are_self_contained", jobs)
+        self.assertIn("needs: [offline-pack, portability-smoke]", validate)
+        self.assertIn("PACK_RESULT: ${{ needs.offline-pack.result }}", validate)
+        self.assertIn("SMOKE_RESULT: ${{ needs.portability-smoke.result }}", validate)
         self.assertIn("if: always()", validate)
-        self.assertIn("python3 tools/push_gate/checks.py cops-full-suite", validate)
-        script = textwrap.dedent(
-            validate.split("        run: |\n", 1)[1].split("      - name:", 1)[0]
-        )
-        for draft in ("true", "false"):
-            for lab in ("success", "failure", "skipped", "cancelled"):
-                for smoke in ("success", "failure", "skipped", "cancelled"):
-                    with self.subTest(draft=draft, lab=lab, smoke=smoke):
-                        proc = subprocess.run(
-                            ["bash", "-e", "-c", script],
-                            env={
-                                "DRAFT": draft,
-                                "LAB_RESULT": lab,
-                                "SMOKE_RESULT": smoke,
-                            },
-                            check=False,
-                        )
-                        self.assertEqual(
-                            proc.returncode == 0,
-                            (draft, lab, smoke) == ("false", "success", "success"),
-                        )
+        script = textwrap.dedent(validate.split("        run: |\n", 1)[1])
+        for pack in ("success", "failure", "skipped", "cancelled"):
+            for smoke in ("success", "failure", "skipped", "cancelled"):
+                with self.subTest(pack=pack, smoke=smoke):
+                    proc = subprocess.run(
+                        ["bash", "-e", "-c", script],
+                        env={"PACK_RESULT": pack, "SMOKE_RESULT": smoke},
+                        check=False,
+                    )
+                    self.assertEqual(proc.returncode == 0, pack == smoke == "success")
 
     def test_draft_defers_only_the_full_suite(self):
         def commands(profile):
@@ -136,7 +127,7 @@ class PolicyTests(unittest.TestCase):
 
     def test_current_scanner_pins_match_operator_prerequisites(self):
         policy = json.loads((ROOT / "tools/push_gate/policy.json").read_text())
-        expected = {"semgrep": "1.182.0", "trivy": "0.76.1"}
+        expected = {"semgrep": "1.186.0", "trivy": "0.76.2"}
         self.assertEqual(policy["tools"], expected)
         documentation = (ROOT / "docs/LOCAL_PUSH_GATE.md").read_text()
         for name, version in expected.items():
@@ -403,7 +394,7 @@ class RemoteTests(unittest.TestCase):
         (self.repo / "committed-only.py").write_text("VALUE = 1\n")
         policy = {
             "default_branch": "main",
-            "tools": {"semgrep": "1.182.0", "trivy": "0.76.1"},
+            "tools": {"semgrep": "1.186.0", "trivy": "0.76.2"},
             "test_areas": [
                 {
                     "name": "application",
@@ -438,7 +429,7 @@ class RemoteTests(unittest.TestCase):
 import json,pathlib,sys
 name=pathlib.Path(sys.argv[0]).name
 if '--version' in sys.argv:
- print('1.182.0' if name=='semgrep' else 'Version: 0.76.1');sys.exit(0)
+ print('1.186.0' if name=='semgrep' else 'Version: 0.76.2');sys.exit(0)
 assert not pathlib.Path('private-untracked.txt').exists()
 assert pathlib.Path('committed-only.py').exists()
 report=pathlib.Path(sys.argv[sys.argv.index('--output')+1])
@@ -610,7 +601,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
         self.assertEqual(self.remote_tip(), b"")
 
     def test_obsolete_scanner_versions_prevent_remote_update(self):
-        for name, version in (("semgrep", "1.179.0"), ("trivy", "Version: 0.75.0")):
+        for name, version in (("semgrep", "1.182.0"), ("trivy", "Version: 0.76.1")):
             with self.subTest(scanner=name):
                 executable = self.bin / name
                 original = executable.read_text()

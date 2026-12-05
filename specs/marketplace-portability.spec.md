@@ -72,3 +72,20 @@ delivery state.
 - The finding validator rejects high-confidence verified findings with stale,
   failed, or conflicting evidence.
 - The finding validator rejects delivery states without state-specific evidence.
+
+## Optional native offline skill installation
+
+- `python3.14 -m cops install-skills --target CLIENT --root PROJECT` installs
+  38 explicitly reviewed offline skills into the selected client's project layout.
+  `--client` is an alias; the project root remains explicit.
+- Installation is additive to the existing catalog and marketplace distributions.
+  Installed instructions, launchers, fixtures and local runtimes are rendered from
+  fixed source mappings, including scoped static workflows for mixed packages.
+- Rendering rejects unsafe source/destination paths, symlinks and duplicate paths.
+  Existing identical installs are repeatable; conflicts fail before publication.
+  Rollback preserves concurrent edits and files created by other writers.
+- Every installed skill supports local help, a synthetic demo and documented saved
+  evidence inputs. Shared evaluators, coverage limits and excluded live operations
+  remain explicit. Qualification verifies exact native manifest discovery and
+  execution without a provider request; it does not establish platform behavior
+  beyond the measured versions.

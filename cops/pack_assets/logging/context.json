@@ -1,0 +1,8 @@
+{
+  "languages": {"Python": 3, "HCL": 1},
+  "frameworks_and_libraries": ["Python Framework: Flask"],
+  "iac_and_cloud": ["Terraform", "AWS"],
+  "coverage": "complete",
+  "incomplete_coverage": false,
+  "scanned_files_count": 4
+}

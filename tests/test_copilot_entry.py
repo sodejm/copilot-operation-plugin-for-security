@@ -88,10 +88,29 @@ class CopilotClient:
 
 
 class CopilotTests(unittest.TestCase):
+    def test_public_cli_mcp_lists_registered_tools(self):
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+        result = subprocess.run(
+            [sys.executable, "-m", "cops", "mcp"],
+            input=json.dumps(request) + "\n",
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+            cwd=ROOT,
+        )
+        reply = json.loads(result.stdout)
+        self.assertEqual(reply["id"], request["id"])
+        registered = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"]["cops"]["tools"]
+        self.assertEqual([tool["name"] for tool in reply["result"]["tools"]], registered)
+
     def test_one_chat_request(self):
         with tempfile.TemporaryDirectory() as raw, CopilotClient(Path(raw)) as chat:
             tools = chat.send("tools/list", {})["tools"]
-            self.assertEqual([tool["name"] for tool in tools], ["request"])
+            self.assertEqual(
+                [tool["name"] for tool in tools],
+                ["request", "cops.list_skills", "cops.run_skill", "cops.run_flow", "cops.resume"],
+            )
             ticket = chat.call(request=ASK)
             self.assertEqual(ticket["status"], "accepted")
             report = chat.call(run_id=ticket["run_id"])
@@ -116,7 +135,13 @@ class CopilotTests(unittest.TestCase):
         ):
             self.assertIn("cops/request", (ROOT / adapter).read_text())
         config = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"]["cops"]
-        self.assertEqual(config["tools"], ["request"])
+        self.assertEqual(
+            config["tools"], ["request", "cops.list_skills", "cops.run_skill", "cops.run_flow", "cops.resume"]
+        )
+        profile = (ROOT / ".github/agents/cops.agent.md").read_text()
+        for tool in config["tools"]:
+            self.assertIn(f"cops/{tool}", profile)
+        self.assertIn("squad_state", json.loads((ROOT / ".mcp.json").read_text())["mcpServers"])
         default_agent = json.loads((ROOT / ".vscode/settings.json").read_text())["chat.newSession.defaultMode"]
         agent_file = ROOT / ".github/agents" / (default_agent.lower() + ".agent.md")
         self.assertIn("cops/request", agent_file.read_text())

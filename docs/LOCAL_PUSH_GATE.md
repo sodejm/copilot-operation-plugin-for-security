@@ -19,12 +19,12 @@ Policy is pinned to committed Git blob IDs. Any change under `tools/push_gate/` 
 
 ## Prerequisites and checks
 
-Install Semgrep **1.182.0** and Trivy **0.76.1** from their official distributions; the gate rejects other versions. Also install Git, Python >=3.14, and uv. `tools/push_gate/requirements.txt` pins direct Python validation tools; project dependency locks and canonical manifests govern project installs. Transitive validation dependencies are resolved by uv and are not a fully frozen toolchain. Network/package/provider access and sufficient temporary disk space are required. When relevant files exist, install actionlint, ShellCheck, bash and hadolint: all workflows, tracked shell scripts and Dockerfiles are checked. Missing tools fail closed. Scanner overrides inherited from the caller are removed.
+Install Semgrep **1.186.0** and Trivy **0.76.2** from their official distributions; the gate rejects other versions. Also install Git, Python >=3.14, and uv. `tools/push_gate/requirements.txt` pins direct Python validation tools; project dependency locks and canonical manifests govern project installs. Transitive validation dependencies are resolved by uv and are not a fully frozen toolchain. Network/package/provider access and sufficient temporary disk space are required. When relevant files exist, install actionlint, ShellCheck, bash and hadolint: all workflows, tracked shell scripts and Dockerfiles are checked. Missing tools fail closed. Scanner overrides inherited from the caller are removed.
 
-The October 25, 2026 tool refresh selects the current official Semgrep/Trivy
-releases and pins Ruff **0.17.2**, coverage.py **7.17.0**, build **1.6.1** and
-pip-audit **2.10.1**. uv was updated to **0.13.5**; GitHub CLI **2.103.2** and the
-installed Git/actionlint/ShellCheck/hadolint packages were already current.
+The December 4, 2026 tool refresh selects the current official Semgrep/Trivy
+releases (**1.186.0** and **0.76.2**) and retains the pinned Ruff **0.17.2**,
+coverage.py **7.17.0**, build **1.6.1**, and pip-audit **2.10.1** Python tools.
+Installed Git/actionlint/ShellCheck/hadolint packages remain current.
 These observations are not an automatic updater or future freshness guarantee.
 After changing tool pins, review and reinstall the committed gate before pushing;
 do not reuse older tools through a PATH override or relax scanner enforcement.
@@ -83,8 +83,9 @@ draft publication.
 
 Scanners, changed-test checks, named session acceptance, static checks and the
 dependency audit run on the proposed commit. Review the named acceptance cases
-before publishing a draft that must avoid labs. GitHub runs static PR checks
-on drafts and leaves the required `validate` check red while the full suite is
-deferred. Marking the PR ready schedules the service lab, all three native
-smoke jobs, `make check`, and the full pytest run with branch coverage.
-Conversion back to draft cancels superseded validation.
+before publishing a draft. On both draft and ready PRs, the required
+`Isolated service laboratory` check exercises the offline Phase 1 fixtures,
+installer boundaries and client contracts on Linux. The three `Operator smoke`
+checks install the Codex and OpenCode layouts and run every copied launcher on
+Linux, macOS and Windows. The required `validate` check passes when all four
+jobs succeed. GitHub's draft state prevents merging until the PR is ready.

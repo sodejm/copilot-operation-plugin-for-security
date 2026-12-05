@@ -1,0 +1,31 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Example inventory",
+    "version": "1"
+  },
+  "servers": [
+    {
+      "url": "https://example.invalid"
+    }
+  ],
+  "paths": {
+    "/records": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Example"
+          }
+        }
+      },
+      "post": {
+        "deprecated": true,
+        "responses": {
+          "201": {
+            "description": "Example"
+          }
+        }
+      }
+    }
+  }
+}
