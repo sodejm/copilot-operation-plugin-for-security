@@ -1,0 +1,300 @@
+{
+  "stage": "plan",
+  "request": "Shorten the time from a proposed change to trustworthy CI and local push feedback. Evaluate asynchronous testing, concurrent runs and process-level pytest sharding. Demonstrate the same gates fail on the same regressions before adopting a speed change.",
+  "scope": "Audit the COPS unit, BDD, plugin and contributor suites, five GitHub workflows, repository hooks, and hosted delivery checks. The implementation proposed here targets the root pytest phase of validate and the COPS branch of the installed local push gate. Release, deployment, operator qualification and first-time participant evidence retain their separate entry points.",
+  "setup": "Begin in a fresh worktree from a verified default-branch SHA. The audited baseline is 53eedc24b4e02aa47c114f9113c77431ac7ba2ad. Use Python 3.14 with python -m pip install -r requirements.txt in a clean environment. Benchmark on GitHub ubuntu-24.04 amd64 with the same prerequisite step and flags as validate. Inspect .github/workflows/repository-contract.yml, scripts/agent/check.py, tools/push_gate/checks.py and docs/LOCAL_PUSH_GATE.md before making changes. Capture git rev-parse HEAD, the PR head and tested merge SHA where applicable, runner image and CPU count, Python and resolved package versions for each pair. Use synthetic fixtures for scheduler failure tests.",
+  "constraints": "Keep make check and all 11 required check names and triggers available to current callers. Preserve checkout identity, platform-specific prerequisites, strict expected-case checks, named handoff acceptance, failure propagation and per-run evidence. The isolated service laboratory retains its pinned acquisitions, network-disabled build, verified image identity and full strict execution. Keep module-scoped fixtures together. Unknown or shared-resource files start in the serial remainder. Ordinary platform skips must match the serial reference by ID and reason. Strict required cases must execute with zero skips. Multiple full-suite copies for experiments use isolated disposable workspaces and runner resources. Keep checkout-relative paths and sanitized artifacts.",
+  "evidence": {
+    "baseline": {
+      "sha": "53eedc24b4e02aa47c114f9113c77431ac7ba2ad",
+      "main_repository_run": "https://github.com/sodejm/copilot-operation-plugin-for-security/actions/runs/45540680251",
+      "validate_job": "https://github.com/sodejm/copilot-operation-plugin-for-security/actions/runs/45540680251/job/138958142596",
+      "measured_seconds": {
+        "validate": 498,
+        "make_check": 477,
+        "root_pytest": 414,
+        "isolated_lab": 229,
+        "smoke_windows": 127,
+        "smoke_macos": 47,
+        "smoke_linux": 53
+      },
+      "note": "Root pytest duration is the interval between consecutive commands in the hosted validate log. Individual test timings were unavailable. Other main workflow runs were independent.",
+      "related_runs": {
+        "codeql": "https://github.com/sodejm/copilot-operation-plugin-for-security/actions/runs/45540680206",
+        "security_and_quality": "https://github.com/sodejm/copilot-operation-plugin-for-security/actions/runs/45540680302",
+        "pages": "https://github.com/sodejm/copilot-operation-plugin-for-security/actions/runs/45540680282"
+      }
+    },
+    "pr_sample": {
+      "repository_contract_successful_pr_run_ids": [
+        45740559667,
+        45740308074,
+        45539152869,
+        45538470538,
+        45535831382,
+        45532880105,
+        45530052066,
+        45529084828,
+        45317428015,
+        45312753768
+      ],
+      "method": "Ten recent successful PR run records. Compare completed job durations, from job start to completion, across the five repository-contract jobs. Reruns can reuse jobs from earlier attempts. The sample excludes failed runs and queue time and is a descriptive baseline.",
+      "median_seconds": {
+        "validate": 439.5,
+        "isolated_lab": 238.5,
+        "smoke_windows": 143,
+        "smoke_macos": 64.5,
+        "smoke_linux": 49.5
+      },
+      "validate_range_seconds": [
+        425,
+        504
+      ],
+      "validate_longest_of_five": 10
+    },
+    "static_inventory": {
+      "tracked_test_filename_pattern": "test_*.py",
+      "root_modules": 230,
+      "root_hierarchy": {
+        "top_level": 160,
+        "step_defs": 62,
+        "integration": 7,
+        "authority": 1
+      },
+      "plugin_files": 47,
+      "canonical_skill_files": 23,
+      "matching_claude_copies": 23,
+      "static_root_test_callables": 2264,
+      "root_async_test_functions": 0,
+      "observation": "These are static counts. BDD and parametrized cases expand at collection. The 23 Claude copies match the canonical files byte for byte at this SHA. The root testpaths setting only discovers tests/. Package checks, explicit plugin tests, canonical skill discovery, strict acceptance and native smoke have separate entry points."
+    },
+    "resource_examples": [
+      {
+        "files": ["tests/test_web_api_replay_transport.py", "tests/test_provider_transport.py"],
+        "reason": "Both start loopback HTTP servers on assigned ports. Verify teardown and per-process environment isolation before admitting these modules to a parallel group."
+      },
+      {
+        "files": ["tests/authority/test_approval_listener.py", "tests/integration/test_linux_bubblewrap_sandbox.py"],
+        "reason": "Keep socket lifecycle and Linux isolation checks on their correctly provisioned runner in the serial remainder during the pilot."
+      },
+      {
+        "files": ["tests/step_defs/test_plugin_validation.py", "tests/step_defs/test_repository_scanning.py"],
+        "reason": "Both change the process working directory. Interleaving their cases in one async event loop would allow one case to change where the other reads or writes."
+      }
+    ],
+    "workflow_inventory": [
+      {
+        "file": ".github/workflows/repository-contract.yml",
+        "route": "PR, main push, manual. Five independent jobs. validate is the initial optimization target. The lab and three OS smoke jobs provide distinct execution evidence."
+      },
+      {
+        "file": ".github/workflows/codeql.yml",
+        "route": "Independent Python and Actions analysis on PR, main, schedule and manual dispatch. The Python job also executes repository query tests."
+      },
+      {
+        "file": ".github/workflows/security-and-quality.yml",
+        "route": "All branch pushes and main-targeted PRs. Four jobs cover issue evidence, secrets, lint/static sanity, and dependency vulnerabilities. Push and PR executions can test different refs or history. Revisit only if aggregate runner consumption warrants it."
+      },
+      {
+        "file": ".github/workflows/deploy-pages.yml",
+        "route": "Docs-related main pushes and manual dispatch. Site validation, build and deploy have separate deliverables."
+      },
+      {
+        "file": ".github/workflows/summary.yml",
+        "route": "Issue-open event. Outside PR merge latency."
+      }
+    ],
+    "required_main_contexts": [
+      "validate",
+      "Isolated service laboratory",
+      "Operator smoke (ubuntu-latest)",
+      "Operator smoke (macos-latest)",
+      "Operator smoke (windows-latest)",
+      "Verify Docs & Tests for Issue",
+      "Vulnerability & Dependency Scan",
+      "Linting & Static Sanity Checks",
+      "Secret Inclusion Scan",
+      "CodeQL Actions Analysis",
+      "CodeQL Python Analysis"
+    ],
+    "delivery_inventory": [
+      "Staged local hook validates handoff structure and changed behavior scope. Installed pre-push evaluates the exact pushed snapshot, named behavior assertions, repository checks, coverage, scanners and dependency audit. See docs/LOCAL_PUSH_GATE.md.",
+      "Hosted strict acceptance differs from the general pytest pass even where tests share files. Inspect scripts/check_web_api_acceptance.py and scripts/check_agent_mcp_acceptance.py for expected case inventories and skip handling.",
+      "Local validation, hosted checks, merge, release and deployment have distinct evidence requirements in docs/DELIVERY_EVIDENCE.md. The qualification VM and human participant trial remain separate evidence sources."
+    ],
+    "sources": [
+      "https://pytest-xdist.readthedocs.io/en/stable/distribution.html",
+      "https://pytest-xdist.readthedocs.io/en/stable/known-limitations.html"
+    ]
+  },
+  "decision": {
+    "priority": "A and B address hosted latency. C addresses local feedback and can be investigated alongside A and B. D consumes the parity evidence and timings.",
+    "async_tests": "No async test functions were found in the default suite and static inspection found no async production functions under cops/ or plugins/. Use async tests when an awaitable interface has overlapping operations to verify. Prove overlap with a barrier and assert outcomes, cancellation and cleanup. The current experiment exercises synchronous tests in separate worker processes.",
+    "parallel_trial": "Use file-level pytest-xdist workers only in the candidate experiment. First compare the existing serial command, two processes, then four if the runner has capacity. Use the same installed dependency set for the benchmark and a serial control. Scope the plugin dependency to the experiment until compatibility with Python 3.14, the repository pytest constraint and pytest-bdd is demonstrated. If adding it to standard requirements later, map the pytest-xdist distribution to the xdist import in check_prerequisites.py and exercise the offline installation path.",
+    "intra_run_and_repeats": "Sharding divides one complete suite across workers. Concurrent complete replicas on independent runners test repeatability and supply paired timings. Start with five matched serial/candidate pairs. Include first-attempt failures, queue time and total runner consumption. Alternate launch order when concurrent slots are unavailable. Follow the fastest correct candidate through at least 20 matched pairs before judging the tail. Use a live PR only for final status verification after the experiment.",
+    "adoption_criteria": "Proposed targets for deciding whether the experiment pays off: median validate duration at least 20 percent lower, p95 no slower than the matched serial control, median aggregate runner-minutes per equivalent validation at most 10 percent higher. Report sample sizes and absolute deltas. Require zero lost cases, zero new skips, no unexplained flakes or first-attempt divergences, and a failing gate for each negative fixture. Keep serial execution if these criteria are unmet."
+  },
+  "steps": [
+    {
+      "id": "A",
+      "owner": "Test infrastructure",
+      "depends_on": [],
+      "action": "Instrument the existing serial root command. Use pytest collection and reporting hooks to record ordered, fully parametrized node IDs, setup/call/teardown outcomes, normalized skip reasons and durations. Keep filenames per invocation, including parallel replicas, and record subprocess exit codes. Inventory which of the 47 plugin files run through package commands, native smoke or strict acceptance. Cross-reference each suite with its gate and list unowned files explicitly. Publish the baseline as a sanitized experimental artifact.",
+      "paths": [
+        "scripts/agent/pytest_evidence.py",
+        "tests/test_ci_pytest_evidence.py",
+        "scripts/agent/check.py"
+      ],
+      "verify": {
+        "command": "python -m pytest tests/test_ci_pytest_evidence.py -q",
+        "expected": "Fixtures show fully expanded IDs and timing for all phases. Collection errors, empty or missing evidence and failed teardowns yield failure. An unmodified serial run supplies a comparison manifest."
+      }
+    },
+    {
+      "id": "B",
+      "owner": "CI and test infrastructure",
+      "depends_on": [
+        "A"
+      ],
+      "action": "Add an opt-in file-grouped pytest run for the root suite. Start the parallel allowlist with tests/test_provider_live_schemas.py and tests/test_web_api_allowlist_validation.py, then admit expensive independent modules identified by A. Collect the full suite first, derive the serial complement by file and reconcile the union of executed IDs. Run the resource-sensitive remainder by itself on the same configured Linux runner. Use separate temp directories, caches and reports. Benchmark two then four bounded xdist processes with --dist loadfile --max-worker-restart=0. On cancellation terminate and reap runner-owned processes. Preserve each worker's failure and teardown records.",
+      "paths": [
+        "scripts/agent/pytest_scheduling.py",
+        "tests/test_ci_pytest_scheduling.py",
+        "scripts/agent/pytest_evidence.py",
+        "scripts/agent/check.py"
+      ],
+      "verify": {
+        "command": "python -m pytest tests/test_ci_pytest_scheduling.py tests/test_ci_pytest_evidence.py -q",
+        "expected": "The public test runner matches the serial manifest with two workers and a serial remainder. Missing, duplicate, skipped-required, crashed and cancelled fixtures cannot succeed. Fixtures establish deterministic cleanup."
+      }
+    },
+    {
+      "id": "C",
+      "owner": "Local delivery gate",
+      "depends_on": [],
+      "action": "Trace and time the COPS branch of the installed push gate. Its make check invocation runs root pytest, and the later coverage run -m pytest selects the same tests/ by default. Compare exact collection and per-case outcomes in the immutable push snapshot. If equivalent, let this caller request a covered serial root execution inside the repository check, keep the coverage report and omit rule, and remove the later duplicate root invocation. Keep default make check, package, strict, named acceptance, issue, lint and scanner phases. Exercise a real push to a disposable local bare remote using the reviewed hook policy. Document installation and review of the updated policy.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "scripts/agent/check.py",
+        "tests/test_local_push_gate.py",
+        "docs/LOCAL_PUSH_GATE.md"
+      ],
+      "verify": {
+        "command": "python -m pytest tests/test_local_push_gate.py -q",
+        "expected": "One complete covered root invocation is observed on the COPS push path. Matched snapshots produce identical measured files, executed lines and branch arcs. A failing named acceptance, scanner, missing report or broken root test blocks the disposable remote update."
+      }
+    },
+    {
+      "id": "D",
+      "owner": "Delivery owner",
+      "depends_on": [
+        "A",
+        "B"
+      ],
+      "action": "Compare fresh matched serial and candidate runs in separate hosted workspaces at one SHA with the same runner image and resolved packages. Record queue time separately from elapsed validation, peak memory, failure and cleanup outcomes, and aggregate runner-minutes for an equivalent check. Compare both performance and ID/outcome parity. If the candidate meets the proposed thresholds, adopt the smallest passing worker count inside validate. Verify all required contexts on the actual tested SHA, including native OS and isolated lab evidence. Retain a serial invocation for diagnosis and rollback. Evaluate C independently using its own local measurements.",
+      "paths": [
+        ".github/workflows/repository-contract.yml",
+        "scripts/agent/check.py",
+        "CONTRIBUTING.md",
+        "tests/test_ci_pytest_scheduling.py"
+      ],
+      "verify": {
+        "command": "python -m pytest tests/test_ci_pytest_scheduling.py tests/test_agent_mcp_acceptance_gate.py tests/test_web_api_acceptance_gate.py tests/test_check_laboratory.py -q",
+        "expected": "Negative fixtures fail for the expected reason. Hosted control and candidate manifests, timing distributions and the current required checks satisfy the decision criteria. The focused local command verifies the regression fixtures only."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "Root pytest result recorder",
+      "given": "A suite containing parametrized cases and function, module and teardown phases",
+      "when": "Run serial discovery and execute the suite",
+      "then": "The manifest identifies each expanded case and its terminal outcome and timings.",
+      "paths": [
+        "scripts/agent/pytest_evidence.py",
+        "tests/test_ci_pytest_evidence.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_ci_pytest_evidence.py::test_serial_manifest_records_expanded_cases"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Opt-in parallel root phase of make check",
+      "given": "Independent file-scoped cases, a serial-only file and a known ordinary platform skip",
+      "when": "Run with two worker processes and the serial remainder",
+      "then": "Execution IDs, outcomes and normalized skip reasons equal the serial baseline, and every case executes exactly once within this invocation.",
+      "paths": [
+        "scripts/agent/check.py",
+        "scripts/agent/pytest_scheduling.py",
+        "scripts/agent/pytest_evidence.py",
+        "tests/test_ci_pytest_scheduling.py",
+        ".github/workflows/repository-contract.yml"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_ci_pytest_scheduling.py::test_parallel_and_serial_manifests_match"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Root evidence aggregation",
+      "given": "Remove one ID, duplicate a different ID, introduce a required skip, or supply a failed teardown or incomplete worker report",
+      "when": "Compare each candidate independently against the known-good serial result",
+      "then": "Every mutation returns nonzero and identifies the affected case or worker even when headline totals agree.",
+      "paths": [
+        "scripts/agent/pytest_evidence.py",
+        "tests/test_ci_pytest_evidence.py",
+        "scripts/agent/pytest_scheduling.py",
+        "tests/test_ci_pytest_scheduling.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_ci_pytest_evidence.py::test_incomplete_or_divergent_run_is_rejected"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Opt-in parallel root phase of make check",
+      "given": "A disposable worker starts a benign child and signals readiness through a deterministic fixture",
+      "when": "Cancel the run after readiness or terminate one worker unexpectedly",
+      "then": "Both scenarios produce a non-success result. Children are reaped, temporary resources released, and diagnostic evidence retained.",
+      "paths": [
+        "scripts/agent/check.py",
+        "scripts/agent/pytest_scheduling.py",
+        "tests/test_ci_pytest_scheduling.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_ci_pytest_scheduling.py::test_worker_interruption_fails_and_reaps_children"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Installed COPS local push hook",
+      "given": "A disposable remote and local commit with passing named handoff acceptance",
+      "when": "Push through the reviewed local hooks and inspect the invocation trace and coverage data",
+      "then": "The pushed SHA moves, the root suite executes once with branch coverage, and the other required phases and their artifacts are present.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "tests/test_local_push_gate.py",
+        "scripts/agent/check.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_local_push_gate.py::RemoteTests::test_cops_push_collects_full_root_coverage_once"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Installed COPS local push hook",
+      "given": "A disposable commit with a missing coverage artifact or failing covered root case",
+      "when": "Push through the installed hook",
+      "then": "The hook exits nonzero for each fault and the remote ref retains its prior SHA.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "tests/test_local_push_gate.py",
+        "scripts/agent/check.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_local_push_gate.py::RemoteTests::test_cops_push_rejects_incomplete_covered_root"
+    }
+  ],
+  "pending": [
+    "Run collection and per-node profiling in the qualified CI environment. Static counts and historical logs do not establish a per-test critical path, local push duration, or a parallel speedup.",
+    "Measure process isolation and pytest-xdist compatibility on the repository's pinned pytest range and resolved pytest-bdd version. Identify which additional modules, if any, benefit from sharding.",
+    "Collect same-commit, first-attempt serial and candidate results, runner consumption, branch-coverage equivalence for the local gate, and an exact-commit hosted gate result before rolling out a new default."
+  ]
+}

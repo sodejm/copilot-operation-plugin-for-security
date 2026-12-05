@@ -15,14 +15,10 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location(
-    "local_push_gate", ROOT / "tools/push_gate/gate.py"
-)
+SPEC = importlib.util.spec_from_file_location("local_push_gate", ROOT / "tools/push_gate/gate.py")
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
-CHECKS_SPEC = importlib.util.spec_from_file_location(
-    "local_push_checks", ROOT / "tools/push_gate/checks.py"
-)
+CHECKS_SPEC = importlib.util.spec_from_file_location("local_push_checks", ROOT / "tools/push_gate/checks.py")
 CHECKS = importlib.util.module_from_spec(CHECKS_SPEC)
 CHECKS_SPEC.loader.exec_module(CHECKS)
 
@@ -39,15 +35,9 @@ class PolicyTests(unittest.TestCase):
             self.assertIn(f"{name.capitalize()} **{version}**", documentation)
 
     def test_assertions_must_change(self):
-        self.assertFalse(
-            GATE.executable_test(
-                "test_a.py", "assert x == 1", "# comment\nassert x == 1"
-            )
-        )
+        self.assertFalse(GATE.executable_test("test_a.py", "assert x == 1", "# comment\nassert x == 1"))
         self.assertFalse(GATE.executable_test("test_a.py", "assert x == 1", ""))
-        self.assertTrue(
-            GATE.executable_test("test_a.py", "assert x == 1", "assert x == 2")
-        )
+        self.assertTrue(GATE.executable_test("test_a.py", "assert x == 1", "assert x == 2"))
         self.assertTrue(GATE.executable_test("a.test.ts", "", "expect(result).toBe(2)"))
 
     def test_unsupported_and_default_updates_fail(self):
@@ -59,9 +49,7 @@ class PolicyTests(unittest.TestCase):
         ):
             with self.subTest(target=target, revision=revision):
                 with self.assertRaises(GATE.GateError):
-                    GATE.parse_updates(
-                        f"refs/heads/topic {revision} {target} {'0' * 40}", "main"
-                    )
+                    GATE.parse_updates(f"refs/heads/topic {revision} {target} {'0' * 40}", "main")
         self.assertEqual(
             GATE.parse_updates(f"HEAD {sha} refs/heads/topic {'0' * 40}", "main")[0][1],
             sha,
@@ -72,16 +60,8 @@ class PolicyTests(unittest.TestCase):
             GATE.run(["push-gate-deliberately-absent-2fcb63a7"], ROOT)
 
     def test_terraform_assertions_must_change(self):
-        self.assertFalse(
-            GATE.executable_test(
-                "main.tftest.hcl", "condition = true", "# note\ncondition = true"
-            )
-        )
-        self.assertTrue(
-            GATE.executable_test(
-                "main.tftest.hcl", "condition = true", "condition = output.ok == true"
-            )
-        )
+        self.assertFalse(GATE.executable_test("main.tftest.hcl", "condition = true", "# note\ncondition = true"))
+        self.assertTrue(GATE.executable_test("main.tftest.hcl", "condition = true", "condition = output.ok == true"))
 
     def test_inherited_overrides_removed(self):
         os.environ["TRIVY_SKIP_FILES"] = "*"
@@ -97,20 +77,17 @@ class PolicyTests(unittest.TestCase):
         commands = []
         with (
             mock.patch.object(sys, "argv", ["checks.py", "cops", "base", "head"]),
-            mock.patch.object(
-                CHECKS, "run", side_effect=lambda *args: commands.append(args)
-            ),
+            mock.patch.object(CHECKS, "run", side_effect=lambda *args: commands.append(args)),
             mock.patch.object(CHECKS.glob, "glob", return_value=[]),
             mock.patch.object(CHECKS.subprocess, "check_output", return_value=""),
             mock.patch.dict(os.environ, {"PATH": os.environ.get("PATH", "")}),
         ):
             CHECKS.main()
-        coverage_runs = [
-            command for command in commands if command[1:4] == ("-m", "coverage", "run")
-        ]
-        self.assertEqual(len(coverage_runs), 1)
-        self.assertIn("--omit=*/cops-auth-source-*/*", coverage_runs[0])
-        self.assertIn((coverage_runs[0][0], "-m", "coverage", "report"), commands)
+        make_checks = [command for command in commands if command[:2] == ("make", "check")]
+        self.assertEqual(len(make_checks), 1)
+        self.assertTrue(make_checks[0][2].startswith("PYTHON="))
+        self.assertEqual(make_checks[0][3], "CHECK_ARGS=--pytest-coverage")
+        self.assertFalse(any(command[1:4] == ("-m", "coverage", "run") for command in commands))
 
 
 def handoff_record(code, stage):
@@ -163,9 +140,7 @@ def write_count(root, code, boundary="self.assertEqual(clamp(-1), 0)"):
     """Install the public function and separate executable acceptance cases."""
     source = root / code
     source.parent.mkdir(parents=True, exist_ok=True)
-    source.write_text(
-        "def clamp_count(value):\n    return max(0, value)\n", encoding="utf-8"
-    )
+    source.write_text("def clamp_count(value):\n    return max(0, value)\n", encoding="utf-8")
     suite = root / "tests/test_behavior.py"
     suite.parent.mkdir(exist_ok=True)
     suite.write_text(
@@ -185,9 +160,7 @@ def exercise_handoff_success(root, git, code):
     git("add", "docs")
     write_handoff(root, handoff_record(code, "plan"))
     result = git("commit", "-m", "Incomplete staged plan", success=False)
-    assert result.returncode and b"request needs concrete text" in result.stderr, (
-        result.stderr
-    )
+    assert result.returncode and b"request needs concrete text" in result.stderr, result.stderr
     assert git("rev-parse", "HEAD").stdout == before
     incomplete = handoff_record(code, "plan")
     incomplete["steps"][0]["verify"] = {"command": "python3 -m unittest"}
@@ -203,18 +176,12 @@ def exercise_handoff_success(root, git, code):
     write_count(root, code)
     git("add", code, "tests/test_behavior.py")
     result = git("commit", "-m", "Implementation without mapping", success=False)
-    assert (
-        result.returncode
-        and b"missing implementation acceptance coverage" in result.stderr
-    )
+    assert result.returncode and b"missing implementation acceptance coverage" in result.stderr
     write_handoff(root, handoff_record(code, "implementation"))
     git("add", "docs")
     git("commit", "-m", "Implement count behavior")
     git("push", "origin", "feature/gate")
-    assert (
-        git("rev-parse", "HEAD").stdout.strip()
-        in git("ls-remote", "origin", "feature/gate").stdout
-    )
+    assert git("rev-parse", "HEAD").stdout.strip() in git("ls-remote", "origin", "feature/gate").stdout
 
 
 def exercise_handoff_rejections(root, git, code):
@@ -230,21 +197,14 @@ def exercise_handoff_rejections(root, git, code):
         git("add", "docs", code, "tests/test_behavior.py")
         git("commit", "-m", "Record a boundary case")
         result = git("push", "origin", "feature/gate", success=False)
-        assert result.returncode and expected in result.stderr + result.stdout, (
-            result.stderr
-        )
+        assert result.returncode and expected in result.stderr + result.stdout, result.stderr
         assert not git("ls-remote", "origin", "feature/gate").stdout
     write_count(root, code)
-    (root / code).write_text(
-        "def clamp_count(value):\n    return value\n", encoding="utf-8"
-    )
+    (root / code).write_text("def clamp_count(value):\n    return value\n", encoding="utf-8")
     git("add", code, "tests/test_behavior.py")
     git("commit", "-m", "Remove the clamp while retaining its tests")
     result = git("push", "origin", "feature/gate", success=False)
-    assert (
-        result.returncode
-        and b"required test did not pass" in result.stdout + result.stderr
-    )
+    assert result.returncode and b"required test did not pass" in result.stdout + result.stderr
     assert not git("ls-remote", "origin", "feature/gate").stdout
     # Restore the implementation so the next failure isolates the missing selector.
     write_count(root, code)
@@ -254,10 +214,7 @@ def exercise_handoff_rejections(root, git, code):
     git("add", "docs")
     git("commit", "-m", "Point to missing selector")
     result = git("push", "origin", "feature/gate", success=False)
-    assert (
-        result.returncode
-        and b"missing acceptance test" in result.stderr + result.stdout
-    ), result.stderr
+    assert result.returncode and b"missing acceptance test" in result.stderr + result.stdout, result.stderr
     assert not git("ls-remote", "origin", "feature/gate").stdout
 
 
@@ -275,16 +232,10 @@ class RemoteTests(unittest.TestCase):
         self.remote = self.root / "remote.git"
         self.bin = self.root / "bin"
         self.bin.mkdir()
-        self.env = dict(
-            os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1"
-        )
+        self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
         self.env["PATH"] = str(self.bin) + os.pathsep + self.env["PATH"]
-        self.command(
-            "git", "init", "--quiet", "--bare", str(self.remote), cwd=self.root
-        )
-        self.command(
-            "git", "init", "--quiet", "-b", "main", str(self.repo), cwd=self.root
-        )
+        self.command("git", "init", "--quiet", "--bare", str(self.remote), cwd=self.root)
+        self.command("git", "init", "--quiet", "-b", "main", str(self.repo), cwd=self.root)
         self.command("git", "config", "user.name", "Synthetic Gate Test")
         self.command("git", "config", "user.email", "gate@example.test")
         self.command("git", "config", "commit.gpgsign", "false")
@@ -347,18 +298,12 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
             path.write_text(scanner)
             path.chmod(0o755)
         self.command(sys.executable, "tools/push_gate/gate.py", "install")
-        (self.repo / "private-untracked.txt").write_text(
-            "PRIVATE LOCAL DATA MUST NEVER BE SCANNED\n"
-        )
+        (self.repo / "private-untracked.txt").write_text("PRIVATE LOCAL DATA MUST NEVER BE SCANNED\n")
 
     def command(self, *argv, cwd=None, success=True):
-        result = subprocess.run(
-            argv, cwd=cwd or self.repo, env=self.env, capture_output=True, check=False
-        )
+        result = subprocess.run(argv, cwd=cwd or self.repo, env=self.env, capture_output=True, check=False)
         if success:
-            self.assertEqual(
-                result.returncode, 0, result.stderr.decode(errors="replace")
-            )
+            self.assertEqual(result.returncode, 0, result.stderr.decode(errors="replace"))
         return result
 
     def commit(self, message):
@@ -367,9 +312,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
         return self.command("git", "rev-parse", "HEAD").stdout.strip()
 
     def remote_tip(self):
-        return self.command(
-            "git", "ls-remote", "origin", "refs/heads/feature/gate"
-        ).stdout
+        return self.command("git", "ls-remote", "origin", "refs/heads/feature/gate").stdout
 
     def fixture_git(self, *args, success=True):
         """Invoke the installed hooks with the disposable Git configuration."""
@@ -392,9 +335,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
         prompt.parent.mkdir()
         prompt.write_text("Count the selected items.\n")
         self.fixture_git("add", "plugins")
-        result = self.fixture_git(
-            "commit", "-m", "Change command behavior", success=False
-        )
+        result = self.fixture_git("commit", "-m", "Change command behavior", success=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"missing implementation acceptance coverage", result.stderr)
 
@@ -406,21 +347,15 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
         self.commit("Implement count behavior")
         self.fixture_git("update-ref", "-d", "refs/remotes/origin/main")
         self.fixture_git("branch", "-D", "main")
-        (self.repo / code).write_text(
-            "def clamp_count(value):\n    return max(value, 0)\n"
-        )
+        (self.repo / code).write_text("def clamp_count(value):\n    return max(value, 0)\n")
         self.fixture_git("add", code)
         self.fixture_git("commit", "-m", "Refine the same count behavior")
         self.fixture_git("push", "origin", "feature/gate")
         (self.repo / "other.py").write_text("VALUE = 2\n")
         self.fixture_git("add", "other.py")
-        result = self.fixture_git(
-            "commit", "-m", "Add an unrelated behavior", success=False
-        )
+        result = self.fixture_git("commit", "-m", "Add an unrelated behavior", success=False)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn(
-            b"missing implementation acceptance coverage for other.py", result.stderr
-        )
+        self.assertIn(b"missing implementation acceptance coverage for other.py", result.stderr)
 
     def test_handoff_rejections(self):
         """Refuse skipped, failing, and missing selectors even with a passing neighbor."""
@@ -428,9 +363,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
 
     def test_success_uses_pushed_commit_with_dirty_worktree(self):
         sha = self.commit("successful fixture")
-        (self.repo / "implementation.py").write_text(
-            "raise RuntimeError('dirty file must not run')\n"
-        )
+        (self.repo / "implementation.py").write_text("raise RuntimeError('dirty file must not run')\n")
         self.command("git", "push", "--quiet", "origin", "feature/gate")
         self.assertIn(sha, self.remote_tip())
 
@@ -438,9 +371,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
         selected = self.commit("selected good commit").decode()
         (self.repo / "implementation.py").write_text("VALUE = 2\n")
         self.commit("bad HEAD that is not being pushed")
-        self.command(
-            "git", "push", "--quiet", "origin", selected + ":refs/heads/feature/gate"
-        )
+        self.command("git", "push", "--quiet", "origin", selected + ":refs/heads/feature/gate")
         self.assertIn(selected.encode(), self.remote_tip())
 
     def test_nonbehavioral_exemption_requires_exact_hashes(self):
@@ -451,9 +382,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
             "implementation.py": {
                 "before_sha256": hashlib.sha256(original.encode()).hexdigest(),
                 "after_sha256": hashlib.sha256(changed.encode()).hexdigest(),
-                "reason": (
-                    "Only an explanatory comment changes; execution remains equivalent."
-                ),
+                "reason": ("Only an explanatory comment changes; execution remains equivalent."),
             }
         }
         (self.repo / "push-gate-nonbehavioral.json").write_text(json.dumps(exemption))
@@ -462,9 +391,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
         original_tip = self.remote_tip()
         (self.repo / "implementation.py").write_text(changed + "# stale exemption\n")
         self.commit("stale exemption must fail")
-        result = self.command(
-            "git", "push", "--quiet", "origin", "feature/gate", success=False
-        )
+        result = self.command("git", "push", "--quiet", "origin", "feature/gate", success=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"Meaningful test update", result.stderr)
         self.assertEqual(self.remote_tip(), original_tip)
@@ -476,20 +403,14 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
             with self.subTest(scanner=name):
                 (self.repo / (name + "-fail")).write_text("failure canary\n")
                 self.commit("scanner failure fixture")
-                result = self.command(
-                    "git", "push", "--quiet", "origin", "feature/gate", success=False
-                )
+                result = self.command("git", "push", "--quiet", "origin", "feature/gate", success=False)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(self.remote_tip(), original)
                 (self.repo / (name + "-fail")).unlink()
         (self.repo / "implementation.py").write_text("VALUE = 2\n")
-        (self.repo / "tests/test_changed.py").write_text(
-            "def test_changed():\n assert 2 == 2\n"
-        )
+        (self.repo / "tests/test_changed.py").write_text("def test_changed():\n assert 2 == 2\n")
         self.commit("canonical check failure fixture")
-        result = self.command(
-            "git", "push", "--quiet", "origin", "feature/gate", success=False
-        )
+        result = self.command("git", "push", "--quiet", "origin", "feature/gate", success=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.remote_tip(), original)
 
@@ -499,9 +420,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
         # A failing executable is used because another installation may be on PATH.
         (self.bin / "semgrep").write_text("#!/bin/sh\nexit 127\n")
         (self.bin / "semgrep").chmod(0o755)
-        result = self.command(
-            "git", "push", "--quiet", "origin", "feature/gate", success=False
-        )
+        result = self.command("git", "push", "--quiet", "origin", "feature/gate", success=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.remote_tip(), b"")
 
@@ -511,9 +430,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
                 executable = self.bin / name
                 original = executable.read_text()
                 try:
-                    executable.write_text(
-                        f"#!/usr/bin/env python3\nprint({version!r})\n"
-                    )
+                    executable.write_text(f"#!/usr/bin/env python3\nprint({version!r})\n")
                     result = self.command(
                         "git",
                         "push",
@@ -531,13 +448,9 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
     def test_branch_wide_requirement_survives_previous_push(self):
         self.command("git", "push", "--quiet", "origin", "feature/gate")
         original = self.remote_tip()
-        (self.repo / "implementation.py").write_text(
-            "VALUE = 1  # implementation edit\n"
-        )
+        (self.repo / "implementation.py").write_text("VALUE = 1  # implementation edit\n")
         self.commit("implementation without assertions")
-        result = self.command(
-            "git", "push", "--quiet", "origin", "feature/gate", success=False
-        )
+        result = self.command("git", "push", "--quiet", "origin", "feature/gate", success=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"Meaningful test update", result.stderr)
         self.assertEqual(self.remote_tip(), original)
@@ -545,9 +458,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
     def test_changed_policy_is_blocked(self):
         (self.repo / "tools/push_gate/semgrep.yml").write_text("rules: []\n")
         self.commit("unreviewed policy change")
-        result = self.command(
-            "git", "push", "--quiet", "origin", "feature/gate", success=False
-        )
+        result = self.command("git", "push", "--quiet", "origin", "feature/gate", success=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"differs from installed", result.stderr)
         self.assertEqual(self.remote_tip(), b"")
@@ -555,9 +466,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
     def test_symlink_prevents_remote_update(self):
         (self.repo / "linked-private.txt").symlink_to(self.root / "outside.txt")
         self.commit("symlink fixture")
-        result = self.command(
-            "git", "push", "--quiet", "origin", "feature/gate", success=False
-        )
+        result = self.command("git", "push", "--quiet", "origin", "feature/gate", success=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"Unsupported symlink", result.stderr)
         self.assertEqual(self.remote_tip(), b"")
@@ -574,9 +483,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
         before_commit.chmod(0o755)
         self.command("git", "config", "core.hooksPath", ".githooks")
         revision = self.command("git", "rev-parse", "HEAD").stdout.decode().strip()
-        rejected = self.command(
-            sys.executable, "tools/push_gate/gate.py", "install", success=False
-        )
+        rejected = self.command(sys.executable, "tools/push_gate/gate.py", "install", success=False)
         self.assertNotEqual(rejected.returncode, 0)
         self.command(
             sys.executable,
@@ -587,9 +494,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
             revision,
         )
         self.assertEqual(original.read_text(), "#!/bin/sh\nexit 8\n")
-        self.command(
-            "git", "commit", "--quiet", "--allow-empty", "-m", "forward other hook"
-        )
+        self.command("git", "commit", "--quiet", "--allow-empty", "-m", "forward other hook")
         self.assertTrue((self.repo / "hook-executed").exists())
         self.command(sys.executable, "tools/push_gate/gate.py", "uninstall")
         self.assertEqual(
@@ -601,9 +506,7 @@ if pathlib.Path(name+'-fail').exists(): sys.exit(1)
         alternate = self.root / "alternate.git"
         self.command("git", "init", "--quiet", "--bare", str(alternate), cwd=self.root)
         self.command("git", "config", "remote.origin.pushurl", str(alternate))
-        result = self.command(
-            "git", "push", "--quiet", "origin", "feature/gate", success=False
-        )
+        result = self.command("git", "push", "--quiet", "origin", "feature/gate", success=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"Remote default branch is absent", result.stderr)
         self.assertEqual(self.command("git", "ls-remote", str(alternate)).stdout, b"")
