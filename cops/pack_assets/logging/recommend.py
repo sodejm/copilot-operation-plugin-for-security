@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import runpy
 import stat
 import sys
 from pathlib import Path
@@ -45,11 +46,16 @@ def reject_constant(_value: str) -> None:
 
 
 def read_context(path: Path) -> dict:
-    require(
-        hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_NONBLOCK"),
-        "safe no-follow file reads are unavailable on this platform",
-    )
-    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    if os.name == "nt":
+        assets = Path(__file__).resolve().parents[1]
+        collector = runpy.run_path(str(assets / "skills/repository-context/scripts/collect-repository-context.py"))
+        descriptor = collector["open_windows_regular_file"](path)
+    else:
+        require(
+            hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_NONBLOCK"),
+            "safe no-follow file reads are unavailable on this platform",
+        )
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         opened = os.fstat(descriptor)
         require(stat.S_ISREG(opened.st_mode), "context must be a regular file")

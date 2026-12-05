@@ -14,7 +14,11 @@ descriptors from `cops.pack_logging.SPECS`; central discovery integration is sep
   are not reflected. Partial or absent coverage stays partial or unknown. Reports
   require analyst mapping, privacy/retention review and measured cost validation.
   Invalid, duplicate-key, non-finite, oversized, linked and nonregular input fails.
-  Optional report output is a new private file and never overwrites existing data.
+  Both the demo and explicit context reads reject a final-component link on
+  Linux, macOS and Windows. Windows checks the opened handle for a disk file
+  and rejects reparse points before reading any bytes.
+  Optional report output is created exclusively, with owner-only permissions on
+  POSIX and the destination directory's inherited access controls on Windows.
 - `patch-review` reuses the canonical bounded static Git review and synthetic
   playback. It pins revisions and never executes reviewed code, Git hooks, filters
   or external diffs. Candidates and analyst assertions retain the evaluator's

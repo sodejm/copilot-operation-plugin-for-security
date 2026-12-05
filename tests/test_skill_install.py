@@ -187,6 +187,12 @@ class SkillInstallTests(unittest.TestCase):
                 PYTHONNOUSERSITE="1",
                 PYTHONUTF8="1",
             )
+            context = away / "context.json"
+            context.write_text(
+                '{"languages": {}, "frameworks_and_libraries": [], "iac_and_cloud": []}', encoding="utf-8"
+            )
+            linked_context = away / "linked-context.json"
+            linked_context.symlink_to(context)
             for client, layout in (("codex", ".agents/skills"), ("opencode", ".opencode/skills")):
                 project = away.parent / client
                 installed = subprocess.run(
@@ -231,6 +237,33 @@ class SkillInstallTests(unittest.TestCase):
                             )
                             self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
                             self.assertTrue(completed.stdout.strip())
+
+                launcher = skills_root / "cops-logging-recommendations/scripts/run.py"
+                for input_path in (context, linked_context):
+                    with self.subTest(client=client, context=input_path.name):
+                        result = subprocess.run(
+                            [
+                                sys.executable,
+                                "-I",
+                                str(launcher),
+                                "recommend",
+                                "--environment",
+                                "development",
+                                "--context",
+                                str(input_path),
+                            ],
+                            cwd=away,
+                            env=environment,
+                            capture_output=True,
+                            timeout=40,
+                        )
+                        if input_path == context:
+                            self.assertEqual(result.returncode, 0, result.stderr)
+                            self.assertEqual(json.loads(result.stdout)["status"], "draft_requires_analyst_review")
+                        else:
+                            self.assertEqual(result.returncode, 1, result.stderr)
+                            self.assertIn(b"invalid or unsafe", result.stderr)
+                            self.assertFalse(result.stdout)
 
     def test_graph_facets_disclose_shared_evaluator_limits(self):
         with tempfile.TemporaryDirectory() as raw:
