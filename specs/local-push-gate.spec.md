@@ -11,7 +11,7 @@ isolated checkout. Dirty and untracked files cannot supply validation inputs.
 - Semgrep uses reviewed repository rules and a pinned scanner version. Trivy
   blocks HIGH and CRITICAL vulnerabilities, secrets and misconfigurations,
   including findings without a published fix.
-- The reviewed scanner pins are Semgrep 1.182.0 and Trivy 0.76.1. Operator
+- The reviewed scanner pins are Semgrep 1.186.0 and Trivy 0.76.2. Operator
   prerequisites must match them; obsolete versions fail before scanning and
   cannot update the remote. Validation-tool refreshes retain exact-commit checks,
   reviewed rules and the existing finding thresholds.

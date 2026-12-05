@@ -411,9 +411,9 @@ validation before the affected release/capability expansion and schedule P2 with
 - Attack path / prerequisite: A compromised dependency, image or workflow obtains developer or release authority.
 - Inherent impact: High; likelihood: Medium; priority: P1.
 - Existing evidence / limitation: Repository validation is evidence of local checks, not proof of dependency provenance or hosted policy.
-- Local validation tooling: The reviewed gate pins Semgrep 1.182.0 and Trivy
-  0.76.1 and exact direct Python validation-tool versions. The October 25, 2026
-  refresh checked official release metadata and retains the same reviewed rules,
+- Local validation tooling: The reviewed gate pins Semgrep 1.186.0 and Trivy
+  0.76.2 and exact direct Python validation-tool versions. The December 4, 2026
+  refresh checked installed official release versions and retains the same reviewed rules,
   severity thresholds and exact-commit checks. Regressions reject obsolete scanner
   versions before any remote update. Dependency downloads and mutable advisory
   feeds still require trusted distribution/cache access; these pins do not freeze

@@ -1,0 +1,52 @@
+{
+  "stage": "implementation",
+  "request": "Refresh the pinned local push-gate scanner versions to Semgrep 1.186.0 and Trivy 0.76.2 while preserving reviewed rules, severity thresholds, and obsolete-version rejection.",
+  "scope": "Update policy.json, push-gate documentation and specification, and push-gate regression tests for the installed Semgrep 1.186.0 and Trivy 0.76.2 releases.",
+  "setup": "Use Python 3.14+ and uv with Semgrep 1.186.0 and Trivy 0.76.2 installed.",
+  "constraints": "Preserve all Semgrep AST rules, Trivy HIGH/CRITICAL thresholds, exact-commit validation, and obsolete-version rejection.",
+  "steps": [
+    {
+      "action": "Update pinned scanner versions in tools/push_gate/policy.json, docs/LOCAL_PUSH_GATE.md, specs/local-push-gate.spec.md, docs/THREAT_MODEL.md, and tests/test_local_push_gate.py.",
+      "paths": [
+        "tools/push_gate/policy.json",
+        "docs/LOCAL_PUSH_GATE.md",
+        "specs/local-push-gate.spec.md",
+        "docs/THREAT_MODEL.md",
+        "tests/test_local_push_gate.py"
+      ],
+      "verify": {
+        "command": "python3 -m unittest discover -s tests -p test_local_push_gate.py",
+        "expected": "All push-gate policy and disposable-remote regression tests pass."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "COPS local push-gate policy and prerequisite tests",
+      "given": "tools/push_gate/policy.json and docs/LOCAL_PUSH_GATE.md declare the refreshed Semgrep 1.186.0 and Trivy 0.76.2 pins.",
+      "when": "Run test_current_scanner_pins_match_operator_prerequisites in tests/test_local_push_gate.py.",
+      "then": "Policy pins match operator prerequisites documentation.",
+      "paths": [
+        "tools/push_gate/policy.json",
+        "tests/test_local_push_gate.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_local_push_gate.py::PolicyTests::test_current_scanner_pins_match_operator_prerequisites"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "COPS local push-gate disposable-remote hook",
+      "given": "A push attempt runs with obsolete Semgrep 1.182.0 or Trivy 0.76.1 binaries.",
+      "when": "Run test_obsolete_scanner_versions_prevent_remote_update in tests/test_local_push_gate.py.",
+      "then": "The gate rejects the obsolete versions and leaves the remote ref unchanged.",
+      "paths": [
+        "tools/push_gate/policy.json",
+        "tests/test_local_push_gate.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_local_push_gate.py::RemoteTests::test_obsolete_scanner_versions_prevent_remote_update"
+    }
+  ],
+  "pending": []
+}
