@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "scope": {
+    "forests": [
+      "example-forest"
+    ],
+    "domains": [
+      {
+        "id": "example-domain",
+        "forest": "example-forest"
+      }
+    ],
+    "hosts": [
+      {
+        "id": "inventory-host-a",
+        "domain": "example-domain"
+      },
+      {
+        "id": "inventory-host-b",
+        "domain": "example-domain"
+      }
+    ]
+  },
+  "collections": [
+    {
+      "id": "directory-inventory",
+      "source": "directory",
+      "forest": "example-forest",
+      "domain": "example-domain",
+      "collected_at": "2026-01-01T12:00:00Z",
+      "completeness": "complete"
+    },
+    {
+      "id": "host-inventory",
+      "source": "host",
+      "forest": "example-forest",
+      "domain": "example-domain",
+      "host": "inventory-host-a",
+      "collected_at": "2026-01-01T12:00:00Z",
+      "completeness": "partial"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "example-domain",
+      "kind": "domain",
+      "forest": "example-forest",
+      "domain": "example-domain",
+      "protected": false
+    },
+    {
+      "id": "inventory-host-a",
+      "kind": "host",
+      "forest": "example-forest",
+      "domain": "example-domain",
+      "protected": false
+    },
+    {
+      "id": "inventory-host-b",
+      "kind": "host",
+      "forest": "example-forest",
+      "domain": "example-domain",
+      "protected": false
+    },
+    {
+      "id": "ordinary-user",
+      "kind": "principal",
+      "forest": "example-forest",
+      "domain": "example-domain",
+      "protected": false
+    },
+    {
+      "id": "ordinary-group",
+      "kind": "group",
+      "forest": "example-forest",
+      "domain": "example-domain",
+      "protected": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "ordinary-membership",
+      "source": "ordinary-user",
+      "target": "ordinary-group",
+      "kind": "member_of",
+      "collector_id": "directory-inventory",
+      "collected_at": "2026-01-01T11:00:00Z",
+      "completeness": "complete",
+      "support": "observed"
+    }
+  ],
+  "queries": []
+}

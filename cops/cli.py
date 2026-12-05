@@ -578,7 +578,25 @@ def build_parser() -> argparse.ArgumentParser:
         description="Discover, validate, and safely exercise COPS cybersecurity plugins.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
-    subparsers.add_parser("list", help="list cataloged plugins and support evidence")
+    subparsers.add_parser("mcp", help="serve the offline defensive MCP tools over standard input and output")
+    listing = subparsers.add_parser("list", help="list plugins, or runnable offline skills with --skills")
+    listing.add_argument("--skills", action="store_true", help="list runnable offline skills and flows")
+    listing.add_argument("--json", action="store_true", help="JSON output (requires --skills)")
+    run = subparsers.add_parser("run", help="run one listed offline defensive skill or flow")
+    run.add_argument("skill_id")
+    run.add_argument("--json", action="store_true")
+    resume = subparsers.add_parser("resume", help="resume a saved offline review by its opaque run ID")
+    resume.add_argument("run_id")
+    resume.add_argument("--json", action="store_true")
+    install = subparsers.add_parser("install-skills", help="install the curated offline native skill pack")
+    install.add_argument(
+        "--client",
+        "--target",
+        choices=("codex", "claude", "copilot", "opencode", "cursor", "kiro", "antigravity"),
+        required=True,
+    )
+    install.add_argument("--root", type=Path, required=True, help="explicit project or temporary installation root")
+    install.add_argument("--json", action="store_true")
     info = subparsers.add_parser("info", help="show one plugin's purpose and evidence boundaries")
     info.add_argument("plugin_id")
     doctor = subparsers.add_parser("doctor", help="check the local runtime and repository contract")
@@ -1003,6 +1021,32 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "mcp":
+        from .copilot import main as serve_mcp
+
+        serve_mcp()
+        return 0
+    if args.command == "list" and args.json and not args.skills:
+        parser.error("list --json requires --skills")
+    if args.command in {"run", "resume"} or (args.command == "list" and args.skills):
+        from .defensive import command
+
+        return command(args, root)
+    if args.command == "install-skills":
+        from .skill_install import SkillInstallError, install_skills
+
+        try:
+            result = install_skills(args.client, args.root, root=root)
+        except SkillInstallError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps(result))
+        else:
+            print(
+                f"{len(result['installed'])} skills installed, {len(result['unchanged'])} unchanged for {args.client}."
+            )
+        return 0
     if args.command == "worker" and args.worker_command == "execute" and not args.explain:
         for flag in ("authorization", "worker_id", "ssh_endpoint_inventory"):
             if not getattr(args, flag):

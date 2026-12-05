@@ -1,0 +1,13 @@
+{
+  "schema": "cops.ir-plan/v1",
+  "action": "isolate-host",
+  "tenant": "synthetic-tenant",
+  "target": "synthetic-host",
+  "parameters": {},
+  "expected_state": "active",
+  "desired_state": "isolated",
+  "expires_at": "2099-01-01T00:00:00Z",
+  "nonce": "synthetic-nonce",
+  "approver_assertion": "synthetic-analyst",
+  "plan_hash": "b70cd8048904c691f4c9d043f56fa8057935ae65aa3222331abf02a5c5008cec"
+}
