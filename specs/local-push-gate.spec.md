@@ -45,7 +45,8 @@ recovery and coverage limits are documented in `docs/LOCAL_PUSH_GATE.md`.
 A push exclusively to `codex/draft/` on the canonical repository may defer the
 full repository and coverage suites to review. The installed policy pins the
 hosted workflow and verifies active default-branch protection. Drafts retain
-the exact-commit scanners and focused handoff acceptance. Opening, updating,
-reopening or promoting the PR evaluates review readiness. The required
-`validate` check blocks merge until the PR is ready, laboratory and portability
-jobs succeed, and full repository validation including branch coverage passes.
+the exact-commit scanners and focused handoff acceptance. Draft and ready PRs both run the Linux offline fixture suite and the
+three-platform installed-pack smoke matrix. The required `validate` check
+passes only when the fixture job and all three matrix jobs succeed. The
+default branch ruleset retains the existing five status names. GitHub
+requires a draft to be marked ready before merge.

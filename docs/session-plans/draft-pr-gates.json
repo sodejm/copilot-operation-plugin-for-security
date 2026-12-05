@@ -1,94 +1,71 @@
 {
   "stage": "implementation",
-  "request": "Publish a draft PR with fixture evidence and require full validation when it becomes ready.",
-  "scope": "Support the canonical COPS repository and protect its default branch.",
-  "setup": "Use Python 3.14, the pinned scanners, the installed gate and GitHub CLI with read access to effective rules and bypass actors.",
-  "constraints": "Keep security scans, branch-wide issue and test checks, and focused acceptance at publication. Require every full check before merge.",
+  "request": "Update the five required engine-dependent checks on PR #374 to validate the offline Phase 1 pack.",
+  "scope": "Run the offline fixture suite and the installed Codex and OpenCode pack on Linux, macOS and Windows.",
+  "setup": "Use Python 3.14 and Git on all three runners. Install the pinned test dependencies for the Linux fixture suite.",
+  "constraints": "Preserve the protected status names and the lab engine until the archive has a durable home.",
   "steps": [
     {
-      "action": "Add the draft destination profile, effective ruleset check and matching ready-for-review validation.",
+      "action": "Run the fixture and platform jobs on draft and ready PRs and aggregate their results.",
       "paths": [
         ".github/workflows/repository-contract.yml",
-        "tools/push_gate/draft-ruleset.json",
-        "tools/push_gate/gate.py",
-        "tools/push_gate/policy.json",
-        "tools/push_gate/checks.py",
-        "tests/test_local_push_gate.py"
+        "tests/test_local_push_gate.py",
+        "tests/test_host_windows_assessment.py"
       ],
       "verify": {
-        "command": "python3 -m unittest discover -s tests -p test_local_push_gate.py -k test_draft",
-        "expected": "Draft selection and all transition and enforcement boundaries pass."
+        "command": "python -m unittest discover -s tests -p test_local_push_gate.py -k test_draft",
+        "expected": "Draft checks run and the aggregate rejects every incomplete combination."
+      }
+    },
+    {
+      "action": "Install both client layouts independently and exercise every copied launcher.",
+      "paths": [
+        "tests/test_skill_install.py"
+      ],
+      "verify": {
+        "command": "python -m unittest discover -s tests -p test_skill_install.py -k test_installed_runtimes_are_self_contained",
+        "expected": "All 38 skills are present in each layout and 152 offline commands succeed."
       }
     }
   ],
   "acceptance": [
     {
       "kind": "success",
-      "entrypoint": "COPS local push gate and repository contract workflow",
-      "given": "A canonical push requests the draft profile.",
-      "when": "Compare its commands with the ordinary push profile.",
-      "then": "Only make check and the full coverage run and report are deferred.",
+      "entrypoint": "cops install-skills",
+      "given": "The offline pack and empty project roots for each client.",
+      "when": "Install each client layout and exercise each installed launcher from outside its project.",
+      "then": "Both layouts contain 38 matching manifests and all help and demo commands complete successfully.",
       "paths": [
         ".github/workflows/repository-contract.yml",
-        "tools/push_gate/draft-ruleset.json",
-        "tools/push_gate/gate.py",
-        "tools/push_gate/policy.json",
-        "tools/push_gate/checks.py",
-        "tests/test_local_push_gate.py"
+        "tests/test_skill_install.py"
       ],
       "runner": "unittest",
-      "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_defers_only_the_full_suite"
+      "test": "tests/test_skill_install.py::SkillInstallTests::test_installed_runtimes_are_self_contained"
     },
     {
       "kind": "boundary",
-      "entrypoint": "COPS local push gate and repository contract workflow",
-      "given": "A draft targets the canonical remote or a different remote.",
-      "when": "Evaluate active and bypassable or incomplete protection responses.",
-      "then": "Only an active, complete ruleset on the canonical remote permits publication.",
+      "entrypoint": "Required PR validation",
+      "given": "The fixture and matrix jobs can succeed, fail, skip or cancel.",
+      "when": "Evaluate the aggregate for each combination of job results.",
+      "then": "Only successful fixtures and a successful three-platform matrix pass.",
       "paths": [
         ".github/workflows/repository-contract.yml",
-        "tools/push_gate/draft-ruleset.json",
-        "tools/push_gate/gate.py",
-        "tools/push_gate/policy.json",
-        "tools/push_gate/checks.py",
         "tests/test_local_push_gate.py"
       ],
       "runner": "unittest",
-      "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_requires_enforced_full_checks"
+      "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_review_workflow_requires_the_offline_pack_on_every_platform"
     },
     {
-      "kind": "boundary",
-      "entrypoint": "COPS local push gate and repository contract workflow",
-      "given": "A pull request is ready or draft and the two prerequisite jobs return terminal states.",
-      "when": "Run the required validation step with each combination of job results.",
-      "then": "Only ready with both prerequisites successful allows the full suite to run.",
+      "kind": "success",
+      "entrypoint": "Windows bridge static contract",
+      "given": "The archived-candidate engine remains in the repository.",
+      "when": "Inspect the bounded collector and bridge contracts independently of pack CI.",
+      "then": "The existing bridge contract still passes static validation.",
       "paths": [
-        ".github/workflows/repository-contract.yml",
-        "tools/push_gate/draft-ruleset.json",
-        "tools/push_gate/gate.py",
-        "tools/push_gate/policy.json",
-        "tools/push_gate/checks.py",
-        "tests/test_local_push_gate.py"
+        "tests/test_host_windows_assessment.py"
       ],
-      "runner": "unittest",
-      "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_review_workflow_blocks_until_ready_and_all_jobs_pass"
-    },
-    {
-      "kind": "boundary",
-      "entrypoint": "COPS local push gate and repository contract workflow",
-      "given": "One commit can target multiple refs in a single push.",
-      "when": "Select a profile for each unique pushed tip.",
-      "then": "Any ordinary destination requires full validation for that tip.",
-      "paths": [
-        ".github/workflows/repository-contract.yml",
-        "tools/push_gate/draft-ruleset.json",
-        "tools/push_gate/gate.py",
-        "tools/push_gate/policy.json",
-        "tools/push_gate/checks.py",
-        "tests/test_local_push_gate.py"
-      ],
-      "runner": "unittest",
-      "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_update_is_scoped_to_destination"
+      "runner": "pytest",
+      "test": "tests/test_host_windows_assessment.py::test_native_collector_has_bounded_static_contract"
     }
   ],
   "pending": []

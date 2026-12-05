@@ -94,18 +94,19 @@ malformed input, false canary outcomes, and invalid native cleanup receipts.
 These tests establish deterministic classification; they do not prove live
 Windows collection.
 
-The repository-contract Windows job runs `scripts/exercise-windows-bridge.ps1`
-on a disposable `windows-latest` runner. That shared practitioner entry point
+Native bridge qualification uses `scripts/exercise-windows-bridge.ps1` on a
+disposable Windows host. That entry point
 exercises the explicit ACL mutation predicate with read-only and writable rights,
 runs the native collector and importer, validates the SHA- and identity-bound
 lifecycle receipt, and runs the separate same-token observer before creation,
 after creation, and after deletion. The after-creation observer independently
 reads and hashes the owned marker; the final observer and receipt validator each
-require an empty canary root. That job establishes native execution and
-assessment-owned cleanup only at the commit SHA it runs.
-Every surface remains governed by its emitted coverage; a Windows job can pass
+require an empty canary root. A successful bridge run establishes native execution and assessment-owned
+cleanup at its recorded commit SHA.
+Each surface reports its own coverage. A bridge run can pass
 while an individual probe truthfully reports `access_denied` or `not_assessed`.
-Live integration remains unverified until that exact-SHA hosted job succeeds.
+The required Windows PR check covers installation and execution of the offline
+Phase 1 skill pack. Live bridge integration requires separate evidence.
 
 ## Source mapping
 

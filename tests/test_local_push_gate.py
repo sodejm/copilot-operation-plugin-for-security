@@ -68,7 +68,7 @@ class PolicyTests(unittest.TestCase):
                         with self.assertRaises(GATE.GateError):
                             GATE.require_draft_protection(ROOT, url, config)
 
-    def test_draft_review_workflow_blocks_until_ready_and_all_jobs_pass(self):
+    def test_draft_review_workflow_requires_the_offline_pack_on_every_platform(self):
         workflow = (ROOT / GATE.REVIEW_WORKFLOW).read_text()
         events = workflow.split("  pull_request:", 1)[1].split("  push:", 1)[0]
         for event in (
@@ -80,36 +80,27 @@ class PolicyTests(unittest.TestCase):
         ):
             self.assertIn(event, events)
         jobs, validate = workflow.split("  validate:\n")
-        for job in ("isolated-service-laboratory", "portability-smoke"):
-            self.assertIn(
-                f"  {job}:\n    if: github.event_name != 'pull_request' || !github.event.pull_request.draft",
-                jobs,
-            )
-        self.assertIn(
-            "needs: [isolated-service-laboratory, portability-smoke]", validate
-        )
+        self.assertNotIn("github.event.pull_request.draft", jobs)
+        self.assertIn("name: Isolated service laboratory", jobs)
+        self.assertIn("name: Operator smoke (${{ matrix.os }})", jobs)
+        self.assertIn("os: [ubuntu-latest, macos-latest, windows-latest]", jobs)
+        self.assertIn("fail-fast: false", jobs)
+        self.assertIn("tests/test_pack_artifacts.py", jobs)
+        self.assertIn("-k test_installed_runtimes_are_self_contained", jobs)
+        self.assertIn("needs: [offline-pack, portability-smoke]", validate)
+        self.assertIn("PACK_RESULT: ${{ needs.offline-pack.result }}", validate)
+        self.assertIn("SMOKE_RESULT: ${{ needs.portability-smoke.result }}", validate)
         self.assertIn("if: always()", validate)
-        self.assertIn("python3 tools/push_gate/checks.py cops-full-suite", validate)
-        script = textwrap.dedent(
-            validate.split("        run: |\n", 1)[1].split("      - name:", 1)[0]
-        )
-        for draft in ("true", "false"):
-            for lab in ("success", "failure", "skipped", "cancelled"):
-                for smoke in ("success", "failure", "skipped", "cancelled"):
-                    with self.subTest(draft=draft, lab=lab, smoke=smoke):
-                        proc = subprocess.run(
-                            ["bash", "-e", "-c", script],
-                            env={
-                                "DRAFT": draft,
-                                "LAB_RESULT": lab,
-                                "SMOKE_RESULT": smoke,
-                            },
-                            check=False,
-                        )
-                        self.assertEqual(
-                            proc.returncode == 0,
-                            (draft, lab, smoke) == ("false", "success", "success"),
-                        )
+        script = textwrap.dedent(validate.split("        run: |\n", 1)[1])
+        for pack in ("success", "failure", "skipped", "cancelled"):
+            for smoke in ("success", "failure", "skipped", "cancelled"):
+                with self.subTest(pack=pack, smoke=smoke):
+                    proc = subprocess.run(
+                        ["bash", "-e", "-c", script],
+                        env={"PACK_RESULT": pack, "SMOKE_RESULT": smoke},
+                        check=False,
+                    )
+                    self.assertEqual(proc.returncode == 0, pack == smoke == "success")
 
     def test_draft_defers_only_the_full_suite(self):
         def commands(profile):
