@@ -1,0 +1,7 @@
+{
+  "name": "web-api-assessment-workbench",
+  "version": "0.1.0",
+  "description": "Web application and API inventory, bounded replay, and security boundary assessment.",
+  "author": {"name": "Justin Soderberg"},
+  "license": "PolyForm-Noncommercial-1.0.0"
+}

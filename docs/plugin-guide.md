@@ -28,6 +28,7 @@ Use this guide to determine which plugin best matches your operational requireme
 | **Review code diffs and pull requests for security flaws** | `patch-security-review` | Vulnerability Management | <span class="badge badge-beta">Beta</span> | `import` | `python3 -m cops check patch-security-review` |
 | **Plan an authorized, passive attack surface review** | `attack-surface-planner` | Offensive Security | <span class="badge badge-experimental">Experimental</span> | `planned` | `python3 -m cops demo attack-surface-planner` |
 | **Intake engagement scope and compile action plans** | `offensive-engagement-workbench` | Offensive Security | <span class="badge badge-experimental">Experimental</span> | `planned` | `python3 -m cops demo offensive-engagement-workbench` |
+| **Assess web apps and APIs with bounded replay** | `web-api-assessment-workbench` | Offensive Security | <span class="badge badge-experimental">Experimental</span> | `laboratory` | `python3 -m cops demo web-api-assessment-workbench` |
 | **Test AI agent prompt injection resistance** | `foundry-agent-harness` | Offensive Security | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops check foundry-agent-harness` |
 | **Rehearse containment with cryptographic receipts** | `incident-response-sandbox` | Incident Response | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops check incident-response-sandbox` |
 
@@ -136,6 +137,13 @@ Use this guide to determine which plugin best matches your operational requireme
 - **Key Capabilities**: Scope intake validation, CIDR collision checks, immutable action plan generation, Triad specialist handoffs, capability verification, scenario laboratory environment verification, reproducible reset, and controlled case execution.
 - **Boundaries**: Scoping, planning, and isolated laboratory execution only; refuses incomplete live requests and does not execute network payloads outside verified lab boundaries.
 - **Playbook**: `plugins/offensive-security/offensive-engagement-workbench/docs/PLAYBOOK.md`
+
+#### Web & API Assessment Workbench
+- **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `laboratory`
+- **When to use**: When importing HAR, OpenAPI, GraphQL, or WebSocket descriptions with credential redaction and executing bounded replay or boundary assessments across access control, injection, file handling, backend routing, and browser/business workflows.
+- **Key Capabilities**: Credential-redacted inventory import, scope-enforced session-isolated replay, multi-identity access matrix verification, canary-based injection/file/SSRF/workflow assessment with negative controls and cleanup verification.
+- **Boundaries**: Requires explicit host and identity allowlists; offline validation uses synthetic fixtures with zero network requests, and live browser/WebSocket execution requires an active laboratory bridge.
+- **Playbook**: `plugins/offensive-security/web-api-assessment-workbench/docs/PLAYBOOK.md`
 
 #### Foundry Agent Harness
 - **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `laboratory`

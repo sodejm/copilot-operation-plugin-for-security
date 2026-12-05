@@ -168,6 +168,18 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Developer Tools"
+    },
+    {
+      "name": "web-api-assessment-workbench",
+      "source": {
+        "source": "local",
+        "path": "./plugins/offensive-security/web-api-assessment-workbench"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
     }
   ]
 }

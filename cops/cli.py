@@ -767,6 +767,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     build_legacy_parser(legacy_parser)
 
+    from .web_api.cli import build_web_api_parser
+    build_web_api_parser(subparsers)
+
     return parser
 
 
@@ -882,6 +885,9 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
         if args.command == "legacy-services":
             from .discovery.cli import command_legacy_discovery
             return command_legacy_discovery(args, root=root)
+        if args.command == "web-api":
+            from .web_api.cli import command_web_api
+            return command_web_api(args, root=root)
     except (CatalogError, ValidationError, CoverageError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

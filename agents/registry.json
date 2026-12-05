@@ -20,11 +20,18 @@
         "network-data-services",
         "network-messaging-services",
         "network-developer-interfaces",
-        "network-legacy-and-proxy-services"
+        "network-legacy-and-proxy-services",
+        "web-api-inventory-and-replay",
+        "web-api-access-control",
+        "web-api-interpreter-boundaries",
+        "web-api-file-handling",
+        "web-api-backend-boundaries",
+        "web-api-browser-and-business-logic"
       ],
       "tools": [
         "python3 -m cops check attack-surface-planner",
         "python3 -m cops check offensive-engagement-workbench",
+        "python3 -m cops check web-api-assessment-workbench",
         "python3 -m cops engagement create",
         "python3 -m cops engagement plan",
         "python3 -m cops engagement handoff",
@@ -35,6 +42,7 @@
         "python3 -m cops messaging-services",
         "python3 -m cops developer-services",
         "python3 -m cops legacy-services",
+        "python3 -m cops web-api",
         "scripts/plan.py"
       ],
       "contract_file": "agents/profiles/cops-pentest-specialist.agent.md",

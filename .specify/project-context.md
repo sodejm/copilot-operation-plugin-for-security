@@ -43,6 +43,10 @@ dependency-free operator smoke test on Linux, macOS, and Windows.
   export types before producing passive hypotheses and a test plan. It performs no
   tenant, DNS, or endpoint requests, and a discovery finding does not grant
   authorization for active testing.
+- Web & API Assessment Workbench (`cops.web_api`) imports HAR, OpenAPI, GraphQL,
+  and WebSocket descriptions with credential redaction and executes bounded,
+  scope-enforced replay and boundary checks across access control, injection,
+  file handling, backend routing, and browser/business workflows.
 
 SOC-to-Sentinel handoff is an explicit, guarded integration boundary. Co-location
 in this repository does not establish compatibility or release readiness. Package

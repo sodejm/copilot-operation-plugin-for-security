@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "id": "web-api-assessment-workbench",
+  "display_name": "COPS Web & API Assessment Workbench",
+  "maturity": "experimental",
+  "summary": "Authorized web application and API inventory, bounded replay, access control, injection, file, routing, and business-logic assessment.",
+  "support": {
+    "structural_validation": "validated",
+    "offline_workflow": "validated",
+    "host_installation": "unverified",
+    "live_integration": "unverified"
+  },
+  "limitations": [
+    "Operator authorization and scope allowlists are required before any replay or active assessment.",
+    "Default package validation runs offline against synthetic fixtures with zero network requests.",
+    "Scanner anomalies without application-observable canary proof and negative controls are never promoted to confirmed findings.",
+    "Live WebSocket transport and headless browser DOM execution require an explicit laboratory bridge."
+  ],
+  "demo": {
+    "description": "Demonstrate credential-redacted HAR import and bounded offline replay without network requests.",
+    "command": ["$PYTHON", "plugins/offensive-security/web-api-assessment-workbench/scripts/demo.py"],
+    "timeout_seconds": 30
+  },
+  "validation": [{
+    "name": "offline package gate",
+    "command": ["$PYTHON", "plugins/offensive-security/web-api-assessment-workbench/scripts/validate-package.py"],
+    "timeout_seconds": 120
+  }]
+}

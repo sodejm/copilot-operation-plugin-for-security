@@ -251,10 +251,10 @@ def audit_capabilities(root: Path = ROOT, registry_data: dict[str, Any] | None =
                         )
 
     # Rule 3: Catalog descriptive drift check
-    if summary["by_kind"]["plugin"] != 14:
+    if summary["by_kind"]["plugin"] != 15:
         raise CapabilityTruthError(
             "catalog_descriptive_drift",
-            f"Expected exactly 14 plugins, found {summary['by_kind']['plugin']}."
+            f"Expected exactly 15 plugins, found {summary['by_kind']['plugin']}."
         )
     if summary["by_kind"]["specialist"] != 18:
         raise CapabilityTruthError(

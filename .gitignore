@@ -79,3 +79,26 @@ churn-v*.md
 .tmp/
 tmp/
 *.log
+# Squad: ignore runtime state (logs, inbox, sessions)
+# Note: .squad/casting/* is identity and MUST be committed to main, not ignored
+.squad/orchestration-log/
+.squad/log/
+.squad/decisions/inbox/
+.squad/sessions/
+.squad/.scratch/
+.squad/.cache/
+# Squad: SubSquad activation file (local to this machine)
+.squad-workstream
+# squad:claude
+.claude/worktrees/
+
+# Local agent settings and private session records
+/.mcp.json
+/.copilot/mcp-config.json
+/.cursor/mcp.json
+/.kiro/settings/mcp.json
+/.claude/settings.json
+/.claude/.squad-permissions.json
+/.squad/agents/*/history.md
+/.squad/memory/
+/.squad/*/audit-trail.md

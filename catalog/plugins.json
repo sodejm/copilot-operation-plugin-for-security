@@ -216,6 +216,22 @@
         "offensive-security",
         "rules-of-engagement"
       ]
+    },
+    {
+      "id": "web-api-assessment-workbench",
+      "name": "COPS Web & API Assessment Workbench",
+      "version": "0.1.0",
+      "primary_category": "offensive-security",
+      "path": "plugins/offensive-security/web-api-assessment-workbench",
+      "tags": [
+        "api-security",
+        "claude",
+        "codex",
+        "github-copilot",
+        "offensive-security",
+        "owasp",
+        "web-security"
+      ]
     }
   ]
 }
