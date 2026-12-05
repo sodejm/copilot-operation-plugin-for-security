@@ -31,7 +31,12 @@ do not reuse older tools through a PATH override or relax scanner enforcement.
 
 Python >=3.14, uv, make; requirements.txt.
 
-make check; branch-wide issue coverage; repository-wide Ruff lint and branch-changed Python formatting (matching the existing lint-only CI and avoiding unrelated formatting churn); pytest with branch coverage report; pip-audit.
+The COPS profile invokes the normal root pytest step once under branch coverage,
+using the same authorization-source exclusion and report as its former separate
+coverage pass. Ordinary `make check` continues to run its standard pytest command.
+It also runs branch-wide issue coverage; repository-wide Ruff lint and
+branch-changed Python formatting (matching the existing lint-only CI and avoiding
+unrelated formatting churn); and pip-audit.
 
 Every profile also validates the gate with Ruff lint/format and its disposable Git regression tests, checks whitespace, and runs the scanners before dependency installation or generated build artifacts. Checks never apply automatic fixes, stage, commit or push. Builds, dependency downloads and generated files stay in disposable snapshots or tool caches. Canonical tools may use caches outside the snapshot.
 

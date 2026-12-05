@@ -105,12 +105,15 @@ class PolicyTests(unittest.TestCase):
             mock.patch.dict(os.environ, {"PATH": os.environ.get("PATH", "")}),
         ):
             CHECKS.main()
-        coverage_runs = [
-            command for command in commands if command[1:4] == ("-m", "coverage", "run")
+        make_checks = [
+            command for command in commands if command[:2] == ("make", "check")
         ]
-        self.assertEqual(len(coverage_runs), 1)
-        self.assertIn("--omit=*/cops-auth-source-*/*", coverage_runs[0])
-        self.assertIn((coverage_runs[0][0], "-m", "coverage", "report"), commands)
+        self.assertEqual(len(make_checks), 1)
+        self.assertTrue(make_checks[0][2].startswith("PYTHON="))
+        self.assertEqual(make_checks[0][3], "CHECK_ARGS=--pytest-coverage")
+        self.assertFalse(
+            any(command[1:4] == ("-m", "coverage", "run") for command in commands)
+        )
 
 
 def handoff_record(code, stage):
