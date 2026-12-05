@@ -18,13 +18,17 @@
       }
     },
     {
-      "action": "Install both client layouts independently and exercise every copied launcher.",
+      "action": "Install both client layouts, exercise every copied launcher, and check the logging reader against regular and linked input on all three systems.",
       "paths": [
-        "tests/test_skill_install.py"
+        "tests/test_skill_install.py",
+        "cops/pack_assets/logging/recommend.py",
+        "cops/pack_logging.py",
+        "specs/logging-native-pack.spec.md",
+        "docs/skill-installation.md"
       ],
       "verify": {
         "command": "python -m unittest discover -s tests -p test_skill_install.py -k test_installed_runtimes_are_self_contained",
-        "expected": "All 38 skills are present in each layout and 152 offline commands succeed."
+        "expected": "Each layout contains 38 skills. All 152 help and demo commands pass per platform. Both installed logging launchers accept a regular context and reject its symlink."
       }
     }
   ],
@@ -34,10 +38,12 @@
       "entrypoint": "cops install-skills",
       "given": "The offline pack and empty project roots for each client.",
       "when": "Install each client layout and exercise each installed launcher from outside its project.",
-      "then": "Both layouts contain 38 matching manifests and all help and demo commands complete successfully.",
+      "then": "Both layouts contain 38 matching manifests. All help and demo commands pass, and each logging launcher accepts only the regular file in a regular-file and symlink pair.",
       "paths": [
         ".github/workflows/repository-contract.yml",
-        "tests/test_skill_install.py"
+        "tests/test_skill_install.py",
+        "cops/pack_assets/logging/recommend.py",
+        "cops/pack_logging.py"
       ],
       "runner": "unittest",
       "test": "tests/test_skill_install.py::SkillInstallTests::test_installed_runtimes_are_self_contained"

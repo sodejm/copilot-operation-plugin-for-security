@@ -47,7 +47,7 @@ Never reproduce an exploit to fill a report field.
         "plugin_id": "security-logging-advisor",
         "category": "logging-telemetry",
         "description": "Draft environment-aware logging recommendations from bounded local context; require analyst review.",
-        "assets": ("skills/logging-recommendations",),
+        "assets": ("skills/logging-recommendations", "skills/repository-context/scripts/collect-repository-context.py"),
         "module": "",
         "demo": "scripts/recommend.py",
         "launcher": '''"""Run the bundled offline logging recommendation drafter."""

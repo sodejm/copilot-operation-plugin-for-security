@@ -156,9 +156,10 @@ a fresh project directory; the installer neither migrates nor overwrites them.
 Keep the previous directory until its replacement is reviewed. The verified original
 17-skill pack at commit `76fd4582` is byte-identical for those members: installing
 this revision over it adds 21 skills and retains 17 unchanged in all seven layouts;
-a second installation retains all 38 unchanged. Other earlier 38-skill revisions,
-including `e72aef1f`, differ in bundled Python formatting and require a fresh root. The installer
-rejects symlinked project roots, client directories,
+a second installation retains all 38 unchanged. Earlier 38-skill revisions
+such as `e72aef1f` and `73c6742e` require a fresh root. The Windows logging
+reader adds a bundled file to `cops-logging-recommendations`.
+The installer rejects symlinked project roots, client directories,
 skill directories, and payload files. It resolves operating-system path aliases
 such as macOS `/var` before checking directories inside the project.
 
@@ -176,8 +177,11 @@ writes by the same user or authenticate canonical source content.
 The required Linux, macOS and Windows smoke checks each install all 38 skills
 into separate Codex and OpenCode projects. Each check verifies the manifest
 paths and runs every copied launcher with `--help` and the offline `demo` from
-outside those projects, for 152 commands per platform. Run that check locally
-with Python 3.14 and Git on PATH.
+outside those projects, for 152 help and demo commands per platform. In each
+layout the check also runs logging recommendations against a regular context
+file and verifies that a symbolic link to the same file is rejected.
+Run the check locally with Python 3.14, Git on PATH, and permission to create
+a file symlink in your temporary directory.
 
 ```sh
 python -m unittest discover -s tests -p test_skill_install.py -k test_installed_runtimes_are_self_contained
