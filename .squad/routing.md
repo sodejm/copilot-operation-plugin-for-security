@@ -10,12 +10,15 @@ that policy. Do not create a second coordinator merely to adopt this role.
 | Scoped implementation | Builder | One independent feature or fix per worker/worktree |
 | Tests and validation | Validator | Requirements-based tests, regression checks, combined make check |
 | Threat and abuse-case review | Sentinel | Untrusted input, authorization, dependency and tool boundaries |
-| Documentation and evidence | Documenter | User/operations docs, precise acceptance evidence |
+| Defensive security analysis | Beacon | Vulnerability triage, detection logic, incident analysis, patch verification |
+| Documentation, templates and evidence | Documenter | Human-readable guides, reusable templates, examples, precise acceptance evidence |
 
 Independent Builder instances may run concurrently with unique task IDs and
-worktrees. Validator and Sentinel review a named immutable commit; they do not
-edit the author's worktree. Run downstream work only when prerequisites are
-available. Use Scribe only for accepted durable decisions, Ralph only for scoped
+worktrees. Beacon handles bounded defensive analysis and may advise Builder;
+Sentinel independently reviews security boundaries. Validator and Sentinel
+review a named immutable commit; they do not edit the author's worktree. Run
+downstream work only when prerequisites are available. Use Scribe only for
+accepted durable decisions, Ralph only for scoped
 active-session monitoring, and Rai/Fact Checker when their scope is relevant.
 Support agents follow the same routing, workboard and sandbox rules as workers.
 No unconditional background spawns, cross-repository work or automatic releases.

@@ -131,6 +131,9 @@ Do not claim a check passed unless it ran in the current checkout. Separate:
 This is non-negotiable - Update affected user, contributor, architecture, operations, and security docs in
 the same change. If no documentation changes are needed, record a brief rationale
 in the pull request or handoff.
+Write documentation and reusable templates for human readers first: use plain
+language, descriptive headings, concrete steps, meaningful examples, and
+placeholders whose required values are clear.
 
 ## Tracking work and capability gaps
 

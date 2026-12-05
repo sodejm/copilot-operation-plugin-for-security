@@ -16,7 +16,8 @@
 | Builder | Implementation | `.squad/agents/builder/charter.md` | ✅ Active |
 | Validator | Testing | `.squad/agents/validator/charter.md` | ✅ Active |
 | Sentinel | Security review | `.squad/agents/sentinel/charter.md` | ✅ Active |
-| Documenter | Documentation | `.squad/agents/documenter/charter.md` | ✅ Active |
+| Documenter | Documentation and templates | `.squad/agents/documenter/charter.md` | ✅ Active |
+| Beacon | Defensive security analysis | `.squad/agents/beacon/charter.md` | ✅ Active |
 
 ## Built-in Support Agents
 

@@ -34,6 +34,13 @@
         "documenter"
       ],
       "universe": "cli-cast"
+    },
+    "cli-cast-r7-2026-11-28T03:16:45.180Z": {
+      "created_at": "2026-11-28T03:16:45.180Z",
+      "agents": [
+        "beacon"
+      ],
+      "universe": "cli-cast"
     }
   },
   "universe_usage_history": [
@@ -56,8 +63,12 @@
     {
       "universe": "cli-cast",
       "used_at": "2026-11-21T03:03:39.189Z"
+    },
+    {
+      "universe": "cli-cast",
+      "used_at": "2026-11-28T03:16:45.180Z"
     }
   ],
-  "transaction_id": "56214d0b-bcd5-4079-a9fd-c20e88e0ffde",
-  "registry_revision": 6
+  "transaction_id": "0fafba91-1be3-4727-8b28-ca723db863fd",
+  "registry_revision": 7
 }

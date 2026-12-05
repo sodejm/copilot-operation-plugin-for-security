@@ -25,7 +25,13 @@ lead session can coordinate using its actual subagent tools and the same roster.
 
 Normal implementation requests automatically use the [team](../.squad/team.md)
 and [routing](../.squad/routing.md). Lead integrates; Builder implements; Validator
-checks; Sentinel reviews security boundaries; Documenter maintains docs/evidence.
+checks; Sentinel reviews security boundaries; Beacon handles bounded defensive
+analysis; Documenter maintains human-readable documentation, templates and
+evidence. Beacon can assess whether approved Daybreak Blue access would help an
+authorized defensive task. A refusal requires a scope and access review, not an
+automatic model switch. The coordinator follows the
+[model and effort guide](model-effort-routing.md) and current host evidence;
+the user's Daybreak setting is not changed by Squad configuration.
 Use only the specialists the task needs. Simple edits stay direct. Missing host
 support is reported, not simulated. Native operation in all seven clients still
 requires client-by-client acceptance; generated configuration is not that proof.

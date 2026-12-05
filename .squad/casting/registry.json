@@ -1,8 +1,8 @@
 {
   "schema": "squad-agent-provenance/v1",
   "schema_version": 1,
-  "revision": 6,
-  "generated_at": "2026-11-21T03:03:39.189Z",
+  "revision": 7,
+  "generated_at": "2026-11-28T03:16:45.180Z",
   "agents": {
     "lead": {
       "display_name": "Lead",
@@ -48,7 +48,16 @@
       "status": "active",
       "created_at": "2026-11-21T03:03:39.189Z",
       "updated_at": "2026-11-21T03:03:39.189Z"
+    },
+    "beacon": {
+      "display_name": "Beacon",
+      "persistent_name": "Beacon",
+      "role": "Defensive security analysis",
+      "universe": "cli-cast",
+      "status": "active",
+      "created_at": "2026-11-28T03:16:45.180Z",
+      "updated_at": "2026-11-28T03:16:45.180Z"
     }
   },
-  "transaction_id": "56214d0b-bcd5-4079-a9fd-c20e88e0ffde"
+  "transaction_id": "0fafba91-1be3-4727-8b28-ca723db863fd"
 }

@@ -1,6 +1,6 @@
 ---
 name: documenter
-description: "Documenter, Documentation. Owns: Documentation. Spawned by the Squad coordinator."
+description: "Documenter, Documentation. Owns: human-readable documentation, templates and evidence. Spawned by the Squad coordinator."
 ---
 
 ## COPS policy override
