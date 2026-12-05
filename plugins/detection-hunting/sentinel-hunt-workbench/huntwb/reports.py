@@ -19,7 +19,7 @@ from pathlib import Path, PurePosixPath
 from statistics import median
 from typing import Any
 
-from .adapters import verify_adapters
+from .adapters import rendered_skills, verify_adapters
 from .contracts import validate_library
 from .evaluator import run_library
 from .paths import (
@@ -125,6 +125,9 @@ def release_subject() -> dict[str, Any]:
     """Build the exact deterministic subject to which evidence must bind."""
 
     artifacts = {str(path.relative_to(PACKAGE_ROOT)): sha256_file(path) for path in _subject_files()}
+    for relative, body in rendered_skills().items():
+        artifacts.setdefault(relative, sha256_bytes(body))
+    artifacts = dict(sorted(artifacts.items()))
     subject_payload = {
         "schema": SUBJECT_SCHEMA,
         "qualifier_version": QUALIFIER_VERSION,

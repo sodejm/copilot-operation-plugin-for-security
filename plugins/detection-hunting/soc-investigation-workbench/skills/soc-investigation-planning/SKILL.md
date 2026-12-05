@@ -1,6 +1,6 @@
 ---
 name: soc-investigation-planning
-description: "Use for requests to help me investigate a suspicious login. Plan and resume a scoped SOC investigation across related signals, competing hypotheses, and evidence. Use when selecting or revising multi-step investigation work, ranking the next useful questions, or importing analyst observations. Delegate hunt design, KQL, telemetry correlation, and hunt qualification to the vendored Sentinel skills."
+description: "Use for requests to help me investigate a suspicious login. Plan and resume a scoped SOC investigation across related signals, competing hypotheses, and evidence. Use when selecting or revising multi-step investigation work, ranking the next useful questions, or importing analyst observations. Delegate hunt design, KQL, telemetry correlation, and hunt qualification to the pinned Sentinel skills."
 ---
 
 # SOC investigation planning
@@ -20,7 +20,8 @@ skill's plugin root; do not assume the user's current directory.
    label as proof of identity, causation, or maliciousness.
 3. Before choosing hunt IDs, run `python3 scripts/investigate.py verify-vendor`.
    Read the relevant canonical skills listed in its `skills` inventory, resolving
-   those paths under `vendor/sentinel-hunt-workbench/` in this plugin. Delegate
+   those package-relative paths from this plugin directory. They resolve to the
+   canonical sibling in source or the locked vendor snapshot in a distribution. Delegate
    hunt discovery and design to those skills. If the dependency is missing,
    continue scoping hypotheses and questions, but report the gap before promising
    an executable query plan. Build steps with evidence basis, dependencies,
@@ -31,7 +32,7 @@ skill's plugin root; do not assume the user's current directory.
    the selected steps distinguish competing explanations. The deterministic
    ranking is a heuristic; analyst estimates are not calibrated probabilities.
 5. For each selected query step, run `handoff CASE --step STEP`. Read the relevant
-   **canonical vendored Sentinel skill paths returned by the command**, resolving
+   **canonical pinned Sentinel skill paths returned by the command**, resolving
    them relative to this plugin's installation. Resolve the returned CLI path
    the same way and run Python with `-B` to preserve the verified snapshot. All hunt
    discovery/design, KQL, joins, rendering, testing, and surface qualification

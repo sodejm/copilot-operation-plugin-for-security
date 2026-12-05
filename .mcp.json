@@ -28,7 +28,11 @@
       ],
       "cwd": ".",
       "tools": [
-        "request"
+        "request",
+        "cops.list_skills",
+        "cops.run_skill",
+        "cops.run_flow",
+        "cops.resume"
       ]
     }
   }

@@ -102,6 +102,27 @@ In Copilot chat, ask “Check whether our Sentinel and Splunk detections catch t
 
 ---
 
+## Install the offline skill pack
+
+The optional native pack provides 38 bounded offline skills in seven supported
+client layouts. It preserves the catalog and workbench commands below. From this
+checkout, choose the project root explicitly:
+
+```bash
+python3.14 -m cops install-skills --target codex --root /path/to/project
+python3.14 -m cops install-skills --target opencode --root /path/to/project
+python3.14 -m cops list --skills --json
+```
+
+Installed skills bundle their local runtime and fixtures. Each exposes
+`scripts/run.py --help`, `demo`, and a documented local evidence command. Discovery
+and installation do not invoke a provider or authorize an assessment. The public
+`python3.14 -m cops run` command supports three fixed runnable workflows; it does
+not expose every installed skill as a command. See the
+[installation guide](docs/skill-installation.md),
+[public commands](docs/defensive-commands.md), and
+[full skill review](docs/phase1-skill-review.md) for supported inputs and exclusions.
+
 ## Available Security Plugins (25 Packages)
 
 Each package lives in its own self-contained directory under `plugins/<category>/<plugin-id>/` and includes a complete practitioner playbook:
