@@ -167,29 +167,70 @@ class SkillInstallTests(unittest.TestCase):
                 install_skills("unsupported", project)
 
     def test_installed_runtimes_are_self_contained(self):
+        expected = {spec.name for spec in SKILLS}
+        self.assertEqual(len(expected), 38)
+        git = shutil.which("git")
+        self.assertIsNotNone(git, "Patch review requires local Git")
         with tempfile.TemporaryDirectory() as raw:
-            project = Path(raw) / "project"
-            result = install_skills("codex", project)
-            away = Path(raw) / "unrelated"
+            away = Path(raw).resolve() / "unrelated"
             away.mkdir()
-            environment = {"PATH": os.defpath, "HOME": str(away), "PYTHONNOUSERSITE": "1"}
-            for spec in SKILLS:
-                with self.subTest(skill=spec.name):
-                    skill = Path(result["skills_root"]) / spec.name
-                    for arguments in (["--help"], ["demo"]):
-                        completed = subprocess.run(
-                            [sys.executable, "-I", str(skill / "scripts/run.py"), *arguments],
-                            cwd=away,
-                            env=environment,
-                            capture_output=True,
-                            text=True,
-                            timeout=40,
-                        )
-                        self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
-                        self.assertTrue(completed.stdout)
-                    self.assertFalse(any(path.is_symlink() for path in skill.rglob("*")))
-                    self.assertEqual(list(skill.rglob("SKILL.md")), [skill / "SKILL.md"])
-                    self.assertNotIn(str(ROOT), (skill / "SKILL.md").read_text())
+            environment = {
+                key: os.environ[key] for key in ("SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT") if key in os.environ
+            }
+            environment.update(
+                PATH=os.pathsep.join((str(Path(git).parent), str(Path(sys.executable).parent), os.defpath)),
+                HOME=str(away),
+                USERPROFILE=str(away),
+                TMP=str(away),
+                TEMP=str(away),
+                TMPDIR=str(away),
+                PYTHONNOUSERSITE="1",
+                PYTHONUTF8="1",
+            )
+            for client, layout in (("codex", ".agents/skills"), ("opencode", ".opencode/skills")):
+                project = away.parent / client
+                installed = subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "cops",
+                        "install-skills",
+                        "--client",
+                        client,
+                        "--root",
+                        str(project),
+                        "--json",
+                    ],
+                    cwd=ROOT,
+                    env=environment,
+                    capture_output=True,
+                    timeout=90,
+                )
+                self.assertEqual(installed.returncode, 0, installed.stderr)
+                result = json.loads(installed.stdout)
+                skills_root = project / layout
+                self.assertEqual(Path(result["skills_root"]), skills_root)
+                self.assertCountEqual(result["installed"], expected)
+                self.assertEqual(set(project.rglob("SKILL.md")), {skills_root / name / "SKILL.md" for name in expected})
+                for name in sorted(expected):
+                    skill = skills_root / name
+                    with self.subTest(client=client, skill=name):
+                        manifest = (skill / "SKILL.md").read_text(encoding="utf-8")
+                        self.assertIn(f"name: {name}", manifest.split("---", 2)[1].splitlines())
+                        self.assertNotIn(str(ROOT), manifest)
+                        self.assertTrue((skill / "references/workflow.md").is_file())
+                        self.assertFalse(any(path.is_symlink() for path in skill.rglob("*")))
+                    for argument in ("--help", "demo"):
+                        with self.subTest(client=client, skill=name, argument=argument):
+                            completed = subprocess.run(
+                                [sys.executable, "-I", "-X", "utf8", str(skill / "scripts/run.py"), argument],
+                                cwd=away,
+                                env=environment,
+                                capture_output=True,
+                                timeout=40,
+                            )
+                            self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
+                            self.assertTrue(completed.stdout.strip())
 
     def test_graph_facets_disclose_shared_evaluator_limits(self):
         with tempfile.TemporaryDirectory() as raw:

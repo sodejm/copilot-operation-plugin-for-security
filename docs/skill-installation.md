@@ -173,6 +173,19 @@ writes by the same user or authenticate canonical source content.
 
 ## Verify discovery and execution
 
+The required Linux, macOS and Windows smoke checks each install all 38 skills
+into separate Codex and OpenCode projects. Each check verifies the manifest
+paths and runs every copied launcher with `--help` and the offline `demo` from
+outside those projects, for 152 commands per platform. Run that check locally
+with Python 3.14 and Git on PATH.
+
+```sh
+python -m unittest discover -s tests -p test_skill_install.py -k test_installed_runtimes_are_self_contained
+```
+
+The required Linux fixture and installer checks appear under the existing
+status name `Isolated service laboratory`.
+
 From this checkout, run the installer, workflow and native qualification tests
 with the project's test environment.
 

@@ -83,8 +83,9 @@ draft publication.
 
 Scanners, changed-test checks, named session acceptance, static checks and the
 dependency audit run on the proposed commit. Review the named acceptance cases
-before publishing a draft that must avoid labs. GitHub runs static PR checks
-on drafts and leaves the required `validate` check red while the full suite is
-deferred. Marking the PR ready schedules the service lab, all three native
-smoke jobs, `make check`, and the full pytest run with branch coverage.
-Conversion back to draft cancels superseded validation.
+before publishing a draft. On both draft and ready PRs, the required
+`Isolated service laboratory` check exercises the offline Phase 1 fixtures,
+installer boundaries and client contracts on Linux. The three `Operator smoke`
+checks install the Codex and OpenCode layouts and run every copied launcher on
+Linux, macOS and Windows. The required `validate` check passes when all four
+jobs succeed. GitHub's draft state prevents merging until the PR is ready.
