@@ -101,7 +101,7 @@ replace execution authorization.
 | `cops-pentest-specialist` | Penetration Testing Specialist | Scoping validation, non-destructive methodology planning, vulnerability assessment. |
 | `cops-host-specialist` | Host Assessment Specialist | Offline Linux and Windows privilege-boundary export review with prerequisite and canary-report limits. |
 | `cops-kubernetes-specialist` | Kubernetes Assessment Specialist | Offline approved-context, namespace, and surface comparison with live-evidence limits. |
-| `cops-redteam-operator` | Red Team Operations Specialist | Threat actor emulation planning, ATT&CK TTP mapping, defensive evasion analysis. |
+| `cops-redteam-operator` | Red Team Operations Specialist | Adversary emulation planning, offensive kill-chain modeling, and defensive detection stress-testing (RoE-gated). |
 | `cops-attack-surface-planner` | Attack Surface Planner | Passive reconnaissance planning, domain mapping, in-scope vs. out-of-scope enforcement. |
 | `cops-ai-adversary-specialist` | AI Adversary & Red Teamer | Bounded direct and indirect injection cases and recorded tool-boundary assessment; provider resistance requires separate live evidence. |
 | `cops-api-security-specialist` | API Security Specialist | REST and GraphQL inventory, isolated role/object authorization playback, and bounded rate-limit cases. |
@@ -113,7 +113,7 @@ replace execution authorization.
 | Agent Profile ID | Role | Key Capabilities |
 | :--- | :--- | :--- |
 | `cops-sentinel-kql-engineer` | Microsoft Sentinel KQL Engineer | High-performance KQL authoring, multi-table joins, ingestion cost optimization, Defender XDR adaptation. |
-| `cops-threat-hunter` | Threat Hunter | Hypothesis generation, baseline anomaly detection, living-off-the-land (LotL) hunting. |
+| `cops-threat-hunter` | Threat Hunter | Hypothesis generation, identity blast-radius and defensive indicator analysis (`attackpath`), living-off-the-land (LotL) hunting. |
 | `cops-soc-analyst` | SOC Alert Analyst | Tier 1-3 alert triage, Analysis of Competing Hypotheses (ACH), inquiry question ranking. |
 | `cops-detection-engineer` | Detection Engineer | Detection-as-code, SPL and KQL syntax validation, regression testing against synthetic events. |
 

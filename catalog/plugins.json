@@ -168,39 +168,54 @@
       "path": "plugins/detection-hunting/attack-path-workbench",
       "tags": [
         "attack-path",
+        "azure",
+        "blast-radius",
         "claude",
         "codex",
+        "defensive-indicators",
         "github-copilot",
         "graph",
+        "identity",
         "offline-analysis",
-        "wiz"
+        "sentinel",
+        "splunk",
+        "wiz",
+        "wiz-mcp"
       ],
       "symptom_triggers": [
-        "adversary emulation",
-        "assumed breach",
+        "identity blast radius",
+        "blast radius of",
+        "attack path analysis",
+        "analyze attack paths",
+        "defensive indicators",
+        "indicators to look for",
+        "choke points",
+        "downstream reachability",
+        "entra service principal",
         "multi-stage attack path",
-        "lateral movement",
-        "defense evasion",
-        "kill chain"
+        "lateral movement"
       ],
       "artifact_triggers": [
-        "emulation_plan",
-        "attack_flow",
-        "attack_plan",
-        "attack_matrix",
-        "mitre_attack_layer"
+        "blast_radius_report",
+        "defensive_indicators",
+        "azure_manifest",
+        "wiz_export",
+        "sentinel_export",
+        "splunk_export",
+        "attack_flow"
       ],
       "anti_triggers": [
         "single vulnerability validation",
         "alert triage only",
-        "compliance evidence mapping"
+        "compliance evidence mapping",
+        "live offensive exploitation"
       ],
       "example_prompts": [
-        "Design an assumed-breach exercise that tests lateral movement toward the finance systems.",
-        "Model a multi-stage adversary path and identify the defensive choke points.",
-        "Build an emulation plan for the selected ATT&CK techniques without touching production.",
-        "Review this red-team attack flow for unsafe scope expansion and missing stop conditions.",
-        "Plan a controlled defense-evasion exercise that produces evidence for the blue team."
+        "What is the blast radius of svc-deploy@contoso.com?",
+        "Determine identity blast radius and indicators to look for in Sentinel and Splunk.",
+        "Use Wiz MCP to analyze attack paths for this Azure identity.",
+        "Run attack path analysis on this Entra service principal from an offline Azure manifest.",
+        "Model conditional paths toward crown jewels and identify defensive remediation choke points."
       ]
     },
     {

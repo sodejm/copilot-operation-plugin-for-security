@@ -112,6 +112,10 @@ FIELDS = {
     "grantControls",
     "builtInControls",
     "conditions",
+    "displayName",
+    "userPrincipalName",
+    "mail",
+    "name",
 }
 
 
@@ -346,6 +350,10 @@ def validate_projection(family, data):
         "maximumDuration",
         "claimValue",
         "signInAudience",
+        "displayName",
+        "userPrincipalName",
+        "mail",
+        "name",
     }
 
     def validate(value):

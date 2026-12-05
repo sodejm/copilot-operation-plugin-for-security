@@ -29,8 +29,23 @@ RELATIONS = {
     "permission_to_act": {"read", "modify", "disrupt", "control"},
     "accesses_data": {"read", "modify"},
     "service_depends_on": {"none"},
+    "delegates_to": {"control", "impersonate", "delegated_access"},
+    "member_of": {"inherited_permission", "group_membership"},
+    "can_impersonate": {"control", "impersonate"},
 }
-CAPABILITIES = {"finding_on_asset", "network_reachability", "read", "modify", "disrupt", "control"}
+CAPABILITIES = {
+    "finding_on_asset",
+    "identity_root",
+    "network_reachability",
+    "read",
+    "modify",
+    "disrupt",
+    "control",
+    "impersonate",
+    "delegated_access",
+    "inherited_permission",
+    "group_membership",
+}
 CONFIDENCE_ORDER = {"undetermined": 0, "low": 1, "medium": 2, "high": 3}
 
 
@@ -92,7 +107,13 @@ def load_json(path: Path) -> Any:
         raise GateError(str(exc)) from None
 
 
-def validate_input(value: Any, base: Path, budget: RunBudget | None = None) -> tuple[dict[str, Any], list[tuple[dict[str, Any], Path, Any]]]:
+def validate_input(
+    value: Any,
+    base: Path,
+    budget: RunBudget | None = None,
+    *,
+    require_crown_jewels: bool = True,
+) -> tuple[dict[str, Any], list[tuple[dict[str, Any], Path, Any]]]:
     budget = budget or RunBudget(Limits())
     obj = exact_keys(value, {"schema_version", "sources", "context"}, set(), "input")
     if obj["schema_version"] != SCHEMA:
@@ -103,7 +124,7 @@ def validate_input(value: Any, base: Path, budget: RunBudget | None = None) -> t
     identifier(context["scope"], "context.scope")
     if context["impact_profile_id"] is not None:
         raise GateError("context.impact_profile_id: approved impact profiles are not installed")
-    if not isinstance(context["crown_jewels"], list) or not context["crown_jewels"]:
+    if not isinstance(context["crown_jewels"], list) or (require_crown_jewels and not context["crown_jewels"]):
         raise GateError("context.crown_jewels: expected nonempty list")
     crown_ids: set[str] = set()
     for i, item in enumerate(context["crown_jewels"]):
@@ -283,6 +304,21 @@ def build_graph(facts: list[dict[str, Any]], crowns: list[dict[str, Any]]) -> tu
             or nodes[row["to"]]["record"]["node_type"] not in {"asset", "service"}
         ):
             errors.append({"evidence_id": edge["evidence_id"], "reason": "dependency requires service source and asset or service target"})
+        elif row["relation"] == "delegates_to" and (
+            nodes[row["from"]]["record"]["node_type"] not in {"identity", "service"}
+            or nodes[row["to"]]["record"]["node_type"] != "identity"
+        ):
+            errors.append({"evidence_id": edge["evidence_id"], "reason": "delegates_to requires identity or service source and identity target"})
+        elif row["relation"] == "member_of" and (
+            nodes[row["from"]]["record"]["node_type"] != "identity"
+            or nodes[row["to"]]["record"]["node_type"] != "identity"
+        ):
+            errors.append({"evidence_id": edge["evidence_id"], "reason": "member_of requires identity source and identity target"})
+        elif row["relation"] == "can_impersonate" and (
+            nodes[row["from"]]["record"]["node_type"] not in {"asset", "identity"}
+            or nodes[row["to"]]["record"]["node_type"] != "identity"
+        ):
+            errors.append({"evidence_id": edge["evidence_id"], "reason": "can_impersonate requires asset or identity source and identity target"})
         else:
             valid_edges.append(edge)
     for crown in crowns:

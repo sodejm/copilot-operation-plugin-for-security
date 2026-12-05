@@ -18,6 +18,12 @@ from .handoff import (
     review_with_skeptic,
 )
 from .models import RoutingCandidate, RoutingDecision, SpecialistProfile, TriadExecutionPlan, TriadMember
+from .nl_attack_path import (
+    AttackPathIntent,
+    parse_attack_path_request,
+    render_attack_path_text,
+    run_attack_path_request,
+)
 from .triad import assemble_triad_plan
 
 __all__ = [
@@ -28,6 +34,10 @@ __all__ = [
     "RoutingCandidate",
     "RoutingFeatures",
     "extract_routing_features",
+    "AttackPathIntent",
+    "parse_attack_path_request",
+    "run_attack_path_request",
+    "render_attack_path_text",
     "ClassifierRequest",
     "ClassifierResponse",
     "OptionalClassifier",

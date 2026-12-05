@@ -1,6 +1,6 @@
 # Architecture and analysis method
 
-The workbench is an offline package. The CLI reads a local manifest and local export, executes deterministic stages, and writes a canonical report plus readable projections. The runnable source adapters are an illustrative synthetic contract and an offline Azure entitlement profile. The table and flow below describe the illustrative profile; the Azure profile is described separately below. No installed code authenticates to Wiz, renders Wiz syntax, downloads references, or invokes a specialist model.
+The workbench is an offline-first defensive package. The CLI reads a local manifest, local export, or normalized adapter export, executes deterministic stages, and writes a canonical report plus readable projections. The runnable source profiles are an illustrative synthetic contract, an offline Azure entitlement profile, principal-rooted identity blast-radius analysis (`attackpath/blast_radius.py`, `attackpath/azure/blast_radius.py`), deterministic defensive indicator derivation (`attackpath/indicators.py`), and an offline-safe adapter facade (`attackpath/adapters/`). Optional read-only live/MCP connectors (`cops/connectors/adapters/` for Wiz.io MCP, Microsoft Sentinel, Splunk, and Azure) are separate, opt-in, fail-closed, and keep `live_integration: "unverified"`. Core offline analysis never authenticates to a cloud service, renders live Wiz syntax, downloads references, or invokes a specialist model.
 
 | Component | Purpose and required inputs | Output | Failure or uncertainty behavior |
 |---|---|---|---|

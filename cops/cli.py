@@ -970,6 +970,42 @@ def build_parser() -> argparse.ArgumentParser:
     )
     build_legacy_parser(legacy_parser)
 
+    attack_path_parser = subparsers.add_parser(
+        "attack-path",
+        help="Analyze identity blast radius and defensive indicators from a plain-language request.",
+    )
+    attack_path_parser.add_argument("query", nargs="*", help="Plain-language defensive attack-path question.")
+    attack_path_parser.add_argument("--identity", help="Explicit principal ID, UPN, or service principal name.")
+    attack_path_parser.add_argument("--input", type=Path, help="Local illustrative/normalized attack-path graph JSON.")
+    attack_path_parser.add_argument("--azure-manifest", type=Path, help="Local verified Azure entitlement bundle manifest.")
+    attack_path_parser.add_argument("--as-of", help="UTC ISO-8601 timestamp required for --azure-manifest.")
+    attack_path_parser.add_argument("--tenant", help="Optional tenant identifier or name.")
+    attack_path_parser.add_argument("--scope", help="Optional Azure subscription/resource-group/environment scope.")
+    attack_path_parser.add_argument(
+        "--adapters",
+        action="append",
+        help="Optional adapter names (wiz_mcp, sentinel, splunk, azure), repeatable or comma-separated.",
+    )
+    attack_path_parser.add_argument(
+        "--platforms",
+        action="append",
+        help="Optional indicator query platforms (sentinel, splunk, azure, wiz), repeatable or comma-separated.",
+    )
+    attack_path_parser.add_argument(
+        "--from-adapter-export",
+        help="Optional offline adapter export in KIND=PATH form (wiz, sentinel, splunk, azure).",
+    )
+    attack_path_parser.add_argument("--workspace-id", help="Optional Log Analytics workspace GUID for KQL plans.")
+    attack_path_parser.add_argument("--instance-origin", help="Optional Splunk origin URL for SPL query plans.")
+    attack_path_parser.add_argument("--mcp-config", type=Path, help="Optional MCP config JSON to inspect Wiz MCP readiness.")
+    attack_path_parser.add_argument("--output", type=Path, help="Optional output path for the JSON analysis document.")
+    attack_path_parser.add_argument(
+        "--pseudonymize",
+        action="store_true",
+        help="Pseudonymize Azure identity identifiers in the generated blast-radius report.",
+    )
+    attack_path_parser.add_argument("--json", action="store_true", help="Emit structured JSON output.")
+
     from .expansion_cli import register_expansion_commands
 
     register_expansion_commands(subparsers)
@@ -1134,6 +1170,40 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
             from .discovery.cli import command_legacy_discovery
 
             return command_legacy_discovery(args, root=root)
+        if args.command == "attack-path":
+            from .routing.nl_attack_path import render_attack_path_text, run_attack_path_request
+
+            try:
+                query_text = " ".join(args.query).strip()
+                result = run_attack_path_request(
+                    query_text,
+                    root=root,
+                    identity=args.identity,
+                    input_path=args.input,
+                    azure_manifest=args.azure_manifest,
+                    as_of=args.as_of,
+                    tenant=args.tenant,
+                    scope=args.scope,
+                    adapters=args.adapters,
+                    platforms=args.platforms,
+                    from_adapter_export=args.from_adapter_export,
+                    workspace_id=args.workspace_id,
+                    instance_origin=args.instance_origin,
+                    mcp_config_path=args.mcp_config,
+                    pseudonymize=args.pseudonymize,
+                )
+            except ValueError as error:
+                print(f"error: {error}", file=sys.stderr)
+                return 2
+            payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(payload, encoding="utf-8")
+            if args.json:
+                print(payload, end="")
+            else:
+                print(render_attack_path_text(result))
+            return 0
     except (CatalogError, ValidationError, CoverageError, ReportError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

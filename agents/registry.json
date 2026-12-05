@@ -161,6 +161,7 @@
       "description": "Adversary emulation specialist modeling multi-stage MITRE ATT&CK kill chains, evaluating lateral movement choke points, and stress-testing defensive detection capabilities against assumed-breach scenarios.",
       "primary_plugin": "attack-path-workbench",
       "skills": [
+        "attack-path-ingest",
         "attack-path-map",
         "attack-path-trace",
         "attack-path-assess",
@@ -194,7 +195,14 @@
       "anti_triggers": [
         "single vulnerability validation",
         "alert triage only",
-        "compliance evidence mapping"
+        "compliance evidence mapping",
+        "identity blast radius",
+        "blast radius of",
+        "indicators to look for",
+        "defensive indicators",
+        "wiz mcp",
+        "attack path analysis",
+        "entra service principal"
       ],
       "purpose": "Adversary emulation specialist modeling multi-stage MITRE ATT&CK kill chains, evaluating lateral movement choke points, and stress-testing defensive detection capabilities against assumed-breach scenarios.",
       "required_permissions": [
@@ -209,6 +217,7 @@
       ],
       "capabilities": [
         "attack-path-assess",
+        "attack-path-ingest",
         "attack-path-map",
         "attack-path-report",
         "attack-path-review",
@@ -477,10 +486,17 @@
       "skills": [
         "plan-sentinel-hunt",
         "review-sentinel-hunt",
-        "test-sentinel-hunt"
+        "test-sentinel-hunt",
+        "attack-path-blast-radius",
+        "attack-path-indicators",
+        "attack-path-ingest",
+        "attack-path-trace",
+        "attack-path-assess",
+        "attack-path-report"
       ],
       "tools": [
-        "huntwb"
+        "huntwb",
+        "attackpath"
       ],
       "contract_file": "agents/profiles/cops-threat-hunter.agent.md",
       "symptom_triggers": [
@@ -490,21 +506,45 @@
         "persistence hunt",
         "living off the land",
         "adversary behavior hunt",
-        "look for signs of an intruder"
+        "look for signs of an intruder",
+        "identity blast radius",
+        "blast radius of",
+        "attack path analysis",
+        "analyze attack paths",
+        "attack paths",
+        "wiz mcp",
+        "indicators to look for",
+        "what indicators",
+        "indicators should we",
+        "defensive indicators",
+        "downstream reachability",
+        "can reach",
+        "reach production",
+        "compromised identity",
+        "identity exposure",
+        "hunt for",
+        "choke points",
+        "entra service principal"
       ],
       "artifact_triggers": [
         "hunt_plan",
         "telemetry_export",
         "event_timeline",
         "query_results",
-        "hunt_notebook"
+        "hunt_notebook",
+        "blast_radius_report",
+        "attack_path_export",
+        "wiz_export"
       ],
       "anti_triggers": [
         "alert triage only",
         "incident containment",
-        "threat feed ingestion"
+        "threat feed ingestion",
+        "ransomware incident",
+        "host isolation",
+        "assumed breach"
       ],
-      "purpose": "Hypothesis-driven threat hunting specialist formulating testable adversary behavioral hypotheses, executing iterative telemetry investigations, and seeking disconfirming evidence to avoid confirmation bias.",
+      "purpose": "Hypothesis-driven threat hunting and defensive attack-path specialist analyzing identity blast radius, choke points, defensive telemetry indicators, and disconfirming evidence without offensive exploitation.",
       "required_permissions": [
         "read_supplied_artifacts"
       ],
@@ -513,9 +553,16 @@
         "Use the supplied telemetry to hunt for living-off-the-land persistence.",
         "Review this hunt plan and add evidence that could disprove the hypothesis.",
         "Prioritize follow-up questions for an adversary-behavior hunt across endpoint events.",
-        "Turn these unusual authentication sequences into a bounded threat-hunting investigation."
+        "Turn these unusual authentication sequences into a bounded threat-hunting investigation.",
+        "Analyze the blast radius of a service principal from exported Azure entitlements and list defensive indicators to check in Sentinel and Splunk."
       ],
       "capabilities": [
+        "attack-path-assess",
+        "attack-path-blast-radius",
+        "attack-path-indicators",
+        "attack-path-ingest",
+        "attack-path-report",
+        "attack-path-trace",
         "defensive-operations",
         "plan-sentinel-hunt",
         "review-sentinel-hunt",
@@ -673,7 +720,14 @@
       "anti_triggers": [
         "planned exercise",
         "generic vulnerability prioritization",
-        "compliance audit"
+        "compliance audit",
+        "identity blast radius",
+        "blast radius of",
+        "attack path analysis",
+        "analyze attack paths",
+        "wiz mcp",
+        "indicators to look for",
+        "entra service principal"
       ],
       "purpose": "Incident containment and recovery specialist planning scoped containment actions, modeling blast radius, evaluating rollback recipes, and rehearsing containment workflows in offline sandboxes.",
       "required_permissions": [

@@ -34,6 +34,15 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(r"\b(?:subscription(?: id)?[ :=-]*)[0-9a-f]{8}-[0-9a-f-]{27,36}\b", re.IGNORECASE),
     ),
     (
+        "principal_id",
+        re.compile(
+            r"\b(?:principal|object|app|application|managed[ -]?identity|service[ -]?principal)"
+            r"(?:[ _-]?id)?[ :=]+[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",
+            re.IGNORECASE,
+        ),
+    ),
+    ("uuid_identifier", re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.IGNORECASE)),
+    (
         "gcp_project_id",
         re.compile(r"\b(?:gcp|google cloud|project(?: id)?)[ :=-]+[a-z][a-z0-9-]{4,28}[a-z0-9]\b", re.IGNORECASE),
     ),

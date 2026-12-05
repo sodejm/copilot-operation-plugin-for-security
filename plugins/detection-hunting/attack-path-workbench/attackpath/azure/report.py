@@ -76,7 +76,8 @@ def remediation(graph, paths):
 def pseudonymize(value):
     # Deterministic per-report identifiers retain joins. These are pseudonyms,
     # not anonymous identifiers; hashes and topology remain linkable.
-    keys = {"tenant", "id", "object_id", "source_id", "acquisition_id", "scope", "resource", "source", "target"}
+    keys = {"tenant", "id", "object_id", "source_id", "acquisition_id", "scope", "resource", "source", "target",
+            "userPrincipalName", "displayName", "mail", "name", "user_principal_name", "display_name", "query"}
     opaque = {"id", "source", "target"}
 
     def token(text):

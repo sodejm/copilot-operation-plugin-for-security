@@ -34,6 +34,7 @@ Route a goal, then inspect the recommended plugin:
 ```bash
 python3 -m cops route "Help me understand this suspicious login"
 python3 -m cops info soc-investigation-workbench
+python3 -m cops attack-path "What is the blast radius of svc-deploy@contoso.com and what indicators should we look for?"
 ```
 
 Routing recommends a specialist; it does not launch an agent, contact a target,

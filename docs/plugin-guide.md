@@ -35,7 +35,7 @@ for the stage-by-stage requirements and a local example.
 | **Verify telemetry pipeline health (Cribl → SIEM)** | `telemetry-proof-pack` | Logging & Telemetry | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops check telemetry-proof-pack` |
 | **Investigate complex alerts with rival hypotheses** | `soc-investigation-workbench` | Detection & Hunting | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops demo soc-investigation-workbench` |
 | **Author, adapt, or stress-test Sentinel/Defender KQL** | `sentinel-hunt-workbench` | Detection & Hunting | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops demo sentinel-hunt-workbench` |
-| **Trace multi-hop cloud lateral movement paths** | `attack-path-workbench` | Detection & Hunting | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo attack-path-workbench` |
+| **Analyze identity blast radius & defensive indicators** | `attack-path-workbench` | Detection & Hunting | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo attack-path-workbench` |
 | **Validate detection query syntax & regressions** | `detection-quality-workbench` | Detection & Hunting | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops check detection-quality-workbench` |
 | **Enrich observables with threat intelligence feeds** | `threat-intelligence-enrichment` | Detection & Hunting | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops check threat-intelligence-enrichment` |
 | **Audit Entra ID roles, apps, and credential hygiene** | `entra-identity-workbench` | Identity & Access | <span class="badge badge-beta">Beta</span> | `import` | `python3 -m cops check entra-identity-workbench` |
@@ -101,9 +101,9 @@ for the stage-by-stage requirements and a local example.
 
 #### Attack Path Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
-- **When to use**: When analyzing cloud IAM trust topologies and lateral movement pathways from offline asset exports to identify critical remediation choke points.
-- **Key Capabilities**: Multi-hop directed graph traversal, blast radius calculation, choke-point identification.
-- **Boundaries**: Operates strictly on offline JSON exports; does not perform active network scanning.
+- **When to use**: When analyzing an identity's downstream blast radius (scopes, resources, data planes, permissions, downstream identities), finding multi-path remediation choke points, and deriving defensive Sentinel/Splunk/Azure/Wiz hunting indicators from offline exports or plain-language prompts (`python3 -m cops attack-path`).
+- **Key Capabilities**: Principal-rooted identity blast radius, Azure entitlement & `app_role_assignments` traversal with Conditional Access uncertainty, multi-path choke-point ranking, defensive indicator derivation, and optional read-only adapters (`wiz_mcp`, `sentinel`, `splunk`, `azure`).
+- **Boundaries**: Core analysis runs 100% offline with zero network calls; optional live/MCP adapters are opt-in, strictly read-only, fail-closed when unconfigured, and `live_integration` remains `unverified`.
 - **Playbook**: `plugins/detection-hunting/attack-path-workbench/docs/PLAYBOOK.md`
 - **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/attack-path-workbench/docs/VERIFICATION.md)
 

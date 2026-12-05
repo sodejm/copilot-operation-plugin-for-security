@@ -50,7 +50,7 @@
 | [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) | Cloud Accounts | `privilege-escalation` | `sentinel-hunt-workbench`<br>(H12) | Sentinel: `SigninLogs` | `investigation` | **Validated** | Sign-ins from automated jobs cannot be distinguished from attacker use w... |
 | [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) | Valid Accounts: Cloud Accounts | `privilege-escalation` | `entra-identity-workbench`<br>(HYP-AGENT-MISMATCH) | Entra ID: `AuditLogs` | `investigation` | **Validated** | Identifies structural over-privilege; does not prove agent tool misuse |
 | [`T1098.003`](https://attack.mitre.org/techniques/T1098/003/) | Additional Cloud Roles | `privilege-escalation` | `sentinel-hunt-workbench`<br>(H10) | Sentinel: `AuditLogs` | `detection` | **Validated** | Eligible PIM role assignments must be separated from standing administra... |
-| [`T1098.003`](https://attack.mitre.org/techniques/T1098/003/) | Additional Cloud Roles | `privilege-escalation` | `attack-path-workbench`<br>(attackpath) | Azure: `RoleAssignments` | `investigation` | **Validated** | Establishes structural reachability, not active adversary execution or e... |
+| [`T1098.003`](https://attack.mitre.org/techniques/T1098/003/) | Additional Cloud Roles | `privilege-escalation` | `attack-path-workbench`<br>(attackpath) | Azure: `RoleAssignments` | `investigation` | **Validated** | Establishes structural reachability from offline exports, not active adv... |
 
 ## Review Workflow & Maintenance
 

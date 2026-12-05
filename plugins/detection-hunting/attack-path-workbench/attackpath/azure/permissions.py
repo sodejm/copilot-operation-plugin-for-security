@@ -151,3 +151,124 @@ def evaluate(graph, tenant, principal, action, scope, *, plane="control", contex
     if unknown or graph.partial or not graph.covered("role_assignments", tenant, scope) or not graph.covered("group_members", tenant, scope) or not graph.covered("azure_pim_eligible", tenant, scope) or not graph.covered("azure_pim_active", tenant, scope):
         return Decision("unknown", ["grant_coverage_unknown"], unknown)
     return Decision("denied", ["no_applicable_grant"])
+
+
+def principal_grants(graph, tenant, principal, *, scenario=None):
+    """Enumerate all RBAC assignments (direct, group-inherited, PIM active/eligible) for principal."""
+    principals = membership(graph, tenant, principal)
+    grants = []
+    assignments = graph.rows("role_assignments", tenant) + graph.rows("pim_active", tenant) + graph.rows("pim_eligible", tenant)
+    for row in assignments:
+        graph.tick()
+        p = row.properties
+        if p.get("directoryScopeId") is not None or not p.get("scope"):
+            continue
+        pid = p.get("principalId", "").lower()
+        if pid not in principals:
+            continue
+        scope = arm(p["scope"])
+        valid = temporal(graph, row, scenario)
+        refs, cuts = principals[pid]
+        if valid.state == "denied":
+            grants.append({
+                "row": row,
+                "family": row.family,
+                "scope": scope,
+                "role_definition_id": p.get("roleDefinitionId"),
+                "role_name": None,
+                "actions": [],
+                "not_actions": [],
+                "data_actions": [],
+                "not_data_actions": [],
+                "decision": Decision("denied", valid.reasons, valid.evidence + refs, valid.cuts + cuts, valid.assumptions),
+            })
+            continue
+        definition = find(graph, "role_definitions", tenant, lambda r, p=p: arm(r.data["id"]) == arm(p["roleDefinitionId"]))
+        if definition is None or definition.quality:
+            extra = definition.evidence if definition else []
+            reasons = list(definition.quality) if definition and definition.quality else ["role_definition_missing"]
+            grants.append({
+                "row": row,
+                "family": row.family,
+                "scope": scope,
+                "role_definition_id": p.get("roleDefinitionId"),
+                "role_name": None,
+                "actions": [],
+                "not_actions": [],
+                "data_actions": [],
+                "not_data_actions": [],
+                "decision": Decision("unknown", reasons, valid.evidence + refs + extra, valid.cuts + cuts, valid.assumptions),
+            })
+            continue
+        assignable = definition.properties.get("assignableScopes")
+        if not isinstance(assignable, list):
+            grants.append({
+                "row": row,
+                "family": row.family,
+                "scope": scope,
+                "role_definition_id": p.get("roleDefinitionId"),
+                "role_name": definition.properties.get("roleName") or definition.data.get("name"),
+                "actions": [],
+                "not_actions": [],
+                "data_actions": [],
+                "not_data_actions": [],
+                "decision": Decision("unknown", ["assignable_scopes_invalid"], valid.evidence + definition.evidence + refs, valid.cuts + [definition.key] + cuts, valid.assumptions),
+            })
+            continue
+        if not any(graph.contains(s, scope, tenant) for s in assignable):
+            continue
+        perms = definition.properties.get("permissions")
+        if not isinstance(perms, list):
+            grants.append({
+                "row": row,
+                "family": row.family,
+                "scope": scope,
+                "role_definition_id": p.get("roleDefinitionId"),
+                "role_name": definition.properties.get("roleName") or definition.data.get("name"),
+                "actions": [],
+                "not_actions": [],
+                "data_actions": [],
+                "not_data_actions": [],
+                "decision": Decision("unknown", ["role_permissions_invalid"], valid.evidence + definition.evidence + refs, valid.cuts + [definition.key] + cuts, valid.assumptions),
+            })
+            continue
+        actions, not_actions, data_actions, not_data_actions = [], [], [], []
+        for item in perms:
+            actions.extend(item.get("actions", []))
+            not_actions.extend(item.get("notActions", []))
+            data_actions.extend(item.get("dataActions", []))
+            not_data_actions.extend(item.get("notDataActions", []))
+        reasons = list(valid.reasons)
+        state = valid.state
+        if p.get("condition"):
+            state = "unknown" if state == "allowed" else state
+            reasons.append("role_assignment_condition_unscoped")
+        if not graph.covered("deny_assignments", tenant, scope):
+            state = "unknown" if state == "allowed" else state
+            reasons.append("deny_coverage_unknown")
+        # Check whether any observed deny assignment applies at this scope to principal.
+        for deny in graph.rows("deny_assignments", tenant):
+            graph.tick()
+            dp = deny.properties
+            if not dp.get("scope") or not graph.contains(dp["scope"], scope, tenant):
+                continue
+            if dp.get("doNotApplyToChildScopes") is True and arm(dp["scope"]) != scope:
+                continue
+            included = {v.get("id", "").lower() for v in dp.get("principals", [])}
+            excluded = {v.get("id", "").lower() for v in dp.get("excludePrincipals", [])}
+            relevant = bool(set(principals) & included or ALL_PRINCIPALS in included) and not bool(set(principals) & excluded)
+            if relevant and not deny.quality:
+                reasons.append("deny_assignment_present_at_scope")
+        grants.append({
+            "row": row,
+            "family": row.family,
+            "scope": scope,
+            "role_definition_id": p.get("roleDefinitionId"),
+            "role_name": definition.properties.get("roleName") or definition.data.get("name"),
+            "actions": sorted(set(actions)),
+            "not_actions": sorted(set(not_actions)),
+            "data_actions": sorted(set(data_actions)),
+            "not_data_actions": sorted(set(not_data_actions)),
+            "decision": Decision(state, reasons, valid.evidence + definition.evidence + refs, valid.cuts + [definition.key] + cuts, valid.assumptions),
+        })
+    return sorted(grants, key=lambda g: (g["scope"], str(g["role_definition_id"]), g["row"].key))

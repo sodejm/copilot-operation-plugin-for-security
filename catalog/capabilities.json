@@ -1,16 +1,16 @@
 {
   "schema_version": "cops.capabilities/v1",
-  "updated_at": "2026-10-15T06:31:03.164163Z",
+  "updated_at": "2026-11-15T03:00:53.762557Z",
   "summary": {
-    "total_capabilities": 76,
+    "total_capabilities": 89,
     "by_kind": {
-      "plugin": 18,
-      "specialist": 21,
+      "plugin": 25,
+      "specialist": 27,
       "scenario": 37
     },
     "by_mode": {
-      "planned": 39,
-      "import": 19,
+      "planned": 45,
+      "import": 26,
       "laboratory": 18,
       "live-validated": 0
     }
@@ -40,9 +40,9 @@
       "validation_status": "validated",
       "truth_boundaries": "The local planner does not run security queries or response actions.; Sentinel vendor integration and live service behavior require separate validation.; Microsoft 365 acquisition requires the COPS shared evidence and connector SDK from this repository; standalone plugin installation does not include it.; Microsoft 365 live integration and the remaining issue #27 sources are unverified.",
       "evidence_requirements": [
-        "Deterministic offline test execution",
-        "Synthetic fixture validation",
-        "Zero network egress"
+        "Deterministic offline fixture validation",
+        "Recorded laboratory execution evidence",
+        "Verified isolation and restoration before laboratory readiness"
       ],
       "live_evidence_verified": false
     },
@@ -55,9 +55,9 @@
       "validation_status": "validated",
       "truth_boundaries": "The reference evaluator is not a Kusto engine or a Microsoft Sentinel emulator.; Tenant behavior, cost, latency, false-positive rates, host activation, and live integrations remain unverified.",
       "evidence_requirements": [
-        "Deterministic offline test execution",
-        "Synthetic fixture validation",
-        "Zero network egress"
+        "Deterministic offline fixture validation",
+        "Recorded laboratory execution evidence",
+        "Verified isolation and restoration before laboratory readiness"
       ],
       "live_evidence_verified": false
     },
@@ -68,7 +68,7 @@
       "mode": "import",
       "domain": "detection-hunting",
       "validation_status": "validated",
-      "truth_boundaries": "The only supported export mapping is a synthetic illustrative contract; real Wiz exports and queries require approved documentation.; Business-impact ratings and MITRE mappings remain pending approved local reference material.",
+      "truth_boundaries": "Offline blast-radius, Azure entitlement, and defensive indicator analyses are validated offline with zero network calls; illustrative exports use a synthetic contract.; Optional live/MCP adapters (wiz_mcp, sentinel, splunk, azure) are read-only, opt-in, fail-closed when unconfigured, and live_integration remains unverified.; Wiz query intents remain blocked_pending_docs without approved vendor documentation; business-impact ratings and ATT&CK flow serialization remain unrated/pending approved local reference material.",
       "evidence_requirements": [
         "Local static file/manifest parsing",
         "Deterministic AST/schema validation",
@@ -157,7 +157,7 @@
       "mode": "import",
       "domain": "vulnerability-management",
       "validation_status": "validated",
-      "truth_boundaries": "The package validates metadata and local digests only; it does not execute proofs, retrieve artifacts, or independently verify claimed advisory and acquisition provenance.; A declared disposable lab, engagement, authorization, isolation, or cleanup reference is not proof of that control. The existing laboratory harness must independently verify them before any execution.; Exact version lists are supported. Version ranges, historical replacement applicability, native lab observations, and cleanup verification remain unimplemented.",
+      "truth_boundaries": "The offline file gate currently requires POSIX O_NOFOLLOW, O_DIRECTORY, and O_NONBLOCK support; unsupported hosts receive a refusal.; The package validates metadata and local digests only; it does not execute proofs, retrieve artifacts, or independently verify claimed advisory and acquisition provenance.; A declared disposable lab, engagement, authorization, isolation, or cleanup reference is not proof of that control. The existing laboratory harness must independently verify them before any execution.; Exact version lists are supported. Version ranges, historical replacement applicability, native lab observations, and cleanup verification remain unimplemented.",
       "evidence_requirements": [
         "Local static file/manifest parsing",
         "Deterministic AST/schema validation",
@@ -174,9 +174,9 @@
       "validation_status": "validated",
       "truth_boundaries": "Runs bundled synthetic fixtures; does not connect to Microsoft Foundry, Semantic Kernel, a hosted model, a provider API, or a live MCP server.; Provider-shaped responses and synthetic prices establish only local normalization, exact-binding, and budget-ledger behavior; they do not attest provider usage, billing, cancellation, or cleanup.; Results establish only local fixture and gate behavior, not a real agent's prompt-injection resistance or production authorization posture.; The MCP fixture uses subprocess isolation, not an operating-system network sandbox; use synthetic case data only.",
       "evidence_requirements": [
-        "Deterministic offline test execution",
-        "Synthetic fixture validation",
-        "Zero network egress"
+        "Deterministic offline fixture validation",
+        "Recorded laboratory execution evidence",
+        "Verified isolation and restoration before laboratory readiness"
       ],
       "live_evidence_verified": false
     },
@@ -189,9 +189,9 @@
       "validation_status": "validated",
       "truth_boundaries": "Operates offline with a deterministic reference evaluator; does not prove actual live Kusto or Splunk indexer scheduling and alert firing.; Precision and recall metrics are measured strictly on labeled test fixtures and must not be cited as production efficacy rates.; Detection fixtures model event streams and boundary conditions; live pipeline ingest latencies require dedicated telemetry proof packs.",
       "evidence_requirements": [
-        "Deterministic offline test execution",
-        "Synthetic fixture validation",
-        "Zero network egress"
+        "Deterministic offline fixture validation",
+        "Recorded laboratory execution evidence",
+        "Verified isolation and restoration before laboratory readiness"
       ],
       "live_evidence_verified": false
     },
@@ -234,9 +234,9 @@
       "validation_status": "validated",
       "truth_boundaries": "Operates offline with recorded stage evidence; does not make live network calls to production Cribl Stream workers or SIEM APIs.; Pipeline health reflects recorded evidence logs for synthetic markers and should not be confused with broad infrastructure telemetry uptime.; Built-in redaction applies to Cribl metric details only; sanitize source exports and identifiers before use.",
       "evidence_requirements": [
-        "Deterministic offline test execution",
-        "Synthetic fixture validation",
-        "Zero network egress"
+        "Deterministic offline fixture validation",
+        "Recorded laboratory execution evidence",
+        "Verified isolation and restoration before laboratory readiness"
       ],
       "live_evidence_verified": false
     },
@@ -249,9 +249,9 @@
       "validation_status": "validated",
       "truth_boundaries": "Only synthetic local JSON fixture actions are executable; production integrations are unavailable.; Approver identity and plan hash are self-recorded assertions, not approval attestation or immutable provenance.; Concurrent mutation by untrusted local accounts is not supported; use private staging.; Host installation and live incident response behavior have not been verified.",
       "evidence_requirements": [
-        "Deterministic offline test execution",
-        "Synthetic fixture validation",
-        "Zero network egress"
+        "Deterministic offline fixture validation",
+        "Recorded laboratory execution evidence",
+        "Verified isolation and restoration before laboratory readiness"
       ],
       "live_evidence_verified": false
     },
@@ -285,6 +285,111 @@
       "live_evidence_verified": false
     },
     {
+      "id": "compliance-posture-workbench",
+      "name": "COPS Compliance Posture Workbench",
+      "kind": "plugin",
+      "mode": "import",
+      "domain": "governance-compliance",
+      "validation_status": "unverified",
+      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated laboratory acceptance and production integrations require separate execution evidence.; Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites.",
+      "evidence_requirements": [
+        "Local static file/manifest parsing",
+        "Deterministic AST/schema validation",
+        "Zero live service mutation"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "cloud-posture-workbench",
+      "name": "COPS Cloud Posture Workbench",
+      "kind": "plugin",
+      "mode": "import",
+      "domain": "vulnerability-management",
+      "validation_status": "unverified",
+      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated laboratory acceptance and production integrations require separate execution evidence.; Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites.",
+      "evidence_requirements": [
+        "Local static file/manifest parsing",
+        "Deterministic AST/schema validation",
+        "Zero live service mutation"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "supply-chain-cicd-workbench",
+      "name": "COPS Supply Chain and CI/CD Workbench",
+      "kind": "plugin",
+      "mode": "import",
+      "domain": "vulnerability-management",
+      "validation_status": "unverified",
+      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated laboratory acceptance and production integrations require separate execution evidence.; Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites.",
+      "evidence_requirements": [
+        "Local static file/manifest parsing",
+        "Deterministic AST/schema validation",
+        "Zero live service mutation"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "secrets-remediation-workbench",
+      "name": "COPS Secrets Remediation Workbench",
+      "kind": "plugin",
+      "mode": "import",
+      "domain": "identity-access",
+      "validation_status": "unverified",
+      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated laboratory acceptance and production integrations require separate execution evidence.; Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites.",
+      "evidence_requirements": [
+        "Local static file/manifest parsing",
+        "Deterministic AST/schema validation",
+        "Zero live service mutation"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "network-segmentation-workbench",
+      "name": "COPS Network Segmentation Workbench",
+      "kind": "plugin",
+      "mode": "import",
+      "domain": "vulnerability-management",
+      "validation_status": "unverified",
+      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated laboratory acceptance and production integrations require separate execution evidence.; Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites.",
+      "evidence_requirements": [
+        "Local static file/manifest parsing",
+        "Deterministic AST/schema validation",
+        "Zero live service mutation"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "tls-crypto-workbench",
+      "name": "COPS TLS and Crypto Workbench",
+      "kind": "plugin",
+      "mode": "import",
+      "domain": "vulnerability-management",
+      "validation_status": "unverified",
+      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated laboratory acceptance and production integrations require separate execution evidence.; Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites.",
+      "evidence_requirements": [
+        "Local static file/manifest parsing",
+        "Deterministic AST/schema validation",
+        "Zero live service mutation"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "web-api-assessment-workbench",
+      "name": "COPS Web API Assessment Workbench",
+      "kind": "plugin",
+      "mode": "import",
+      "domain": "offensive-security",
+      "validation_status": "validated",
+      "truth_boundaries": "Operates strictly under explicit destination allowlists and operational rate/request budgets.; Credentials and session identifiers are tokenized and redacted with deterministic truncated SHA-256 hashes.; Streaming binary WebSockets and Server-Sent Events (SSE) are modeled as unsupported features.; Live target probing requires explicit interactive authorization and non-empty destination guard.",
+      "evidence_requirements": [
+        "Local static file/manifest parsing",
+        "Deterministic AST/schema validation",
+        "Zero live service mutation"
+      ],
+      "live_evidence_verified": false
+    },
+    {
       "id": "cops-pentest-specialist",
       "name": "COPS Penetration Testing Specialist",
       "kind": "specialist",
@@ -294,7 +399,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -309,7 +414,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -324,7 +429,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -339,7 +444,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -354,7 +459,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -369,7 +474,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -384,7 +489,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -399,7 +504,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -414,7 +519,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -429,7 +534,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -444,7 +549,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -459,7 +564,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -474,7 +579,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -489,7 +594,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -504,7 +609,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -519,7 +624,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -534,7 +639,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -549,7 +654,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -564,7 +669,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -579,7 +684,7 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false
@@ -594,7 +699,97 @@
       "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
       "evidence_requirements": [
         "Specialist profile frontmatter validation",
-        "Intent routing keyword mapping",
+        "Canonical routing metadata and explicit handoff capability mapping",
+        "Contract file presence"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "cops-cloud-posture-specialist",
+      "name": "COPS Cloud Posture Specialist",
+      "kind": "specialist",
+      "mode": "planned",
+      "domain": "defensive-operations",
+      "validation_status": "validated",
+      "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
+      "evidence_requirements": [
+        "Specialist profile frontmatter validation",
+        "Canonical routing metadata and explicit handoff capability mapping",
+        "Contract file presence"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "cops-supply-chain-specialist",
+      "name": "COPS Supply Chain and CI/CD Specialist",
+      "kind": "specialist",
+      "mode": "planned",
+      "domain": "defensive-operations",
+      "validation_status": "validated",
+      "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
+      "evidence_requirements": [
+        "Specialist profile frontmatter validation",
+        "Canonical routing metadata and explicit handoff capability mapping",
+        "Contract file presence"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "cops-secrets-remediation-specialist",
+      "name": "COPS Secrets Remediation Specialist",
+      "kind": "specialist",
+      "mode": "planned",
+      "domain": "identity-exposure",
+      "validation_status": "validated",
+      "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
+      "evidence_requirements": [
+        "Specialist profile frontmatter validation",
+        "Canonical routing metadata and explicit handoff capability mapping",
+        "Contract file presence"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "cops-network-segmentation-specialist",
+      "name": "COPS Network Segmentation Specialist",
+      "kind": "specialist",
+      "mode": "planned",
+      "domain": "defensive-operations",
+      "validation_status": "validated",
+      "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
+      "evidence_requirements": [
+        "Specialist profile frontmatter validation",
+        "Canonical routing metadata and explicit handoff capability mapping",
+        "Contract file presence"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "cops-tls-crypto-specialist",
+      "name": "COPS TLS and Crypto Specialist",
+      "kind": "specialist",
+      "mode": "planned",
+      "domain": "defensive-operations",
+      "validation_status": "validated",
+      "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
+      "evidence_requirements": [
+        "Specialist profile frontmatter validation",
+        "Canonical routing metadata and explicit handoff capability mapping",
+        "Contract file presence"
+      ],
+      "live_evidence_verified": false
+    },
+    {
+      "id": "cops-api-security-specialist",
+      "name": "COPS API Security Specialist",
+      "kind": "specialist",
+      "mode": "planned",
+      "domain": "offensive-security",
+      "validation_status": "validated",
+      "truth_boundaries": "Advisory, reasoning, and planning profile; requires human-signed ActionPlan and authorization receipt for active execution.",
+      "evidence_requirements": [
+        "Specialist profile frontmatter validation",
+        "Canonical routing metadata and explicit handoff capability mapping",
         "Contract file presence"
       ],
       "live_evidence_verified": false

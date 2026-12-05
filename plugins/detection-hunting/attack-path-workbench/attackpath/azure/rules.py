@@ -1,5 +1,5 @@
 """Pinned, bounded hypothetical transitions; no operations are executed."""
-from .identity import directory, find, membership
+from .identity import app_roles, directory, find, membership
 from .model import Decision, arm, stable
 from .permissions import DEPLOYMENT_OPERATIONS, evaluate, role_grant
 
@@ -162,7 +162,7 @@ def hypothetical_grant(graph, tenant, principal, definition, scope, target):
         graph.work = clone.work
 
 
-def transitions(graph, tenant, principal, target):
+def transitions(graph, tenant, principal, target=None):
     """Yield proposed transitions or terminal target decisions, all with witnesses."""
     for row in graph.rows('resources', tenant):
         graph.tick()
@@ -180,17 +180,25 @@ def transitions(graph, tenant, principal, target):
                     'Microsoft.ManagedIdentity/userAssignedIdentities/assign/action', uami.data['id'], scenario=graph.scenario)]
                 yield {'tenant': tenant, 'principal': uami.properties['principalId'], 'decision': combine(ds),
                        'steps': [step('uami_attach', row.data['id'], ds, 'hypothetical_identity_attachment_and_execution')]}
-        if (tenant == target['tenant'] and target['plane'] == 'data' and target['action'].lower() == SECRET and
-                row.data.get('type', '').lower() == 'microsoft.keyvault/vaults' and arm(row.data['id']) == arm(target['scope'])):
-            if row.properties.get('enableRbacAuthorization') is False:
+        if row.data.get('type', '').lower() == 'microsoft.keyvault/vaults' and row.properties.get('enableRbacAuthorization') is False:
+            is_target_vault = (
+                target is not None
+                and tenant == target['tenant']
+                and target['plane'] == 'data'
+                and target['action'].lower() == SECRET
+                and arm(row.data['id']) == arm(target['scope'])
+            )
+            if target is None or is_target_vault:
                 ds = [observation(row), runtime(graph, row.data['id'], ['network', 'token_endpoint'])]
                 policy = next((p for p in row.properties.get('accessPolicies', []) if p.get('tenantId') == tenant
                     and p.get('objectId', '').lower() == principal.lower() and 'get' in p.get('permissions', {}).get('secrets', [])), None)
                 if policy:
-                    yield {'terminal': True, 'decision': combine(ds), 'steps': [step('key_vault_access_policy', row.data['id'], ds, 'existing_secret_get_policy')]}
-                ds.append(evaluate(graph, tenant, principal, 'Microsoft.KeyVault/vaults/accessPolicies/write', row.data['id'], scenario=graph.scenario))
-                yield {'terminal': True, 'decision': combine(ds), 'steps': [step('key_vault_policy_change', row.data['id'], ds, 'hypothetical_secret_get_policy')]}
-    if tenant == target['tenant']:
+                    yield {'terminal': True, 'resource': row.data['id'], 'plane': 'data', 'action': SECRET,
+                           'decision': combine(ds), 'steps': [step('key_vault_access_policy', row.data['id'], ds, 'existing_secret_get_policy')]}
+                write_ds = list(ds) + [evaluate(graph, tenant, principal, 'Microsoft.KeyVault/vaults/accessPolicies/write', row.data['id'], scenario=graph.scenario)]
+                yield {'terminal': True, 'resource': row.data['id'], 'plane': 'data', 'action': SECRET,
+                       'decision': combine(write_ds), 'steps': [step('key_vault_policy_change', row.data['id'], write_ds, 'hypothetical_secret_get_policy')]}
+    if target is not None and tenant == target['tenant']:
         for definition in graph.rows('role_definitions', tenant):
             graph.tick()
             if role_grant(definition, target['action'], target['plane']) is not True:
@@ -199,6 +207,39 @@ def transitions(graph, tenant, principal, target):
                 target['scope'], context={'roleDefinitionId': definition.data['id'], 'principalId': principal}, scenario=graph.scenario)]
             ds.append(hypothetical_grant(graph, tenant, principal, definition, target['scope'], target))
             yield {'terminal': True, 'decision': combine(ds), 'steps': [step('rbac_grant', target['scope'], ds, 'hypothetical_scoped_role_assignment')]}
+    elif target is None:
+        # In open-ended blast-radius mode, evaluate whether principal can write RBAC assignments on observed scopes.
+        candidate_scopes = sorted({
+            arm(row.data['id'])
+            for row in graph.rows('resources', tenant)
+            if isinstance(row.data.get('id'), str) and row.data['id'].startswith('/')
+        } | {
+            arm(row.properties['scope'])
+            for row in graph.rows('role_assignments', tenant)
+            if isinstance(row.properties.get('scope'), str) and row.properties['scope'].startswith('/')
+        })
+        for scope in candidate_scopes:
+            graph.tick()
+            write_decision = evaluate(graph, tenant, principal, 'Microsoft.Authorization/roleAssignments/write', scope, scenario=graph.scenario)
+            if write_decision.state in ('allowed', 'latent_eligibility'):
+                yield {'terminal': True, 'resource': scope, 'plane': 'control',
+                       'action': 'Microsoft.Authorization/roleAssignments/write',
+                       'decision': write_decision,
+                       'steps': [step('rbac_grant', scope, [write_decision], 'hypothetical_scoped_role_assignment')]}
+    if target is None or target.get('plane') == 'api':
+        for role_item in app_roles(graph, tenant, principal):
+            graph.tick()
+            d = role_item['decision']
+            res_id = role_item['resource_id'] or role_item['row'].data['id']
+            yield {
+                'terminal': True,
+                'resource': res_id,
+                'plane': 'api',
+                'action': f"appRole:{role_item['app_role_id']}",
+                'resource_display_name': role_item['resource_display_name'],
+                'decision': d,
+                'steps': [step('app_role_assignment', res_id, [d], 'witnessed_application_role_assignment')],
+            }
     for app in graph.rows('applications', tenant):
         graph.tick()
         right = credential_right(graph, tenant, principal, app, 'applications')
@@ -248,7 +289,7 @@ def transitions(graph, tenant, principal, target):
 LIGHTHOUSE_EXCLUSIONS = ['Microsoft.Authorization/*']
 
 
-def delegated(graph, tenant, principal, target):
+def delegated(graph, tenant, principal, target=None):
     import copy
     principals = membership(graph, tenant, principal)
     for definition in graph.rows('lighthouse'):
@@ -307,7 +348,18 @@ def delegated(graph, tenant, principal, target):
                     filtered = clone.add('role_definitions', definition.tenant, data, role.evidence[0], role.quality)
                     clone.add('role_assignments', definition.tenant, {'id': proxy + '-' + role.key, 'properties': {
                         'principalId': proxy, 'roleDefinitionId': filtered.data['id'], 'scope': scope}}, registration.evidence[0])
-                if target['tenant'] == definition.tenant:
+                if target is None:
+                    role_actions = sorted({
+                        a
+                        for role, _ in cohort
+                        for item in role.properties.get('permissions', [])
+                        for a in item.get('actions', [])
+                    })
+                    yield {'terminal': True, 'tenant': definition.tenant, 'resource': scope, 'plane': 'control',
+                           'action': ','.join(role_actions) or 'delegated_control_plane',
+                           'decision': combine(delegation_ds),
+                           'steps': [step('lighthouse', scope, delegation_ds, 'delegated_customer_control_plane_operation')]}
+                elif target['tenant'] == definition.tenant:
                     permission = evaluate(clone, definition.tenant, proxy, target['action'], target['scope'], plane=target['plane'], scenario=graph.scenario)
                     ds = delegation_ds + [permission]
                     yield {'terminal': True, 'decision': combine(ds), 'steps': [
@@ -322,7 +374,7 @@ def delegated(graph, tenant, principal, target):
                         combined = delegation_ds + execution_ds
                         yield {'tenant': definition.tenant, 'principal': mi, 'decision': combine(combined),
                             'steps': [step('lighthouse', scope, delegation_ds, 'delegated_customer_control_plane_operation')] + execution_steps}
-                        if target['tenant'] != definition.tenant:
+                        if target is not None and target['tenant'] != definition.tenant:
                             continue
                         for authorization, grant_ds in grants:
                             for rid in authorization.get('delegatedRoleDefinitionIds', []):
@@ -330,8 +382,21 @@ def delegated(graph, tenant, principal, target):
                                 role = find(clone, 'role_definitions', definition.tenant, lambda r, rid=rid: r.data['id'].split('/')[-1].lower() == rid.split('/')[-1].lower())
                                 if not role or role.properties.get('roleType') != 'BuiltInRole' or role.data['id'].split('/')[-1].lower() in (OWNER, UAA):
                                     continue
-                                check = hypothetical_grant(clone, definition.tenant, mi, role, scope, target)
-                                all_ds = combined + grant_ds + [observation(role), check]
-                                yield {'terminal': True, 'decision': combine(all_ds), 'steps': [
-                                    step('lighthouse', scope, delegation_ds + grant_ds, 'delegated_customer_control_plane_operation'),
-                                    step('lighthouse_uami_grant', scope, grant_ds + [check], 'hypothetical_listed_role_grant_to_managed_identity')] + execution_steps}
+                                if target is None:
+                                    role_actions = sorted({
+                                        a
+                                        for item in role.properties.get('permissions', [])
+                                        for a in item.get('actions', [])
+                                    })
+                                    all_ds = combined + grant_ds + [observation(role)]
+                                    yield {'terminal': True, 'tenant': definition.tenant, 'resource': scope, 'plane': 'control',
+                                           'action': ','.join(role_actions) or 'delegated_listed_role_grant',
+                                           'decision': combine(all_ds), 'steps': [
+                                               step('lighthouse', scope, delegation_ds + grant_ds, 'delegated_customer_control_plane_operation'),
+                                               step('lighthouse_uami_grant', scope, grant_ds + [observation(role)], 'hypothetical_listed_role_grant_to_managed_identity')] + execution_steps}
+                                else:
+                                    check = hypothetical_grant(clone, definition.tenant, mi, role, scope, target)
+                                    all_ds = combined + grant_ds + [observation(role), check]
+                                    yield {'terminal': True, 'decision': combine(all_ds), 'steps': [
+                                        step('lighthouse', scope, delegation_ds + grant_ds, 'delegated_customer_control_plane_operation'),
+                                        step('lighthouse_uami_grant', scope, grant_ds + [check], 'hypothetical_listed_role_grant_to_managed_identity')] + execution_steps}

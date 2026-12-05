@@ -12,8 +12,14 @@
   "keywords": [
     "cybersecurity",
     "attack-path",
+    "identity-blast-radius",
+    "defensive-indicators",
     "graph",
-    "offline-analysis"
+    "offline-analysis",
+    "azure",
+    "sentinel",
+    "splunk",
+    "wiz"
   ],
   "extensions": {
     "com.openai": {

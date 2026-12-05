@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cops.example/schemas/attackpath/indicators-v1.schema.json",
+  "title": "Attack Path Workbench Defensive Indicators Output (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_run_id",
+    "source_schema_version",
+    "root_identity",
+    "tenant",
+    "analysis_disclaimer",
+    "platforms_requested",
+    "indicator_count",
+    "indicators"
+  ],
+  "properties": {
+    "schema_version": { "const": "attackpath.indicators/v1" },
+    "source_run_id": { "type": "string", "minLength": 1 },
+    "source_schema_version": { "type": ["string", "null"] },
+    "root_identity": { "type": ["string", "null"] },
+    "tenant": { "type": ["string", "null"] },
+    "analysis_disclaimer": { "type": "string", "minLength": 1 },
+    "platforms_requested": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["sentinel", "splunk", "azure", "wiz"] }
+    },
+    "indicator_count": { "type": "integer", "minimum": 0 },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "indicator_id",
+          "rule_or_relation",
+          "signal_name",
+          "review_priority",
+          "telemetry_sources",
+          "observable_operations",
+          "correlation_keys",
+          "target_entities",
+          "benign_confounders",
+          "coverage_caveats",
+          "evidence_refs",
+          "queries"
+        ],
+        "properties": {
+          "indicator_id": { "type": "string", "pattern": "^IND-[0-9a-f]{16}$" },
+          "rule_or_relation": { "type": "string", "minLength": 1 },
+          "signal_name": { "type": "string", "minLength": 1 },
+          "review_priority": { "enum": ["high", "medium", "low"] },
+          "telemetry_sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "observable_operations": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "correlation_keys": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "target_entities": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "benign_confounders": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "coverage_caveats": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "queries": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sentinel": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["language", "status", "workspace_id", "table", "query"],
+                "properties": {
+                  "language": { "const": "KQL" },
+                  "status": { "const": "ready_offline_template" },
+                  "workspace_id": { "type": "string" },
+                  "table": { "type": "string" },
+                  "query": { "type": "string" }
+                }
+              },
+              "splunk": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["language", "status", "sourcetype", "query"],
+                "properties": {
+                  "language": { "const": "SPL" },
+                  "status": { "const": "ready_offline_template" },
+                  "sourcetype": { "type": "string" },
+                  "query": { "type": "string" }
+                }
+              },
+              "azure": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["language", "status", "surface", "query"],
+                "properties": {
+                  "language": { "const": "AzureMonitor_ReadOnly" },
+                  "status": { "const": "ready_offline_template" },
+                  "surface": { "type": "string" },
+                  "query": { "type": "string" }
+                }
+              },
+              "wiz": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["language", "status", "intent"],
+                "properties": {
+                  "language": { "const": "wiz_query_intent" },
+                  "status": { "const": "blocked_pending_docs" },
+                  "intent": { "type": "object" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

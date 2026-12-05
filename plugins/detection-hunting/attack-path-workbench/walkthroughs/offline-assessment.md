@@ -1,6 +1,6 @@
 # attack-path-workbench offline walkthrough
 
-Trace conditional paths in illustrative local exports with evidence, impact boundaries, and reviewable actions.
+Analyze principal-rooted identity blast radius, conditional paths, and defensive hunting indicators from offline exports with optional read-only adapters.
 
 This walkthrough uses only declared repository Python entrypoints. Review the
 [operator playbook](../docs/PLAYBOOK.md) and the
@@ -63,7 +63,8 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 
 ## Limits
 
-- The only supported export mapping is a synthetic illustrative contract; real Wiz exports and queries require approved documentation.
-- Business-impact ratings and MITRE mappings remain pending approved local reference material.
+- Offline blast-radius, Azure entitlement, and defensive indicator analyses are validated offline with zero network calls; illustrative exports use a synthetic contract.
+- Optional live/MCP adapters (wiz_mcp, sentinel, splunk, azure) are read-only, opt-in, fail-closed when unconfigured, and live_integration remains unverified.
+- Wiz query intents remain blocked_pending_docs without approved vendor documentation; business-impact ratings and ATT&CK flow serialization remain unrated/pending approved local reference material.
 - Isolated laboratory execution is unverified unless separate run evidence says otherwise.
 - These offline commands do not establish source authenticity or permission for live actions.

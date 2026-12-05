@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from collections import Counter
@@ -12,7 +13,7 @@ from queue import Empty, Queue
 from threading import Thread
 from typing import Protocol
 
-from .catalog import load_specialists_registry
+from .catalog import ROOT, load_specialists_registry
 from .features import RoutingFeatures, extract_routing_features
 from .models import RoutingCandidate, RoutingDecision, SpecialistProfile
 from .triad import assemble_triad_plan
@@ -79,7 +80,36 @@ def _triggers(profile: SpecialistProfile) -> tuple[str, ...]:
     return profile.symptom_triggers or profile.intent_keywords
 
 
-def _document_terms(profile: SpecialistProfile) -> tuple[str, ...]:
+_GENERIC_PLUGIN_TAGS = frozenset({"claude", "codex", "github-copilot"})
+
+
+def _load_plugin_catalog_terms(registry_path: Path | None) -> dict[str, tuple[str, ...]]:
+    """Load non-host tags and display metadata from catalog/plugins.json when present."""
+    root = registry_path.resolve().parent.parent if registry_path is not None else ROOT
+    catalog_path = root / "catalog" / "plugins.json"
+    if not catalog_path.is_file():
+        return {}
+    try:
+        data = json.loads(catalog_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    plugins = data.get("plugins") if isinstance(data, dict) else None
+    if not isinstance(plugins, list):
+        return {}
+    result: dict[str, tuple[str, ...]] = {}
+    for item in plugins:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+            continue
+        tags = tuple(
+            str(tag) for tag in item.get("tags", ()) if isinstance(tag, str) and tag not in _GENERIC_PLUGIN_TAGS
+        )
+        name = str(item.get("name", ""))
+        result[item["id"]] = (*tags, name) if name else tags
+    return result
+
+
+def _document_terms(profile: SpecialistProfile, plugin_terms: dict[str, tuple[str, ...]] | None = None) -> tuple[str, ...]:
+    extra = plugin_terms.get(profile.primary_plugin, ()) if plugin_terms else ()
     parts = (
         *_triggers(profile),
         *profile.artifact_triggers,
@@ -88,13 +118,18 @@ def _document_terms(profile: SpecialistProfile) -> tuple[str, ...]:
         profile.description,
         *profile.skills,
         *profile.tools,
+        *extra,
     )
     return _tokens(" ".join(parts))
 
 
-def _bm25_scores(query_tokens: tuple[str, ...], profiles: list[SpecialistProfile]) -> dict[str, float]:
+def _bm25_scores(
+    query_tokens: tuple[str, ...],
+    profiles: list[SpecialistProfile],
+    plugin_terms: dict[str, tuple[str, ...]] | None = None,
+) -> dict[str, float]:
     """Return standard BM25 relevance scores over the registered profile corpus."""
-    documents = {profile.id: _document_terms(profile) for profile in profiles}
+    documents = {profile.id: _document_terms(profile, plugin_terms) for profile in profiles}
     lengths = {profile_id: len(terms) for profile_id, terms in documents.items()}
     average_length = sum(lengths.values()) / max(1, len(lengths))
     document_frequency: Counter[str] = Counter()
@@ -138,11 +173,12 @@ def _candidate_scores(
     query: str,
     profiles: list[SpecialistProfile],
     features: RoutingFeatures,
+    plugin_terms: dict[str, tuple[str, ...]] | None = None,
 ) -> list[RoutingCandidate]:
     query_lower = query.lower()
     query_tokens = set(_tokens(query))
     feature_labels = set(features.labels)
-    bm25 = _bm25_scores(_tokens(query), profiles)
+    bm25 = _bm25_scores(_tokens(query), profiles, plugin_terms)
     raw: list[tuple[float, list[str], SpecialistProfile]] = []
 
     for profile in profiles:
@@ -195,6 +231,12 @@ def _candidate_scores(
     return candidates
 
 
+def _approval_in_words(profile: SpecialistProfile) -> str:
+    if profile.interactive_authorization_required:
+        return "needs your written approval and exact scope before any action runs"
+    return "no execution approval needed for read-only or offline analysis"
+
+
 def _clarification(query: str, candidates: list[RoutingCandidate], reason: str) -> RoutingDecision:
     shortlist = candidates[:3]
     return RoutingDecision(
@@ -209,13 +251,14 @@ def _clarification(query: str, candidates: list[RoutingCandidate], reason: str) 
         ranked_candidates=tuple(shortlist),
         clarification={
             "reason": reason,
-            "question": "Which specialist purpose and permission scope match the intended outcome?",
+            "question": "Which specialist goal matches what you want to do?",
             "options": [
                 {
                     "specialist_id": candidate.profile.id,
                     "purpose": candidate.profile.purpose or candidate.profile.description,
                     "required_permissions": list(candidate.profile.required_permissions),
                     "interactive_authorization_required": candidate.profile.interactive_authorization_required,
+                    "approval_in_words": _approval_in_words(candidate.profile),
                 }
                 for candidate in shortlist
             ],
@@ -280,7 +323,8 @@ def route_request(
             )
             return _routed(clean_query, candidate, [candidate], registry_path, force_critical)
 
-    candidates = _candidate_scores(clean_query, profiles, features)
+    plugin_terms = _load_plugin_catalog_terms(registry_path)
+    candidates = _candidate_scores(clean_query, profiles, features, plugin_terms)
     top = candidates[0] if candidates else None
     runner = candidates[1] if len(candidates) > 1 else None
     deterministic_reason: str | None = None

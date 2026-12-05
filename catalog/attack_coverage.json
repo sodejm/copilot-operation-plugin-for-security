@@ -781,7 +781,7 @@
         "plugin_id": "attack-path-workbench",
         "component_type": "graph_rule",
         "component_id": "attackpath",
-        "query_or_analytic": "plugins/detection-hunting/attack-path-workbench/attackpath/core.py"
+        "query_or_analytic": "plugins/detection-hunting/attack-path-workbench/attackpath/azure/"
       },
       "evidence_sources": [
         {
@@ -796,17 +796,17 @@
         }
       ],
       "coverage_role": "investigation",
-      "coverage_maturity": "production",
+      "coverage_maturity": "experimental",
       "validation_state": "validated",
-      "validation_fixture": "plugins/detection-hunting/attack-path-workbench/tests/test_workbench.py",
+      "validation_fixture": "plugins/detection-hunting/attack-path-workbench/tests/test_azure_paths.py",
       "time_window": "graph_snapshot",
       "assumptions": [
-        "Graph edges model conditional entitlement reachability toward crown jewel targets"
+        "Offline Graph and ARM entitlement exports model conditional reachability and principal blast radius"
       ],
       "known_limitations": [
-        "Establishes structural reachability, not active adversary execution or exploitability"
+        "Establishes structural reachability from offline exports, not active adversary execution, live tenant state, or exploitability"
       ],
-      "last_reviewed": "2026-09-30",
+      "last_reviewed": "2026-11-14",
       "attck_version": "18.0"
     },
     {

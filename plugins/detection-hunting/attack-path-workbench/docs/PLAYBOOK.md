@@ -1,6 +1,6 @@
 # Attack Path Workbench playback
 
-The manifest demo executes the illustrative workflow end to end: input validation, record intake, graph normalization, path analysis, report-set completion, deterministic rerun, Wiz query blocking, and invalid-input rejection.
+The manifest demo executes the illustrative workflow end to end: input validation, record intake, graph normalization, path analysis, report-set completion, deterministic rerun, Wiz query blocking, and invalid-input rejection. The package also provides offline principal-rooted identity blast-radius analysis (`analyze-blast-radius`), defensive environment indicator derivation (`derive-indicators`), and plain-language defensive invocation (`python3 -m cops attack-path`).
 
 ## Run and retain evidence
 
@@ -8,6 +8,21 @@ Run the registered manifest demo from the repository root:
 
 ```bash
 python3 -m cops demo attack-path-workbench
+```
+
+To run plain-language defensive identity blast-radius and indicator analysis (routing to `cops-threat-hunter` without red-team Rules of Engagement gating; zero network calls):
+
+```bash
+python3 -m cops attack-path "What is the blast radius of svc-deploy@contoso.com and what indicators should we look for in Sentinel and Splunk?"
+```
+
+To run `analyze-blast-radius` directly against a local graph or Azure manifest and retain artifacts in a fresh directory:
+
+```bash
+python3 plugins/detection-hunting/attack-path-workbench/scripts/attackpath.py \
+  analyze-blast-radius --identity svc-deploy@contoso.com \
+  --input plugins/detection-hunting/attack-path-workbench/fixtures/illustrative/input.json \
+  --output /tmp/attack-path-blast-radius-review
 ```
 
 To retain its artifacts, use a path that does not exist:

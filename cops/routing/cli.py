@@ -144,9 +144,13 @@ def command_route(args: argparse.Namespace) -> int:
         if decision.clarification:
             print(f"\n  {decision.clarification['question']}")
             for option in decision.clarification["options"]:
-                permissions = ", ".join(option["required_permissions"]) or "none declared"
+                approval = option.get("approval_in_words") or (
+                    "needs your written approval and exact scope before any action runs"
+                    if option.get("interactive_authorization_required")
+                    else "no execution approval needed for read-only or offline analysis"
+                )
                 print(f"    * {option['specialist_id']}: {option['purpose']}")
-                print(f"      Permissions: {permissions}")
+                print(f"      Approval: {approval}")
         print("=" * 65 + "\n")
         return 0
 

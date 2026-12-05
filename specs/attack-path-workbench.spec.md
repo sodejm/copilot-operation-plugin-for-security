@@ -57,8 +57,69 @@ The legacy illustrative engine and its identifiers remain stable.
   and JSONL sources. Count page envelopes and projected records against one record
   budget; bound physical lines and JSON depth; reject exhausted budgets before
   producing a completion marker. CLI limits may only tighten manifest limits.
+- AZ-09: Normalize and evaluate `app_role_assignments` in permission and
+  entitlement traversal, and surface `conditional_access` and
+  `authentication_strengths` uncertainty explicitly rather than dropping them
+  silently.
 
 Modelled reachability establishes supported predicates in supplied evidence and
 scenario assumptions; it does not establish compromise or successful exploitation.
 Missing or unsupported prerequisites remain visible. No command authenticates,
 collects live data, changes entitlements, retrieves secrets or executes remediation.
+
+## Principal-rooted identity blast radius, defensive indicators, plain-language CLI, and optional adapters
+
+The workbench provides a strictly defensive, read-only analytical capability for
+determining an identity's downstream blast radius and potential environment
+indicators across offline graphs, Azure entitlement manifests, and optional
+read-only adapters.
+
+- [x] BR-01 (Principal-rooted identity blast radius and choke points):
+  `analyze_identity_blast_radius` / `analyze_manifest_blast_radius` (`attackpath/azure/blast_radius.py`)
+  and `analyze_blast_radius` / `trace_identity_blast_radius` (`attackpath/blast_radius.py`)
+  must accept any starting principal (UPN, objectId, appId, displayName, or node ID)
+  and compute bounded downstream reachability across active, PIM-eligible, and
+  group-inherited roles, scope ancestry, workload/MI pivots, credential/owner/federation
+  pivots, app roles, Lighthouse delegations, and identity-to-identity structural
+  edges (`delegates_to`, `member_of`, `can_impersonate` in `attackpath/core.py`).
+  Outputs conform to `schemas/blast-radius-v1.schema.json` (`attackpath.blast_radius/v1`),
+  separating `modelled_reachable`, `conditional`, `latent`, `blocked`, and `unknown`
+  across `scopes`, `resources`, `data_planes`, `permissions` (control vs data), and
+  `downstream_identities`, plus ranked multi-path `choke_points` ordered by
+  blast-radius reduction.
+- [x] BR-02 (Defensive potential indicators): `derive_indicators` (`attackpath/indicators.py`)
+  and `derive-indicators` CLI must deterministically emit `attackpath.indicators/v1`
+  (`schemas/indicators-v1.schema.json`) from `attackpath.blast_radius/v1`,
+  `attackpath.azure.report/v1`, or `attackpath.report/v2`. Every modeled rule or
+  relation maps to `indicator_id`, `rule_or_relation`, `signal_name`,
+  `review_priority`, `telemetry_sources`, `observable_operations`, `correlation_keys`,
+  `target_entities`, `benign_confounders`, `coverage_caveats`, `evidence_refs`, and
+  bounded read-only defensive queries for Sentinel (KQL), Splunk (SPL), Azure
+  Monitor/Activity/Entra (KQL), and Wiz (structured `blocked_pending_docs` query
+  intent). Every indicator document must include `analysis_disclaimer` stating that
+  indicators are defensive hunting hypotheses and never proof of compromise or
+  offensive authorization.
+- [x] BR-03 (Plain-language invocation without red-team RoE gating): `cops route`
+  and `python3 -m cops attack-path` (`cops/routing/nl_attack_path.py`) route
+  defensive identity blast-radius and indicator requests to `cops-threat-hunter`
+  (`defensive-operations`, `criticality: "normal"`, `interactive_authorization_required: false`,
+  `required_permissions: ["read_supplied_artifacts"]`) rather than offensive
+  `cops-redteam-operator` RoE gates. `cops attack-path` emits `cops.attack_path_run/v1`
+  with `defensive_only: true`, `network_executed: false`, and
+  `interactive_authorization_required: false`; asks a single concise plain-language
+  clarification question only when no concrete identity can be inferred; executes
+  offline blast-radius + indicator analysis when `--input` or `--azure-manifest`
+  is supplied; and otherwise produces a bounded read-only `collection_plan` plus
+  `adapter_readiness`.
+- [x] BR-04 (Optional read-only adapters — Wiz.io MCP, Splunk, Sentinel, Azure):
+  `attackpath.adapters` (`AdapterRegistry`, `offline_import`, `plan_collection`) and
+  `cops.connectors.adapters` (`SentinelLogAnalyticsAdapter`, `SplunkSearchAdapter`,
+  `WizMcpAdapter` / `WizMcpClient`) remain strictly optional, read-only,
+  stdlib-only, and offline-safe by default (`network_calls: false` during core
+  offline analysis). Unconfigured `wiz_mcp`, `sentinel`, and `splunk` adapters fail
+  closed (`optional_unconfigured` / `unavailable`) without breaking offline runs.
+  Configured live/MCP connectors enforce read-only tool/query allowlists, SSRF
+  and non-global-IP origin checks before credential lookup, bounded payload/depth/record
+  limits, secret-free config validation, and `cops.evidence/v1` normalization with
+  quarantine accounting. Package and catalog manifests continue to report
+  `live_integration: "unverified"`.

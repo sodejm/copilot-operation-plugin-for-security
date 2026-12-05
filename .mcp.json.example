@@ -1,10 +1,19 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "example-local-server": {
+      "type": "stdio",
       "command": "replace-with-command",
       "args": ["replace-with-args"],
       "env": {
         "EXAMPLE_TOKEN": "${EXAMPLE_TOKEN}"
+      }
+    },
+    "wiz-mcp": {
+      "type": "streamable-http",
+      "url": "https://api.wiz.io.example/mcp",
+      "headers": {
+        "Authorization": "Bearer ${WIZ_MCP_TOKEN}"
       }
     }
   }
