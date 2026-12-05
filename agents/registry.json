@@ -537,7 +537,8 @@
       ],
       "tools": [
         "investigate.py",
-        "investigationwb"
+        "investigationwb",
+        "python3 -m cops tools invoke"
       ],
       "contract_file": "agents/profiles/cops-soc-analyst.agent.md",
       "symptom_triggers": [

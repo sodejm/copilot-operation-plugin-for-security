@@ -5,6 +5,22 @@ description: "Use for requests to help me investigate a suspicious login. Plan a
 
 # SOC investigation planning
 
+For an ad hoc sample or informal question, start with the supplied material and
+ask only what blocks the next useful step. Do not require a formal case, DAG,
+Engagement or ActionPlan before exploration. If the separate COPS headless runtime
+is installed, `cops.soc.validate`, `.next`, `.handoff`, `.import`, `.revise` and
+`.report` expose this case engine through inline JSON calls or named MCP tools.
+Import/revise return snapshots for the harness to retain; they write no case file.
+The plugin does not automatically install that shared runtime. `org.cops/operations.json`
+records the mappings and limitations. Informal notes grant no query or execution
+authority; the structured workflow below remains available when needed.
+
+With a configured shared runtime, optional `cops.run.*` calls persist case-operation
+inputs/results and optional `cops.delegate.*` calls bind peer review to this installed
+skill. Keep ordinary notes informal; neither lifecycle is required for exploration.
+Peer replies remain unverified claims, and uncertain controlled actions require
+operator reconciliation rather than automatic retry.
+
 Use the local case engine to turn analyst observations into a bounded investigation
 plan. Read [the workflow and contract](../../docs/workflow.md) and adapt
 [the synthetic case](../../examples/case.json). Resolve scripts relative to this

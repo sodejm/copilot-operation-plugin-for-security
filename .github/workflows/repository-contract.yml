@@ -10,6 +10,25 @@ permissions:
   contents: read
 
 jobs:
+  headless-conformance:
+    name: Headless CLI and local MCP conformance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install optional adapter and test prerequisites
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt -r requirements-mcp.txt
+      - name: Require actual MCP and exported-runtime acceptance
+        run: make check-headless PYTHON=.venv/bin/python
+
   isolated-service-laboratory:
     name: Isolated service laboratory
     runs-on: ubuntu-24.04

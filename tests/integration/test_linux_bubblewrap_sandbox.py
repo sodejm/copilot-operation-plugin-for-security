@@ -17,6 +17,8 @@ from pathlib import Path
 import pytest
 
 from cops.execution.sandbox import LinuxBubblewrapSandbox, SandboxReadinessError, SandboxResourcePolicy
+from cops.execution.process import cancellation_scope
+import time
 
 pytestmark = [
     pytest.mark.linux_bubblewrap,
@@ -61,6 +63,20 @@ def _open_python() -> int:
     if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o111 == 0:
         pytest.fail("required Linux isolation gate cannot find an executable /usr/bin/python3")
     return os.open(executable, os.O_RDONLY | getattr(os, "O_CLOEXEC", 0))
+
+
+def test_cancellation_stops_actual_sandbox_process(ready_sandbox):
+    executable_fd = _open_python()
+    started = time.monotonic()
+    try:
+        with cancellation_scope(lambda: time.monotonic() - started > 0.5):
+            result = ready_sandbox.sandbox.run([f"/proc/self/fd/{executable_fd}", "-c", "import time; time.sleep(60)"],
+                cwd=ready_sandbox.workspace, env={}, timeout_seconds=10, max_output_bytes=1024, pass_fds=(executable_fd,))
+    finally:
+        os.close(executable_fd)
+    assert result.cancelled
+    assert not result.timed_out
+    assert result.stdout == result.stderr == b""
 
 
 def _run_python(

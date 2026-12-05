@@ -5,6 +5,23 @@ description: Pass structured tasks and evidence between planner, specialist, ske
 
 # Engagement specialist handoffs
 
+Use the formal workflow below for controlled engagement work, not as mandatory
+setup for every sample or peer conversation. For ad hoc exploration, call
+`cops.work.request` with only a task through `python3 -m cops tools invoke
+--request -` or `cops_work_request` on the optional local MCP server. Context,
+artifact references and informal notes are optional; `cops.work.note` adds a note.
+You may also call a supported workbench operation directly. Keep conversation and
+specialist launch in the harness. `cops.work.escalate` proposes controlled work
+without granting authority; the existing exact-plan execution gates still apply.
+See [headless operations](../../../docs/HEADLESS_AGENT_WORKFLOWS.md).
+
+If durable correlation is useful, the optional configured runtime also provides
+`cops.delegate.prepare` and `.accept`. A task-only request is valid; selecting a
+specialist/skill binds the installed product skill before contributor fallback.
+Peer acceptance remains an untrusted claim, not execution evidence or approval.
+Use `cops.run.*` only when persistence/recovery is needed. Do not require these
+records for ordinary workbench notes, and never clear uncertain effects from prose.
+
 Coordinate structured task and evidence handoffs between Planner, Specialist, Skeptic, and Auditor in Triad workflows:
 
 - **Structured Handoff Contracts**: Emits and validates `SpecialistHandoff` (`cops.specialist-handoff/v1`) contracts with traceable lifecycle transitions (`proposed` -> `accepted` -> `in_review` -> `completed` / `rejected`).
