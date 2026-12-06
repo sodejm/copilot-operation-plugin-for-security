@@ -42,22 +42,6 @@ Expected evidence:
 - reported results are limited to the supplied offline fixtures and metadata.
 - Expected durable writes: `[]`.
 
-## 3. validation-2
-
-playback regression
-
-Working directory: `.`.
-
-```text
-python3 plugins/offensive-security/foundry-agent-harness/tests/test_playback.py
-```
-
-Expected evidence:
-
-- the declared command exits successfully.
-- reported results are limited to the supplied offline fixtures and metadata.
-- Expected durable writes: `[]`.
-
 ## Corrected and insufficient paths
 
 This package does not declare a separate corrected/insufficient fixture pair.

@@ -6,7 +6,20 @@ from pathlib import Path
 
 from .canonical import EvidenceError, canonical, digest, timestamp
 
-SCHEMAS = Path(__file__).resolve().parents[2] / "catalog" / "schemas"
+
+def _schema_root() -> Path:
+    """Locate schemas in an installed bundle or a self-contained pack copy."""
+
+    package_root = Path(__file__).resolve().parents[1]
+    installed_bundle = package_root / "_bundle" / "catalog" / "schemas"
+    if installed_bundle.is_dir():
+        return installed_bundle.parent.parent
+    # Portable pack copies intentionally retain this repository-relative layout
+    # and must not import a separately installed ``cops`` package.
+    return Path(__file__).resolve().parents[2]
+
+
+SCHEMAS = _schema_root() / "catalog" / "schemas"
 
 
 def _check(value, schema):

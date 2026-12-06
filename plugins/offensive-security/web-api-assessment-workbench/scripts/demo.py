@@ -90,7 +90,6 @@ def run_demo() -> dict[str, str | int | bool | dict]:
             "endpoints_count": len(inventory.endpoints),
             "credentials_redacted": inventory.credentials_redacted,
         },
-
     }
     return demo_output
 

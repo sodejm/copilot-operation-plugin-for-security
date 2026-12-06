@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from cops.capabilities import build_capability_registry
 from cops.diagnostics import (
     detect_system_platform,
     diagnose_host_tools,
@@ -33,6 +34,7 @@ def diag_ctx():
 
 # Scenario: Diagnosing system platform and runtime environment
 
+
 @given("a supported host platform and Python runtime")
 def given_supported_host(diag_ctx):
     diag_ctx["root"] = ROOT
@@ -54,7 +56,8 @@ def then_detected_os(diag_ctx):
     assert diag_ctx["system"].os in ("darwin", "linux", "windows")
 
 
-# Scenario: Diagnosing security tool prerequisites matrix
+# Scenario: Diagnosing retained offline runtime prerequisites
+
 
 @given("the tested host tools matrix")
 def given_tested_tools_matrix(diag_ctx):
@@ -66,9 +69,9 @@ def when_inspect_tools(diag_ctx):
     diag_ctx["tools"] = diagnose_host_tools()
 
 
-@then(parsers.parse("at least {count:d} security tools are evaluated"))
-def then_tools_count(diag_ctx, count):
-    assert len(diag_ctx["tools"]) >= count
+@then("only the retained Python runtime prerequisite is evaluated")
+def then_only_retained_runtime(diag_ctx):
+    assert [tool.tool for tool in diag_ctx["tools"]] == ["python3"]
 
 
 @then(parsers.parse('"{tool_name}" is detected as "{status}"'))
@@ -85,6 +88,7 @@ def then_missing_tools_reported(diag_ctx):
 
 
 # Scenario: Diagnosing package workflow structures
+
 
 @given("registered plugin packages in the repository")
 def given_registered_packages(diag_ctx):
@@ -116,6 +120,7 @@ def then_package_manifests_valid(diag_ctx):
 
 # Scenario: Auditing capability truth-in-advertising alignment
 
+
 @given("the reconciled capability registry")
 def given_reconciled_registry(diag_ctx):
     diag_ctx["root"] = ROOT
@@ -138,11 +143,17 @@ def then_capability_count_verified(diag_ctx, count):
 
 @then(parsers.parse('exactly {count:d} capabilities claim unverified "live-validated" execution'))
 def then_zero_live_validated(diag_ctx, count):
-    # From audit summary
-    assert diag_ctx["report"].capability_truth_passed is True
+    capabilities = build_capability_registry(diag_ctx["root"])["capabilities"]
+    unverified_claims = [
+        capability
+        for capability in capabilities
+        if capability["mode"] == "live-validated" and not capability["live_evidence_verified"]
+    ]
+    assert len(unverified_claims) == count
 
 
 # Scenario: Evaluating strict diagnostic enforcement
+
 
 @given("an unknown or degraded package specification")
 def given_unknown_package(diag_ctx):

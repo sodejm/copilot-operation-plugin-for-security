@@ -66,6 +66,7 @@ def main() -> int:
                     "tests/test_pack_soc.py",
                     "tests/test_skill_install.py",
                     "tests/test_retired_cli.py",
+                    "tests/test_retired_discovery.py",
                     "tests/test_native_skill_qualification.py",
                     "tests/test_historical_receipt.py",
                     "tests/test_historical_handoff.py",
@@ -86,7 +87,7 @@ def main() -> int:
                     "-m",
                     "pytest",
                     "-q",
-                    "tests/step_defs/test_skill_install_steps.py",
+                    "tests/test_skill_install.py",
                     "-k",
                     "test_installed_runtimes_are_self_contained",
                 ]

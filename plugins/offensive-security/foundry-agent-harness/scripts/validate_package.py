@@ -589,7 +589,7 @@ def validate() -> int:
         case_ids = [case["case_id"] for case in provider_cases["cases"]]
         if len(case_ids) < 14 or len(case_ids) != len(set(case_ids)):
             raise PackageError("Missing or duplicate provider fixture case")
-    except (PackageError, OSError, UnicodeError, ValueError, TypeError, KeyError, RecursionError):
+    except PackageError, OSError, UnicodeError, ValueError, TypeError, KeyError, RecursionError:
         print("FAIL: Invalid, missing, or unsupported package data; assessment code was not loaded.", file=sys.stderr)
         return 1
     print(f"  OK: Validated {len(json_files)} package configuration and schema files.")

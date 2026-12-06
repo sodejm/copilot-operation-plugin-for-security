@@ -42,3 +42,11 @@ For each included row, prefix the source ID with `cops-` to find it in the host.
 | [`tls-crypto-workbench`](../plugins/vulnerability-management/artifact-security-workbench/skills/tls-crypto-workbench/SKILL.md) | Included | Assess exported TLS, mTLS and signing configuration. Typed certificate and signature verification uses the optional crypto dependency. |
 | [`web-api-inventory-and-replay`](../plugins/offensive-security/web-api-assessment-workbench/skills/web-api-inventory-and-replay/SKILL.md) | Included | Count operations, methods and deprecated operations in a local OpenAPI or Swagger JSON document. |
 | `workflow-capability-diagnostics` | Excluded | It inspects execution-host prerequisites and integration readiness. |
+
+## Catalog changes after the Phase 1 review
+
+Retirement introduced one source skill after the original 36 decisions.
+
+| Source skill | Decision | Installed operation or reason for exclusion |
+| --- | --- | --- |
+| [`historical-contract-inspection`](../plugins/offensive-security/offensive-engagement-workbench/skills/historical-contract-inspection/SKILL.md) | Excluded | Provides source-level guidance for inspecting archived engagement records. The 38-skill install pack retains its existing offline readers. |

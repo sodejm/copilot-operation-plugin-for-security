@@ -27,7 +27,8 @@ _RUNTIME_FIXTURES = (
 _AUDIT_FILES = (
     "catalog/plugins.json",
     "catalog/scenarios.json",
-    "catalog/schemas/capability-registry.schema.json",
+    "catalog/attack_coverage.json",
+    "catalog/schemas",
     "agents/registry.json",
 )
 

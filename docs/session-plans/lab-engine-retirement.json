@@ -118,7 +118,6 @@
         "scripts/active_discovery_full_tcp_acceptance.py",
         "scripts/active_discovery_network_acceptance.py",
         "scripts/agent/bundle_evidence.py",
-        "scripts/agent/check.py",
         "scripts/check_agent_mcp_acceptance.py",
         "scripts/check_laboratory.py",
         "scripts/check_web_api_acceptance.py",
@@ -489,6 +488,7 @@
         "cops/routing/triad.py",
         "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/cops/evidence/export_policy.py",
         "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/cops/evidence/redaction.py",
+        "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/cops/evidence/validation.py",
         "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/cops/execution/redaction.py",
         "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/source-manifest.json",
         "plugins/detection-hunting/attack-path-workbench/walkthroughs/offline-assessment.md",
@@ -506,7 +506,9 @@
         "plugins/governance-compliance/compliance-posture-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/governance-compliance/compliance-posture-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/governance-compliance/compliance-posture-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/governance-compliance/compliance-posture-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/governance-compliance/compliance-posture-workbench/walkthroughs/offline-assessment.md",
+        "plugins/governance-compliance/governance-evidence-workbench/skills/compliance-posture-workbench/SKILL.md",
         "plugins/identity-access/ad-assessment-workbench/walkthroughs/offline-assessment.md",
         "plugins/identity-access/entra-identity-workbench/walkthroughs/offline-assessment.md",
         "plugins/identity-access/secrets-remediation-workbench/docs/offline-assessment.json",
@@ -521,6 +523,7 @@
         "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/identity-access/secrets-remediation-workbench/walkthroughs/offline-assessment.md",
         "plugins/incident-response/incident-response-sandbox/walkthroughs/offline-assessment.md",
         "plugins/logging-telemetry/security-logging-advisor/walkthroughs/offline-assessment.md",
@@ -593,6 +596,11 @@
         "plugins/offensive-security/web-api-assessment-workbench/vendor/cops/web_api/worker_replay.py",
         "plugins/offensive-security/web-api-assessment-workbench/vendor/runtime-provenance.json",
         "plugins/offensive-security/web-api-assessment-workbench/walkthroughs/offline-assessment.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/cloud-posture-workbench/SKILL.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/network-segmentation-workbench/SKILL.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/secrets-remediation-workbench/SKILL.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/supply-chain-cicd-workbench/SKILL.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/tls-crypto-workbench/SKILL.md",
         "plugins/vulnerability-management/cloud-posture-workbench/package.json",
         "plugins/vulnerability-management/cloud-posture-workbench/playbooks/offline-assessment.json",
         "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime-lock.json",
@@ -603,6 +611,7 @@
         "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/vulnerability-management/cloud-posture-workbench/walkthroughs/offline-assessment.md",
         "plugins/vulnerability-management/exploit-validation-workbench/package.json",
         "plugins/vulnerability-management/exploit-validation-workbench/playbooks/offline-assessment.json",
@@ -622,6 +631,7 @@
         "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/vulnerability-management/network-segmentation-workbench/walkthroughs/offline-assessment.md",
         "plugins/vulnerability-management/patch-security-review/walkthroughs/offline-assessment.md",
         "plugins/vulnerability-management/supply-chain-cicd-workbench/package.json",
@@ -634,6 +644,7 @@
         "plugins/vulnerability-management/supply-chain-cicd-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/vulnerability-management/supply-chain-cicd-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/vulnerability-management/supply-chain-cicd-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/vulnerability-management/supply-chain-cicd-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/vulnerability-management/supply-chain-cicd-workbench/walkthroughs/offline-assessment.md",
         "plugins/vulnerability-management/tls-crypto-workbench/.claude-plugin/plugin.json",
         "plugins/vulnerability-management/tls-crypto-workbench/.codex-plugin/plugin.json",
@@ -649,15 +660,22 @@
         "plugins/vulnerability-management/tls-crypto-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/vulnerability-management/tls-crypto-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/vulnerability-management/tls-crypto-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/vulnerability-management/tls-crypto-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/vulnerability-management/tls-crypto-workbench/walkthroughs/offline-assessment.md",
         "scripts/audit_capabilities.py",
+        "specs/features/capability_reconciliation.feature",
+        "specs/features/workflow_capability_diagnostics.feature",
+        "tests/step_defs/test_capability_reconciliation.py",
+        "tests/step_defs/test_routing_clarification_steps.py",
+        "tests/step_defs/test_workflow_capability_diagnostics_steps.py",
         "tests/test_protocol_topics.py",
         "tests/test_retired_discovery.py",
-        "tests/test_routing.py"
+        "tests/test_routing.py",
+        "tests/test_routing_expansion.py"
       ],
       "verify": {
-        "command": "python -m pytest -q tests/test_native_skill_qualification.py::test_exact_manifest_set_accepts_discovered_paths",
-        "expected": "All expected paths qualify, with exact publication identities."
+        "command": "python scripts/agent/validate_contract.py",
+        "expected": "The repository contract passes, including local Markdown targets for the six retained workbench playbooks."
       }
     },
     {
@@ -665,14 +683,16 @@
       "paths": [
         ".github/workflows/repository-contract.yml",
         "Makefile",
+        "cops/evidence/validation.py",
         "pyproject.toml",
         "requirements.txt",
+        "scripts/agent/check.py",
         "setup.py",
         "tools/check_offline_wheel.py"
       ],
       "verify": {
         "command": "make check-offline-wheel",
-        "expected": "The installed wheel exposes the public CLI, rejects the retired lab command and discovers exactly 38 skills per client in fresh Codex and OpenCode layouts. All 152 launcher help and synthetic demo invocations complete."
+        "expected": "The wheel runs outside the checkout, rejects the retired lab command and discovers exactly 38 skills per client in fresh Codex and OpenCode layouts. All 152 launcher help and synthetic demo invocations complete. Bundled schemas and synthetic contracts support saved detection review and assessment report export to nonempty JSON and Markdown files."
       }
     }
   ],
@@ -794,7 +814,6 @@
         "scripts/active_discovery_full_tcp_acceptance.py",
         "scripts/active_discovery_network_acceptance.py",
         "scripts/agent/bundle_evidence.py",
-        "scripts/agent/check.py",
         "scripts/check_agent_mcp_acceptance.py",
         "scripts/check_laboratory.py",
         "scripts/check_web_api_acceptance.py",
@@ -1319,6 +1338,7 @@
         "cops/routing/triad.py",
         "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/cops/evidence/export_policy.py",
         "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/cops/evidence/redaction.py",
+        "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/cops/evidence/validation.py",
         "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/cops/execution/redaction.py",
         "plugins/detection-hunting/attack-path-workbench/attackpath/_runtime/source-manifest.json",
         "plugins/detection-hunting/attack-path-workbench/walkthroughs/offline-assessment.md",
@@ -1336,7 +1356,9 @@
         "plugins/governance-compliance/compliance-posture-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/governance-compliance/compliance-posture-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/governance-compliance/compliance-posture-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/governance-compliance/compliance-posture-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/governance-compliance/compliance-posture-workbench/walkthroughs/offline-assessment.md",
+        "plugins/governance-compliance/governance-evidence-workbench/skills/compliance-posture-workbench/SKILL.md",
         "plugins/identity-access/ad-assessment-workbench/walkthroughs/offline-assessment.md",
         "plugins/identity-access/entra-identity-workbench/walkthroughs/offline-assessment.md",
         "plugins/identity-access/secrets-remediation-workbench/docs/offline-assessment.json",
@@ -1351,6 +1373,7 @@
         "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/identity-access/secrets-remediation-workbench/walkthroughs/offline-assessment.md",
         "plugins/incident-response/incident-response-sandbox/walkthroughs/offline-assessment.md",
         "plugins/logging-telemetry/security-logging-advisor/walkthroughs/offline-assessment.md",
@@ -1423,6 +1446,11 @@
         "plugins/offensive-security/web-api-assessment-workbench/vendor/cops/web_api/worker_replay.py",
         "plugins/offensive-security/web-api-assessment-workbench/vendor/runtime-provenance.json",
         "plugins/offensive-security/web-api-assessment-workbench/walkthroughs/offline-assessment.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/cloud-posture-workbench/SKILL.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/network-segmentation-workbench/SKILL.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/secrets-remediation-workbench/SKILL.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/supply-chain-cicd-workbench/SKILL.md",
+        "plugins/vulnerability-management/artifact-security-workbench/skills/tls-crypto-workbench/SKILL.md",
         "plugins/vulnerability-management/cloud-posture-workbench/package.json",
         "plugins/vulnerability-management/cloud-posture-workbench/playbooks/offline-assessment.json",
         "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime-lock.json",
@@ -1433,6 +1461,7 @@
         "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/vulnerability-management/cloud-posture-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/vulnerability-management/cloud-posture-workbench/walkthroughs/offline-assessment.md",
         "plugins/vulnerability-management/exploit-validation-workbench/package.json",
         "plugins/vulnerability-management/exploit-validation-workbench/playbooks/offline-assessment.json",
@@ -1452,6 +1481,7 @@
         "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/vulnerability-management/network-segmentation-workbench/walkthroughs/offline-assessment.md",
         "plugins/vulnerability-management/patch-security-review/walkthroughs/offline-assessment.md",
         "plugins/vulnerability-management/supply-chain-cicd-workbench/package.json",
@@ -1464,6 +1494,7 @@
         "plugins/vulnerability-management/supply-chain-cicd-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/vulnerability-management/supply-chain-cicd-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/vulnerability-management/supply-chain-cicd-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/vulnerability-management/supply-chain-cicd-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/vulnerability-management/supply-chain-cicd-workbench/walkthroughs/offline-assessment.md",
         "plugins/vulnerability-management/tls-crypto-workbench/.claude-plugin/plugin.json",
         "plugins/vulnerability-management/tls-crypto-workbench/.codex-plugin/plugin.json",
@@ -1479,11 +1510,18 @@
         "plugins/vulnerability-management/tls-crypto-workbench/vendor/runtime/cops/assessments/git_history.py",
         "plugins/vulnerability-management/tls-crypto-workbench/vendor/runtime/cops/contracts/validation.py",
         "plugins/vulnerability-management/tls-crypto-workbench/vendor/runtime/cops/evidence/canonical.py",
+        "plugins/vulnerability-management/tls-crypto-workbench/vendor/runtime/cops/evidence/validation.py",
         "plugins/vulnerability-management/tls-crypto-workbench/walkthroughs/offline-assessment.md",
         "scripts/audit_capabilities.py",
+        "specs/features/capability_reconciliation.feature",
+        "specs/features/workflow_capability_diagnostics.feature",
+        "tests/step_defs/test_capability_reconciliation.py",
+        "tests/step_defs/test_routing_clarification_steps.py",
+        "tests/step_defs/test_workflow_capability_diagnostics_steps.py",
         "tests/test_protocol_topics.py",
         "tests/test_retired_discovery.py",
-        "tests/test_routing.py"
+        "tests/test_routing.py",
+        "tests/test_routing_expansion.py"
       ],
       "runner": "pytest",
       "test": "tests/test_native_skill_qualification.py::test_exact_manifest_set_accepts_discovered_paths"
@@ -1550,6 +1588,74 @@
       "test": "tests/test_skill_install.py::SkillInstallTests::test_every_client_layout_is_repeatable"
     },
     {
+      "kind": "success",
+      "entrypoint": "capability registry mode filtering",
+      "given": "The reconciled registry with retained imported and planned capabilities.",
+      "when": "Filter by laboratory, import and planned mode.",
+      "then": "Laboratory returns zero entries. Imported and planned results meet the expected counts and each result carries its requested mode.",
+      "paths": [
+        "catalog/capabilities.json",
+        "specs/features/capability_reconciliation.feature",
+        "tests/step_defs/test_capability_reconciliation.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_capability_reconciliation.py::test_filtering_capabilities_by_operational_readiness_mode"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "offline workflow diagnostics",
+      "given": "A supported machine with Python and the retained package catalog.",
+      "when": "Inspect the prerequisites for the retained offline runtime.",
+      "then": "The prerequisites list contains Python only, reports its availability, and preserves offline planning when tools are missing.",
+      "paths": [
+        "specs/features/workflow_capability_diagnostics.feature",
+        "tests/step_defs/test_workflow_capability_diagnostics_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_workflow_capability_diagnostics_steps.py::test_diagnosing_retained_offline_runtime_prerequisites"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "workflow capability truth audit",
+      "given": "The reconciled capability registry and package diagnostics.",
+      "when": "Audit capabilities and count live-validated claims without verified evidence.",
+      "then": "The exact unverified live-validated claim count is zero.",
+      "paths": [
+        "cops/capabilities/auditor.py",
+        "specs/features/workflow_capability_diagnostics.feature",
+        "tests/step_defs/test_workflow_capability_diagnostics_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_workflow_capability_diagnostics_steps.py::test_auditing_capability_truthinadvertising_alignment"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "specialist route clarification",
+      "given": "A vague request accompanied by a local source diff.",
+      "when": "Inspect the clarified routing option.",
+      "then": "The route offers the offline patch-review workflow with permission to read supplied evidence and no interactive authorization requirement.",
+      "paths": [
+        "agents/registry.json",
+        "tests/step_defs/test_routing_clarification_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_routing_clarification_steps.py::test_a_vague_request_includes_a_source_diff"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "specialist routing for assessment planning",
+      "given": "A request to plan an assessment without running actions.",
+      "when": "Inspect the selected specialist and generated advisory handoff steps.",
+      "then": "The plan is advisory and requires only permission to read supplied local evidence. It launches no agents or tools and grants no execution access or evidence certification.",
+      "paths": [
+        "agents/registry.json",
+        "cops/routing/triad.py",
+        "tests/test_routing_expansion.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_routing_expansion.py::test_drafting_request_remains_advisory_without_execution_authorization"
+    },
+    {
       "kind": "boundary",
       "entrypoint": "installed Codex skill payload",
       "given": "A fresh Codex destination and the retained native skill pack.",
@@ -1590,13 +1696,31 @@
       "paths": [
         ".github/workflows/repository-contract.yml",
         "Makefile",
+        "cops/evidence/validation.py",
         "pyproject.toml",
         "requirements.txt",
+        "scripts/agent/check.py",
         "setup.py",
         "tools/check_offline_wheel.py"
       ],
       "runner": "pytest",
       "test": "tests/test_skill_install.py::SkillInstallTests::test_installed_runtimes_are_self_contained"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "installed artifact and governance workbenches",
+      "given": "A fresh native install and six saved synthetic evidence types.",
+      "when": "Run each workbench's demo and assess and report operations from outside the checkout.",
+      "then": "All six workbenches preserve their expected conclusions and coverage. Reports bind the same supplied evidence digests and mark coverage imported and partial.",
+      "paths": [
+        "cops/evidence/validation.py",
+        "scripts/agent/check.py",
+        "setup.py",
+        "tests/test_pack_artifacts.py",
+        "tools/check_offline_wheel.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_pack_artifacts.py::test_installed_artifact_workflows"
     },
     {
       "kind": "boundary",
@@ -1605,6 +1729,9 @@
       "when": "Attempt the configured installation.",
       "then": "Failed publication preserves files created and changed by the concurrent writer.",
       "paths": [
+        "cops/evidence/validation.py",
+        "scripts/agent/check.py",
+        "setup.py",
         "tests/test_skill_install.py",
         "tools/check_offline_wheel.py"
       ],

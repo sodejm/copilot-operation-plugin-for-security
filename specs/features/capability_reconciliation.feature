@@ -15,7 +15,7 @@ Feature: Capability Reconciliation and Truth-in-Advertising
   Scenario: Filtering capabilities by operational readiness mode
     Given the reconciled capability registry is loaded
     When querying capabilities with mode "laboratory"
-    Then at least 15 laboratory capabilities are returned
+    Then exactly 0 laboratory capabilities are returned
     When querying capabilities with mode "import"
     Then at least 10 import capabilities are returned
     When querying capabilities with mode "planned"

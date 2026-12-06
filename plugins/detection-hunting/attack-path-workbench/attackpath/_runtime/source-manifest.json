@@ -20,7 +20,7 @@
     },
     {
       "path": "cops/evidence/validation.py",
-      "sha256": "289643c4d0e9e1154d4579ec5dd641cae0173cb6d643750584a3b6ce2088e521"
+      "sha256": "43b31662ce7dd5cd1def10665a3a365e247311a6df94c84ec4432f2c7c9e6143"
     },
     {
       "path": "cops/evidence/assessment.py",

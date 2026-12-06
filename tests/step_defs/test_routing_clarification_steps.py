@@ -19,7 +19,9 @@ def clarify_source_diff(decision):
     assert "What outcome" in decision.clarification["question"]
     (option,) = decision.clarification["options"]
     assert option["specialist_id"] == "cops-appsec-engineer"
-    assert option["tools"] == ["patchreview"]
+    assert option["tools"] == ["python3 -m cops run patch-review"]
+    assert option["required_permissions"] == ["read_supplied_local_evidence"]
+    assert option["interactive_authorization_required"] is False
 
 
 @when("I request a high-confidence Sentinel query review with a source diff as input", target_fixture="decision")

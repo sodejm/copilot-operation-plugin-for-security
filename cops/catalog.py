@@ -85,9 +85,7 @@ def plugin_records(root: Path = ROOT) -> list[PluginRecord]:
             path = str(raw["path"])
             raw_tags = raw["tags"]
             if not isinstance(raw_tags, list):
-                raise CatalogError(
-                    f"catalog/plugins.json.plugins[{index}].tags must be an array"
-                )
+                raise CatalogError(f"catalog/plugins.json.plugins[{index}].tags must be an array")
             tags = tuple(str(tag) for tag in raw_tags)
             package = load_json(root / path / "package.json", root)
             records.append(
@@ -102,9 +100,7 @@ def plugin_records(root: Path = ROOT) -> list[PluginRecord]:
                 )
             )
         except KeyError as error:
-            raise CatalogError(
-                f"catalog/plugins.json.plugins[{index}] is missing {error.args[0]}"
-            ) from error
+            raise CatalogError(f"catalog/plugins.json.plugins[{index}] is missing {error.args[0]}") from error
     return records
 
 

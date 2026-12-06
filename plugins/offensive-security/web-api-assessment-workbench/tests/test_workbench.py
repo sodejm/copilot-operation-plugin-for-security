@@ -59,7 +59,6 @@ class TestWebApiWorkbench(unittest.TestCase):
 
         self.assertNotIn(marker, str(caught.exception))
 
-
     def test_openapi_import(self) -> None:
         spec = {
             "openapi": "3.0.1",
@@ -168,7 +167,6 @@ class TestWebApiWorkbench(unittest.TestCase):
             if temp_file.exists():
                 temp_file.unlink()
 
-
     def test_postman_import(self) -> None:
         postman = {
             "info": {
@@ -228,9 +226,6 @@ class TestWebApiWorkbench(unittest.TestCase):
         finally:
             if temp_file.exists():
                 temp_file.unlink()
-
-
-
 
 
 if __name__ == "__main__":
