@@ -450,7 +450,7 @@ def command_capabilities_matrix(output: Path | None = None, root: Path = ROOT) -
     from .capabilities import build_capability_registry, generate_capability_matrix_markdown
 
     reg = build_capability_registry(root)
-    text = generate_capability_matrix_markdown(reg)
+    text = generate_capability_matrix_markdown(reg, root)
     if output:
         out_path = (root / output) if not output.is_absolute() else output
         out_path.write_text(text + "\n", encoding="utf-8")

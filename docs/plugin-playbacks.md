@@ -22,7 +22,7 @@ an isolated laboratory.
 
 From the repository root, use Python 3.14 or later. Complete the
 [contributor setup](contributing.md#environment-setup) for the full test suite. The
-optional `laboratory` dependency is needed for signed laboratory receipts.
+optional `crypto` extra is needed for local signature verification.
 
 ```bash
 python3 -m cops list
@@ -54,10 +54,10 @@ Commands that use temporary workspaces remove them when the run finishes.
 | `patch-security-review` | Review malicious and benign changes, validate findings, and produce an evidence-backed report. | [Patch review](../plugins/vulnerability-management/patch-security-review/docs/PLAYBOOK.md) |
 | `attack-surface-planner` | Normalize passive exports, apply scope, quarantine exclusions, and propose bounded assessments. | [Attack-surface planning](../plugins/offensive-security/attack-surface-planner/docs/PLAYBOOK.md) |
 | `foundry-agent-harness` | Evaluate local mock attacks, classify outcomes, and test authorization denials. | [Foundry agent review](../plugins/offensive-security/foundry-agent-harness/docs/PLAYBOOK.md) |
-| `offensive-engagement-workbench` | Validate engagement scope, build a plan and specialist handoffs, and record an inert local subprocess observation. | [Engagement planning](../plugins/offensive-security/offensive-engagement-workbench/docs/PLAYBOOK.md) |
+| `offensive-engagement-workbench` | Validate engagement scope, build a plan, and review specialist handoff metadata without dispatch. | [Engagement planning](../plugins/offensive-security/offensive-engagement-workbench/docs/PLAYBOOK.md) |
 | `kubernetes-assessment-workbench` | Reconcile context identity, namespace access, incomplete coverage, and a rejected cluster change. | [Kubernetes assessment](../plugins/offensive-security/kubernetes-assessment-workbench/docs/PLAYBOOK.md) |
 | `host-assessment-workbench` | Import canary observations, distinguish crossings from blocked cases, and reject missing cleanup evidence. | [Host assessment](../plugins/offensive-security/host-assessment-workbench/docs/PLAYBOOK.md) |
-| `incident-response-sandbox` | Plan and rehearse response actions, check authorization, and verify rollback and expiry behavior. | [Response rehearsal](../plugins/incident-response/incident-response-sandbox/docs/PLAYBOOK.md) |
+| `incident-response-sandbox` | Review response plans and synthetic approval, receipt, rollback, and expiry behavior. | [Response rehearsal](../plugins/incident-response/incident-response-sandbox/docs/PLAYBOOK.md) |
 | `compliance-posture-workbench` | Map dated fixture evidence to controls while preserving supported, missing, stale, and unknown states. | [Compliance posture](../plugins/governance-compliance/compliance-posture-workbench/docs/PLAYBOOK.md) |
 | `cloud-posture-workbench` | Assess imported Terraform, cloud, Kubernetes, and IAM fixtures without claiming live tenant state. | [Cloud posture](../plugins/vulnerability-management/cloud-posture-workbench/docs/PLAYBOOK.md) |
 | `supply-chain-cicd-workbench` | Assess imported lockfiles, SBOMs, CI workflows, and provenance fixtures without claiming registry or deployment reachability. | [Supply chain and CI/CD](../plugins/vulnerability-management/supply-chain-cicd-workbench/docs/PLAYBOOK.md) |

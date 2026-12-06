@@ -12,9 +12,6 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from cops.web_api.cli import (  # noqa: E402  # Import after runtime prerequisite/path selection.
-    _requests_from_inventory,
-)
 from cops.web_api.importer import (  # noqa: E402  # Import after runtime prerequisite/path selection.
     import_har,
     import_openapi,
@@ -23,21 +20,12 @@ from cops.web_api.importer import (  # noqa: E402  # Import after runtime prereq
 )
 from cops.web_api.models import (  # noqa: E402  # Import after runtime prerequisite/path selection.
     ApiInventory,
-    ReplayBudget,
-    ReplayRequest,
     redact_credential_value,
-)
-from cops.web_api.replay import (  # noqa: E402  # Import after runtime prerequisite/path selection.
-    DestinationGuard,
-    DestinationViolationError,
-    OfflineSyntheticReplayer,
-    execute_replay_session,
-    preview_replay_session,
 )
 
 
 class TestWebApiWorkbench(unittest.TestCase):
-    """Test suite for Web API inventory intake and request replay."""
+    """Test suite for Web API offline inventory intake and credential redaction."""
 
     def setUp(self) -> None:
         self.temp_directory = tempfile.TemporaryDirectory()
@@ -71,16 +59,6 @@ class TestWebApiWorkbench(unittest.TestCase):
 
         self.assertNotIn(marker, str(caught.exception))
 
-    def test_destination_guard(self) -> None:
-        guard = DestinationGuard(["api.example.com", "*.corp.internal"])
-        self.assertTrue(guard.is_destination_allowed("https://api.example.com/v1/users"))
-        self.assertTrue(guard.is_destination_allowed("https://auth.corp.internal/oauth/token"))
-        self.assertTrue(guard.is_destination_allowed("wss://stream.corp.internal/ws"))
-        self.assertFalse(guard.is_destination_allowed("https://malicious.com/exfil"))
-        self.assertFalse(guard.is_destination_allowed("https://example.com/wrong"))
-
-        with self.assertRaises(DestinationViolationError):
-            guard.check_destination("https://evil.attacker.org/steal")
 
     def test_openapi_import(self) -> None:
         spec = {
@@ -190,33 +168,6 @@ class TestWebApiWorkbench(unittest.TestCase):
             if temp_file.exists():
                 temp_file.unlink()
 
-    def test_har_authorization_variants_bind_distinct_sessions(self) -> None:
-        entries = []
-        for scheme, credential in (("Bearer", "private-bearer"), ("Basic", "private-basic")):
-            entries.append(
-                {
-                    "request": {
-                        "method": "GET",
-                        "url": "https://target.app/api/profile",
-                        "headers": [{"name": "Authorization", "value": f"{scheme} {credential}"}],
-                        "cookies": [],
-                        "queryString": [],
-                    },
-                    "response": {"status": 200},
-                }
-            )
-        inventory = import_har({"log": {"version": "1.2", "entries": entries}})
-        requests = _requests_from_inventory(inventory)
-        sessions = {session.session_id: session.auth_mechanism.auth_type for session in inventory.sessions}
-
-        self.assertEqual({request.session_id for request in requests}, set(sessions))
-        self.assertEqual(
-            {
-                (request.headers["Authorization"].split()[0].lower(), sessions[request.session_id])
-                for request in requests
-            },
-            {("bearer", "bearer"), ("basic", "basic")},
-        )
 
     def test_postman_import(self) -> None:
         postman = {
@@ -278,95 +229,8 @@ class TestWebApiWorkbench(unittest.TestCase):
             if temp_file.exists():
                 temp_file.unlink()
 
-    def test_bounded_replay_with_guard_and_budget(self) -> None:
-        requests = [
-            ReplayRequest(
-                request_id="req-1",
-                endpoint_id="GET-/api/status",
-                method="GET",
-                url="https://allowed.host/api/status",
-            ),
-            ReplayRequest(
-                request_id="req-2",
-                endpoint_id="POST-/api/data",
-                method="POST",
-                url="https://evil.exfil.org/api/data",
-            ),
-        ]
-        budget = ReplayBudget(max_requests=5, rate_limit_rps=50.0)
-        replayer = OfflineSyntheticReplayer(mock_routes={"GET /api/status": {"status": 200, "body": '{"ok": true}'}})
 
-        report = execute_replay_session(
-            requests=requests,
-            allowed_destinations=["allowed.host"],
-            budget=budget,
-            replayer=replayer,
-        )
 
-        self.assertEqual(report.total_dispatched, 2)
-        self.assertEqual(report.total_successful, 1)
-        self.assertEqual(report.total_failed, 1)
-        self.assertEqual(report.destination_violations, 1)
-        self.assertEqual(report.responses[0].status_code, 200)
-        self.assertEqual(report.responses[1].status_code, 403)
-        self.assertIn("rejected by destination allowlist", report.responses[1].error_message or "")
-
-    def test_preview_and_offline_replay_do_not_mutate_request(self) -> None:
-        request = ReplayRequest(
-            request_id="req-immutable",
-            endpoint_id="POST-/api/data",
-            method="POST",
-            url="https://allowed.host/api/data",
-            headers={"Content-Type": "application/json"},
-            body=json.dumps({"message": "unchanged"}),
-        )
-        before = request.to_dict()
-
-        preview_replay_session(
-            requests=[request],
-            allowed_destinations=["allowed.host"],
-            budget=ReplayBudget(max_requests=1),
-        )
-        execute_replay_session(
-            requests=[request],
-            allowed_destinations=["allowed.host"],
-            budget=ReplayBudget(max_requests=1),
-            replayer=OfflineSyntheticReplayer(),
-        )
-
-        self.assertEqual(request.to_dict(), before)
-
-    def test_redirect_bounds_and_graphql(self) -> None:
-        mock_routes = {
-            "GET /redirect": {
-                "redirect_to": "https://allowed.host/final",
-                "redirect_hops": 5,  # exceeds budget max of 3
-            }
-        }
-        replayer = OfflineSyntheticReplayer(mock_routes=mock_routes)
-        req_redirect = ReplayRequest(
-            request_id="req-redir",
-            endpoint_id="GET-/redirect",
-            method="GET",
-            url="https://allowed.host/redirect",
-        )
-        budget = ReplayBudget(max_redirect_hops=3)
-        resp = replayer.send(req_redirect, budget)
-        self.assertFalse(resp.replay_success)
-        self.assertIn("Maximum redirect hops exceeded", resp.error_message or "")
-
-        # Test GraphQL Introspection
-        req_gql = ReplayRequest(
-            request_id="req-gql",
-            endpoint_id="POST-/graphql",
-            method="POST",
-            url="https://allowed.host/graphql",
-            protocol="graphql",
-            graphql_query="query IntrospectionQuery { __schema { types { name } } }",
-        )
-        resp_gql = replayer.send(req_gql, budget)
-        self.assertTrue(resp_gql.replay_success)
-        self.assertIn("__schema", resp_gql.body_excerpt)
 
 
 if __name__ == "__main__":

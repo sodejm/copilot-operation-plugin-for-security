@@ -521,7 +521,7 @@ def _render_walkthrough(
             "## Limits",
             "",
             *[f"- {value}" for value in limitations],
-            "- Isolated laboratory execution is unverified unless separate run evidence says otherwise.",
+            "- The laboratory and execution engine are retired; these entrypoints process local evidence only.",
             "- These offline commands do not establish source authenticity or permission for live actions.",
             "",
         ]

@@ -1,4 +1,4 @@
-"""Synchronize the reviewed assessment runtime and optional adapter registrations."""
+"""Synchronize the reviewed assessment runtime without execution adapter registrations."""
 
 from __future__ import annotations
 
@@ -18,8 +18,6 @@ PACKAGES = (
 )
 MODULES = (
     "cops/adapters/artifacts.py",
-    "cops/adapters/registry.py",
-    "cops/adapters/definitions/git.json",
     "cops/contracts/models.py",
     "cops/contracts/lifecycle.py",
     "cops/contracts/validation.py",
@@ -27,6 +25,16 @@ MODULES = (
     "cops/evidence/files.py",
     "cops/evidence/validation.py",
     "cops/reporting/assessment.py",
+    "cops/assessments/__init__.py",
+    "cops/assessments/__main__.py",
+    "cops/assessments/acquisition.py",
+    "cops/assessments/artifacts.py",
+    "cops/assessments/cloud_inputs.py",
+    "cops/assessments/crypto_inputs.py",
+    "cops/assessments/jwt.py",
+    "cops/assessments/network_inputs.py",
+    "cops/assessments/reporting.py",
+    "cops/assessments/supply_inputs.py",
 )
 
 
@@ -40,12 +48,6 @@ def main() -> int:
             shutil.copyfile(ROOT / module, target)
         for name in ("cops", "cops/adapters", "cops/contracts", "cops/evidence", "cops/reporting"):
             (destination / name / "__init__.py").write_text('"""Portable assessment runtime."""\n')
-        shutil.copytree(
-            ROOT / "cops/assessments",
-            destination / "cops/assessments",
-            dirs_exist_ok=True,
-            ignore=shutil.ignore_patterns("__pycache__"),
-        )
         shutil.copytree(ROOT / "catalog/schemas", destination / "catalog/schemas", dirs_exist_ok=True)
         hashes = {
             str(p.relative_to(destination)): hashlib.sha256(p.read_bytes()).hexdigest()

@@ -89,3 +89,16 @@ delivery state.
   remain explicit. Qualification verifies exact native manifest discovery and
   execution without a provider request; it does not establish platform behavior
   beyond the measured versions.
+
+## Engine retirement discovery contract
+
+- Specialist identities remain for offline advice and supplied-evidence review.
+  Their tool registrations resolve only to retained Phase 1 skill commands.
+- Retired worker, authorization, active discovery and laboratory instructions
+  are absent from product discovery and contributor mirrors.
+- Package runtimes include only reviewed offline parsers and evaluators; API
+  inventory does not bundle replay or worker modules.
+- Preserve all 38 native mappings and historical catalog schema bytes.
+- Fixture analysis is offline import or planning. Historical scenarios are
+  references, not laboratory or live readiness evidence. Unsupported verified
+  live integration claims continue to fail the capability audit.

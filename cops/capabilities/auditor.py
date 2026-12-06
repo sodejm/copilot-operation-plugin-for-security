@@ -126,10 +126,7 @@ def build_capability_registry(root: Path = ROOT) -> dict[str, Any]:
         mode = "live-validated" if s.get("coverage_mode") == "live-validated" else "planned"
         live_verified = False
 
-        bounds = (
-            "Historical reference only; no supported scenario execution or laboratory readiness. "
-            + s.get("description", "")
-        )
+        bounds = "Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness."
         ev_reqs = [
             f"Pinned research source {s.get('provenance', {}).get('source_id', 'unknown')}",
             "MITRE ATT&CK technique mapping",
@@ -267,8 +264,14 @@ def audit_capabilities(root: Path = ROOT, registry_data: dict[str, Any] | None =
     }
 
 
-def generate_capability_matrix_markdown(registry_data: dict[str, Any]) -> str:
+def generate_capability_matrix_markdown(registry_data: dict[str, Any], root: Path = ROOT) -> str:
     """Render a clean Markdown capability matrix distinguishing the 4 operational modes."""
+    # Maturity belongs to package metadata; keep the versioned capability schema unchanged.
+    plugins = json.loads((root / "catalog/plugins.json").read_text(encoding="utf-8"))["plugins"]
+    maturity = {
+        plugin["id"]: json.loads((root / plugin["path"] / "package.json").read_text(encoding="utf-8"))["maturity"]
+        for plugin in plugins
+    }
     caps = registry_data["capabilities"]
     summary = registry_data["summary"]
 
@@ -280,14 +283,14 @@ def generate_capability_matrix_markdown(registry_data: dict[str, Any]) -> str:
         "",
         "- **`planned`**: Specification, routing persona, or scoping defined; no autonomous runtime execution.",
         "- **`import`**: Offline telemetry, code AST, diff, or export manifest ingestion only; zero live service mutation.",
-        "- **`laboratory`**: Controlled offline simulation, synthetic replay, or rehearsal sandbox; zero external egress.",
-        "- **`live-validated`**: Fully authorized, live-tested execution path with cryptographic evidence receipt.",
+        "- **`laboratory`**: Reserved historical classification; the laboratory engine is retired and unsupported.",
+        "- **`live-validated`**: Reserved historical classification; current live execution is retired and unsupported.",
         "",
         f"**Audit Status**: Validated across {summary['total_capabilities']} capabilities "
         f"({summary['by_kind']['plugin']} plugins, {summary['by_kind']['specialist']} specialist profiles, {summary['by_kind']['scenario']} scenarios).",
         "",
-        "| ID | Capability Name | Kind | Operational Mode | Practical Truth Boundary |",
-        "| :--- | :--- | :---: | :---: | :--- |",
+        "| ID | Capability Name | Kind | Maturity | Operational Mode | Practical Truth Boundary |",
+        "| :--- | :--- | :---: | :---: | :---: | :--- |",
     ]
 
     for c in caps:
@@ -295,7 +298,9 @@ def generate_capability_matrix_markdown(registry_data: dict[str, Any]) -> str:
         # Truncate long descriptions if needed for clean table formatting
         if len(boundaries) > 120:
             boundaries = boundaries[:117] + "..."
-        lines.append(f"| `{c['id']}` | **{c['name']}** | {c['kind']} | `{c['mode']}` | {boundaries} |")
+        lines.append(
+            f"| `{c['id']}` | **{c['name']}** | {c['kind']} | {maturity.get(c['id'], '—')} | `{c['mode']}` | {boundaries} |"
+        )
 
     lines.append("")
     return "\n".join(lines)

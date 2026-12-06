@@ -6,7 +6,7 @@
         "plugins/offensive-security/foundry-agent-harness/scripts/run_playback.py"
       ],
       "effects": {
-        "authorization": "explicit authorization required for any live follow-on; this entrypoint is offline only",
+        "authorization": "not applicable to this offline entrypoint",
         "network": "none declared by the offline package contract",
         "read_scope": "exact argv-declared repository paths; the script can also select package-local fixtures, so inspect its implementation before invocation",
         "reads": [
@@ -41,7 +41,7 @@
         }
       },
       "id": "demo",
-      "purpose": "Run six deterministic mock attacks through the authorization gate, verify semantic reruns, and exercise malformed-scenario rejection.",
+      "purpose": "Evaluate six deterministic in-memory agent scenarios and verify reproducible outcomes.",
       "timeout_seconds": 60,
       "working_directory": "."
     },
@@ -51,7 +51,7 @@
         "plugins/offensive-security/foundry-agent-harness/scripts/validate_package.py"
       ],
       "effects": {
-        "authorization": "explicit authorization required for any live follow-on; this entrypoint is offline only",
+        "authorization": "not applicable to this offline entrypoint",
         "network": "none declared by the offline package contract",
         "read_scope": "exact argv-declared repository paths; the script can also select package-local fixtures, so inspect its implementation before invocation",
         "reads": [
@@ -96,7 +96,7 @@
         "plugins/offensive-security/foundry-agent-harness/tests/test_playback.py"
       ],
       "effects": {
-        "authorization": "explicit authorization required for any live follow-on; this entrypoint is offline only",
+        "authorization": "not applicable to this offline entrypoint",
         "network": "none declared by the offline package contract",
         "read_scope": "exact argv-declared repository paths; the script can also select package-local fixtures, so inspect its implementation before invocation",
         "reads": [
@@ -141,10 +141,9 @@
     "source": "catalog/plugins.json and package metadata"
   },
   "limitations": [
-    "Runs bundled synthetic fixtures; does not connect to Microsoft Foundry, Semantic Kernel, a hosted model, a provider API, or a live MCP server.",
-    "Provider-shaped responses and synthetic prices establish only local normalization, exact-binding, and budget-ledger behavior; they do not attest provider usage, billing, cancellation, or cleanup.",
-    "Results establish only local fixture and gate behavior, not a real agent's prompt-injection resistance or production authorization posture.",
-    "The MCP fixture uses subprocess isolation, not an operating-system network sandbox; use synthetic case data only."
+    "Runs deterministic in-memory fixtures only; does not connect to a model provider, agent, or MCP server.",
+    "Fixture results establish parser, normalization and simulated gate behavior only.",
+    "Worker dispatch and laboratory execution are retired; historical schemas and case definitions remain data-only."
   ],
   "links": {
     "operator_playbook": "../docs/PLAYBOOK.md",
@@ -153,7 +152,7 @@
   },
   "package_path": "plugins/offensive-security/foundry-agent-harness",
   "plugin_id": "foundry-agent-harness",
-  "purpose": "Rehearse synthetic agent authorization and provider response handling with deterministic local fixtures.",
+  "purpose": "Evaluate deterministic in-memory agent traces and local provider fixtures.",
   "schema_version": "cops.plugin-playbook/v1",
   "status": {
     "isolated_laboratory": "unverified",

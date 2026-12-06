@@ -8,24 +8,24 @@ description: Audit capability truth-in-advertising, reconcile operational readin
 Audit, reconcile, and enforce strict truthfulness regarding the operational readiness of all COPS capabilities across three domains:
 - **25 Distributed Plugins** (`plugins/*/*/package.json`)
 - **27 Specialist Agent Profiles** (`agents/registry.json`)
-- **37 Canonical Security Scenarios** (`catalog/scenarios.json`)
+- **37 Historical Security Scenario References** (`catalog/scenarios.json`)
 
 ## Operational Readiness Modes
 
-COPS strictly differentiates four operational readiness modes:
+The compatibility schema retains four readiness labels. Current capabilities are offline `planned` or `import` entries; the engine and its laboratory gate are retired. See the [retirement decision](../../../docs/decisions/0002-lab-engine-retirement.md).
 
 1. **`planned`**:
    - Specification, routing persona, or scoping defined.
    - No autonomous or live execution path.
-   - Example: Scoping planner plugins, specialist agent advisory personas, upcoming attack scenarios.
+   - Example: Scoping planner plugins, specialist agent advisory personas, historical scenario references without execution support.
 2. **`import`**:
    - Offline static file, code AST, git diff, or export manifest ingestion only.
    - Zero live service mutation; zero external network egress.
    - Example: `security-logging-advisor`, `entra-identity-workbench`, `patch-security-review`.
 3. **`laboratory`**:
-   - Isolated local execution with recorded activity and telemetry, verified isolation, and complete restoration.
-   - Offline fixtures and synthetic replay can exercise logic, but do not independently establish laboratory readiness.
-   - Example: `sentinel-hunt-workbench`, `foundry-agent-harness`, `incident-response-sandbox`.
+   - Historical schema label; the current distribution provides no laboratory engine or readiness gate.
+   - A retained fixture, supplied receipt, or old scenario record does not establish current laboratory support.
+   - Report any current claim of laboratory execution as a retirement-contract discrepancy.
 4. **`live-validated`**:
    - Requires evidence accepted by a registered live-evidence verifier.
    - No such verifier is currently registered, so every `live-validated` mode, true `live_evidence_verified` flag, or package `live_integration: "validated"` claim fails audit.
@@ -43,14 +43,13 @@ python3 -m cops capabilities audit --check
 
 ### List Reconciled Capabilities
 
-List all capabilities with their verified operational modes and truth boundaries:
+List catalog entries with their declared modes and truth boundaries. A successful audit checks catalog consistency; it does not prove service execution or live validation:
 
 ```bash
-# List all 89 capabilities
+# List all 89 catalog entries, including historical scenario references
 python3 -m cops capabilities list
 
 # Filter by operational mode
-python3 -m cops capabilities list --mode laboratory
 python3 -m cops capabilities list --mode import
 python3 -m cops capabilities list --mode planned
 
@@ -107,13 +106,7 @@ Run the portable repository baseline for every change:
 make check
 ```
 
-Changes affecting laboratory behavior or readiness claims must also pass the dedicated gate:
-
-```bash
-make check-laboratory
-```
-
-That gate requires observed local activity and telemetry, verified isolation, and restoration. Passing offline fixtures alone is insufficient.
+Use focused offline tests for the changed capability and run the catalog audit above. The former `make check-laboratory` gate is retired; do not use old gate results to advertise current execution readiness.
 
 Generate and verify package-owned offline playbooks and walkthroughs with:
 

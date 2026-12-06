@@ -27,7 +27,7 @@ Whether your engineering and security teams operate in **GitHub Copilot**, **Cla
 - **Deterministic Script-First Tooling**: Offloads calculations, graph traversals, and schema validations to standard-library Python scripts. Fast, deterministic, and preserves model tokens.
 - **Universal Multi-Assistant Portability**: A single catalog in `catalog/plugins.json` powers GitHub Copilot, Claude Code, and Codex with zero configuration drift.
 - **27 Specialist Agent Profiles**: Security personas spanning detection engineering, threat hunting, DFIR, cloud IAM, Active Directory, AppSec, Kubernetes context, host assessment, API security, cloud posture, network segmentation, secrets remediation, supply-chain security, and TLS/cryptography. Deterministic routing proposes specialists and Triad handoffs; it does not start agents or authorize execution.
-- **Truth-in-Advertising & Evidence Standard**: Every capability is categorized into five explicit operational readiness modes (`planned`, `guidance`, `import`, `laboratory`, `live-validated`), with evidence required for its stated mode.
+- **Truth-in-Advertising & Evidence Standard**: The schema retains four readiness values (`planned`, `import`, `laboratory`, `live-validated`). Supported capabilities use `planned` or `import`; laboratory and live validation are reserved historical classifications, not current runtime support.
 - **MITRE ATT&CK & Attack Flow Coverage**: Formally mapped against the pinned ATT&CK Enterprise Matrix (v18.0) and MITRE Attack Flow standards.
 
 ---
@@ -126,7 +126,7 @@ COPS organizes 25 dedicated security plugins across seven cybersecurity discipli
   </div>
   <div class="cops-card">
     <h3>🚨 Incident Response</h3>
-    <p>Rehearse containment playbooks, calculate cloud resource blast radius, and generate cryptographic execution receipts under interactive operator approval.</p>
+    <p>Review local containment plans and resource blast radius, with synthetic approval, receipt, rollback, and expiry fixtures.</p>
     <p><strong>Plugins:</strong></p>
     <ul>
       <li><a href="plugin-guide.html#incident-response-sandbox">Incident Response Sandbox</a> <span class="badge badge-experimental">Experimental</span></li>
@@ -187,7 +187,7 @@ Learn more in the [Specialist Agents Guide](specialist-agents.md).
 - [Engagement Contracts Specification](../specs/engagement-contracts.spec.md): Schema contracts for engagements, scenarios, action plans, and findings.
 - [Offline Engagement Reporting](ENGAGEMENT_REPORTING.md): Build scoped JSON and Markdown assessments from local contracts and evidence.
 - [Engagement Findings and Reporting Specification](../specs/engagement-findings-and-reporting.spec.md): Assessment labels, evidence joins, and trust limits.
-- [Credential and Evidence Handling Specification](../specs/credential-evidence-handling.spec.md): Operation-scoped credential resolution, fail-closed redaction, validated execution evidence, and storage/retention boundaries.
+- [Historical Credential and Evidence Handling Specification](../specs/credential-evidence-handling.spec.md): Archived execution contracts and storage/retention requirements; see the [retirement record](decisions/0002-lab-engine-retirement.md) for the removed runtime.
 - [Pinned Scenario Registry](../specs/pinned-scenario-registry.spec.md): Pinned research sources and canonical scenario registry.
 - [Historical Protocol Topic Reconciliation](PROTOCOL_TOPIC_RECONCILIATION.md): Pinned 70-topic coverage, environment limits, and legacy model evidence boundaries.
 - [Capability Reconciliation](../specs/capability-reconciliation.spec.md): Operational readiness taxonomy and truth-in-advertising invariants.

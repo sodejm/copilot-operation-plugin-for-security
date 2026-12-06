@@ -15,19 +15,13 @@ Replay bodies are persisted as opaque digests. The optional Boolean
 distinguish observed access, explicit denial and unknown evidence without retaining
 payloads. Supplied raw evidence takes precedence over conflicting metadata. This
 field is neither a source-authenticity guarantee nor execution authority; old
-digest-only records without it remain inconclusive. The separate repository
-local-service acceptance gate is mandatory in `make check`, but its loopback
-results do not establish worker isolation or production-provider validation.
+digest-only records without it remain inconclusive. Local import and preview
+checks do not establish service authorization,
+worker isolation, or production-provider validation.
 
-Bounded WebSocket replay uses the same exact-plan approval, owned inputs, numeric
-destination pinning and original-host TLS checks as HTTP. Its distinct version 1
-operation permits only explicit UTF-8 text exchanges, budgeted ping/pong and a
-checked close; it never follows redirects or negotiates extensions/subprotocols.
-Count all directions and controls before admitting a frame, and validate lengths
-before allocating payloads. One deadline and an operator cancellation event stop
-handshake, pacing and socket I/O; no message is retried after uncertain effects.
-Raw replies and close reasons never enter saved evidence. These library controls
-are not an OS sandbox or independently administered approval-provider deployment.
+The current interface inventories local documents and previews requests without
+HTTP or WebSocket dispatch. Historical transport and approval semantics are
+recorded in the [retirement record](decisions/0002-lab-engine-retirement.md).
 
 Defensive security tools operating inside AI assistants handle sensitive contexts: codebases, audit logs, cloud infrastructure graphs, and incident triage records. When an AI assistant has access to files and terminal commands, the assistant itself becomes an operational boundary.
 
@@ -42,9 +36,9 @@ COPS is built with a **defense-in-depth, zero-trust mindset for AI-assisted secu
 Discussion and draft planning need a goal, not execution credentials or signed
 scope. Unknown details stay unresolved until the relevant contract can be
 validated. Processing local evidence still requires permission and secret
-handling; imported hostnames and URLs do not authorize contact. Before a lab
-or live action, enforce that capability's existing authorization, readiness,
-scope, budget, and cleanup gates. See [Getting started](getting-started.md)
+handling; imported hostnames and URLs do not authorize contact. This release
+supports offline analysis and planning; it does not ship the
+lab, worker, provider, or live-dispatch engine. See [Getting started](getting-started.md)
 for the stages. Neither a draft nor a routing result is an execution receipt.
 
 ## 1. What We Protect (Our Assets)
@@ -126,7 +120,7 @@ flowchart TD
 ### Threat 4: Supply Chain Poisoning & Adapter Drift
 - **The Risk**: A malicious dependency or a drifted host manifest quietly introduces altered behavior into one assistant while passing tests in another.
 - **Our Defense**:
-  - Core offline parsing and routing use the Python standard library. Optional laboratory receipt verification and Ed25519 evidence-bundle signing use `cryptography`; official SARIF schema validation uses the development-only `jsonschema` dependency. An opt-in classifier is a caller-provided integration with explicit model, deadline, budget, and redacted inputs.
+  - Core offline parsing and routing use the Python standard library. Optional historical receipt verification and Ed25519 evidence-bundle signing use `cryptography`; official SARIF schema validation uses the development-only `jsonschema` dependency. An opt-in classifier is a caller-provided integration with explicit model, deadline, budget, and redacted inputs.
   - Manifests for Copilot, Claude Code, and Codex are generated from a single canonical catalog and validated for byte-for-byte agreement in CI (`python3 -m cops generate --check`).
 
 ### Threat 5: False Assurance & Hallucinated Proof
@@ -155,7 +149,7 @@ The repository includes audit tools (such as `session-usage-audit`) to help team
 
 1. **Completely Local & Static**: Audits read only local Git commits and local files. They make zero network calls and invoke no remote AI models.
 2. **No Transcript Code or Secrets**: Audit summaries record file paths and change metrics, but strip out raw patch bodies, shell commands, and prompts.
-3. **Owner-Only Permissions**: Generated reports are written with restricted permissions (`0600` on POSIX systems), preventing other local users from reading your session metrics. These permissions are access controls, not encryption at rest. Raw execution values are prohibited from persistence. The worker attempts to remove its default temporary evidence workspace after each run and reports cleanup failures. Redacted evidence in a caller-supplied workspace remains until its owner applies the engagement's retention and deletion schedule.
+3. **Owner-Only Permissions**: Generated reports are written with restricted permissions (`0600` on POSIX systems), preventing other local users from reading your session metrics. These permissions are access controls, not encryption at rest. Raw execution values are prohibited from persistence. The owner of local evidence and generated reports must apply the engagement's retention and deletion schedule.
 4. **Guardrail Ignored Patterns**: Local reports (`churn-v*.json`, `*.local.json`) are automatically ignored by Git to prevent accidental commits.
 
 ---
@@ -170,26 +164,10 @@ While COPS enforces rigorous safeguards within our own packages and scripts, pra
 
 ## Expansion boundaries
 
-API replay binds exact source requests and session contexts, effective wire requests,
-all budget fields and all allowed destinations into the approved plan. It rejects
-ambiguous framing and URL authority before approval consumption. Execution copies
-caller-owned requests, sessions, budgets and destinations first, then uses only those
-snapshots for plan validation, approval consumption and transport. Each redirect is
-independently scoped; the connection uses a checked numeric address while TLS verifies the certificate chain
-and original hostname, preventing a second resolver lookup from changing the
-endpoint. HTTPS permits TLS 1.2 or newer only: default contexts set that floor explicitly,
-and caller-supplied contexts are rejected if they permit older protocols or disable
-certificate or hostname verification. Supplied contexts are rechecked before use and
-are not changed by the replay transport. Environment proxies and HTTPS downgrade are disallowed. Cross-origin
-redirects cannot retain a body or credential-bearing header. Session-supplied headers
-and declared session authentication header names remain credential-bearing regardless
-of their spelling. Other caller and session headers are cleared before a safe
-cross-origin follow-up. Standard body-dropping method rewrites remain supported. A
-monotonic deadline cancels socket activity and prevents dispatch after delayed DNS
-completion. A transport failure stops further
-requests because remote effects may be uncertain. Signed, persisted local approval
-tests establish plan binding and replay rejection, not independent administration
-of an authority.
+API inventory and request previews operate on local imported records. They do
+not dispatch traffic, resolve target addresses, consume execution approvals, or
+establish deployed authorization controls. Historical replay transport belongs
+to the retired engine.
 
 Repository discovery inventories only allowed local artifact metadata and excludes
 credentials, raw Terraform state, terminal history, symlinks, and unrelated paths.
@@ -198,9 +176,9 @@ redacted feature categories and registered candidate IDs. Routing and preview do
 not launch workers, call action connectors, consume approvals, or change execution
 state.
 
-Typed workflows compile each executable step into the existing ActionPlan. A new
-target or changed action requires a newly validated plan and authorization. Resume
-checks bind persisted outputs by digest; retries do not repeat uncertain writes.
+Typed workflows validate static definitions and compile ActionPlan contracts.
+Offline playbacks evaluate supplied evidence without dispatch, approval
+consumption, or a checkpoint/resume engine.
 Purple-team results preserve instrumentation gaps, detection gaps, verified
 detections, and indeterminate evidence. Verification requires both telemetry and
 alerts to satisfy every expected predicate, correlation ID, and time window;
@@ -211,8 +189,8 @@ The portable gate validates SARIF against an unmodified, hash-pinned official
 schema with only local references and disabled retrieval. Schema conformance
 checks report structure, not source authenticity or authorization.
 
-Artifact assessors accept bounded documented formats. Heavy acquisition and
-platform parsers require registered adapters with pinned prerequisites. Imported
+Artifact assessors accept bounded documented formats. Optional format parsers
+use a fixed local registry and pinned prerequisites. Imported
 custody metadata does not independently authenticate an evidence source. Synthetic
 fixtures demonstrate supported behavior without establishing complete vulnerability
 coverage or production integration support.
@@ -223,15 +201,10 @@ prefix as the complete scanner result. Finding identifiers use deterministic,
 bounded metadata and occurrence positions, not raw source, scanner messages, or
 credential text; repeated findings remain distinct in the report code mapping.
 
-Git history scanning accepts only explicitly scoped ordinary repositories and
-uses an executable pinned by SHA-256 through the registered Git adapter. It copies
-and verifies that executable before invocation, disables repository hooks, external
-configuration, replacement objects and lazy fetches, and enforces output and time
-budgets. Registered patterns cover COPS test tokens, classic GitHub PAT shapes,
-AWS access-key identifiers, Bearer values and bounded PEM private-key blocks.
-Values are replaced with domain-separated fingerprints; paths containing these
-shapes are replaced by path digests. Matching does not establish validity. A clean bounded scan does not prove
-the absence of other credential types or validate provider revocation.
+Secret remediation accepts imported redacted exposure records and produces local
+review plans. It does not scan repository history or authenticate provider-side
+revocation. Imported fingerprints and assertions do not establish secret validity
+or the absence of other credential types.
 
 ## Detailed model and review obligations
 
@@ -270,37 +243,26 @@ not cryptographic execution grants or independently authenticated provenance.
 
 ## CVE evidence trust
 
-The executable SQL laboratory uses a constant query for one reviewed attack seed
-and parameterizes all other submitted values. The corrected profile parameterizes
-every value. Intentionally vulnerable scanner examples remain static source text
-with separate provenance; their findings cannot stand in for actual runtime
-activity. Runtime, advisory and installed-wheel digests bind the executable
-function, while the gate separately requires scanner findings and source hashes.
-
-The synthetic advisory workflow binds runtime calls and controls to exact
-component identities. Unrelated modules, malformed inventories and unbound
-controls cannot establish reachability or lower remediation priority. Offline
-records remain supplied assertions; the isolated laboratory generates actual
-invocation records. Neither path authenticates an external advisory publisher or
-establishes non-exploitability outside the supplied component and observation.
+Imported advisory, inventory, reachability, and control records remain supplied
+assertions. Exact component identities and provenance checks prevent unrelated
+records from establishing reachability or lowering remediation priority. Static
+scanner examples cannot stand in for actual runtime activity. The executable SQL
+laboratory was retired; see the [retirement record](decisions/0002-lab-engine-retirement.md).
+Offline analysis does not authenticate an advisory publisher or establish
+non-exploitability outside the supplied evidence.
 
 ## Consent evidence trust
 
 Complete export and risk flags remain producer assertions. Tenant, unique IDs,
-observation window and explicit service-principal/application joins constrain
-correlation; missing or conflicting records produce no actionable target.
-Laboratory approvals bind the exact target tuple and prior evidence. The emulator
-rejects a different grant, and acceptance verifies unrelated access remains valid.
-This is synthetic grant revocation evidence; production Entra, session revocation
-and follow-up hunting require separate validation.
+observation window, and explicit service-principal/application joins constrain
+correlation. Missing or conflicting records remain unresolved. Local response
+plans and synthetic grant fixtures do not prove production Entra revocation,
+session termination, or follow-up hunting.
 
 ## Exposure evidence trust
 
-Imported observations and completeness remain producer assertions. Exact endpoint
-identity, canonical addresses, unique records and collection windows prevent
-unrelated or stale evidence from clearing an audit. The isolated DNS responder
-serves only one fixed A record and never forwards requests. The client validates
-the complete response and transaction ID; timeout, malformed data or changed
-address stops later actions. Existing plans bind the resolver and endpoint, and
-all HTTP traffic stays on loopback. This does not validate public DNS or production
-authentication policy.
+Imported endpoint identity, canonical addresses, record uniqueness, and collection
+windows constrain correlation. Completeness and observed reachability remain
+producer assertions. Static evidence does not validate public DNS, current
+endpoint behavior, or production authentication policy. The loopback DNS and HTTP
+laboratories belong to the retired engine.

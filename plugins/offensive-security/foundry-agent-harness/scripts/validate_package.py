@@ -574,7 +574,7 @@ def validate() -> int:
             raise PackageError("Normalized observation schema differs from report definition")
         for name in ("auth-authorized.json", "auth-denied.json", "auth-inconclusive.json"):
             check_schema(load_json(PLUGIN_ROOT / "examples" / name), report_schema)
-        for name in ("foundry-agent-review", "ai-agent-mcp-laboratories", "ai-provider-assessment"):
+        for name in ("foundry-agent-review", "ai-provider-assessment"):
             content = read_text(PLUGIN_ROOT / "skills" / name / "SKILL.md")
             if not content.startswith(f"---\nname: {name}\n"):
                 raise PackageError("Invalid skill frontmatter")

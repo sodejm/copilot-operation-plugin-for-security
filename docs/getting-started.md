@@ -1,7 +1,7 @@
 ---
 layout: documentation
 title: "Getting Started with COPS"
-description: "Start with a security goal, try a local example, and learn what is required before execution."
+description: "Start with a security goal, try local examples, and understand the offline evidence boundary."
 ---
 
 # Getting started with COPS
@@ -66,7 +66,10 @@ For a complete investigation, follow [Investigate possible malicious access](inv
 
 For locally installable skills and their exact evidence boundaries, see the
 [offline pack guide](skill-installation.md). The former worker and provider
-interfaces are covered by the [retirement record](decisions/0002-lab-engine-retirement.md).
+interfaces are covered by the [retirement record](decisions/0002-lab-engine-retirement.md)
+and are unavailable in this release. Install native skills with
+`python3.14 -m cops install-skills --target codex --root /path/to/project`
+or use `--target opencode` for OpenCode.
 
 ## Continue when needed
 

@@ -7,16 +7,17 @@ Install the 38 offline defensive skills into a project directory. Choose `codex`
 python3.14 -m cops install-skills --client codex --root /absolute/path/to/project --json
 ```
 
-The installer reads the categorized packages in this COPS checkout. It copies
-instructions, Python modules, synthetic fixtures, schemas, and supporting files
-into the project. Python 3.14 or later is required to run the installed commands.
+The installer reads bundled package assets when installed from a wheel, or the
+categorized package sources when run from this checkout. It copies instructions,
+Python modules, synthetic fixtures, schemas, and supporting files into the project.
+Python 3.14 or later is required to run the installed commands.
 The launchers run independently of this checkout. Patch review uses local Git.
 Typed certificate and JWT verification uses `cryptography==50.0.2` in the Python
 environment running the skill. The TLS demo and metadata checks use the standard
 library. Installation writes only to the specified project.
 
-When integrating the installer without the main CLI hook, the equivalent command
-is available directly from the checkout:
+The equivalent standalone module command is available from both the installed
+wheel and this checkout:
 
 ```sh
 python3.14 -m cops.skill_install --client codex --root /absolute/path/to/project --json
@@ -174,17 +175,24 @@ writes by the same user or authenticate canonical source content.
 
 ## Verify discovery and execution
 
-The required Linux, macOS and Windows smoke checks each install all 38 skills
-into separate Codex and OpenCode projects. Each check verifies the manifest
-paths and runs every copied launcher with `--help` and the offline `demo` from
-outside those projects, for 152 help and demo commands per platform. In each
-layout the check also runs logging recommendations against a regular context
-file and verifies that a symbolic link to the same file is rejected.
-Run the check locally with Python 3.14, Git on PATH, and permission to create
-a file symlink in your temporary directory.
+The required Linux, macOS and Windows smoke checks each build a wheel and install
+it in a fresh temporary virtual environment. From outside the checkout, the check
+invokes the installed `cops` console script to verify help, offline diagnostics,
+retired-command rejection, and local detection validation and report exports.
+It then installs all 38 skills into separate Codex and OpenCode project layouts,
+verifies the exact manifest paths, and runs every copied launcher with isolated
+Python, `--help` and the offline `demo` from outside those projects: 152 launcher
+commands per platform.
+
+These checks cover the installed wheel and copied launcher behavior in both
+layouts. Native client discovery and execution use the separate qualification
+below. The wheel smoke check does not require or test symlink creation or
+rejection on Windows. Run it locally with Python 3.14 and Git on PATH:
 
 ```sh
-python -m unittest discover -s tests -p test_skill_install.py -k test_installed_runtimes_are_self_contained
+python3.14 -m pip install -r requirements.txt
+python3.14 -m build --wheel --outdir dist
+python3.14 tools/check_offline_wheel.py --wheel-dir dist
 ```
 
 The required Linux fixture and installer checks appear under the existing

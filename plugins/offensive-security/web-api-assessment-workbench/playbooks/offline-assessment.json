@@ -41,7 +41,7 @@
         }
       },
       "id": "demo",
-      "purpose": "Execute offline synthetic replay and inventory inspection across imported API schemas and traffic captures.",
+      "purpose": "Import four synthetic endpoints and verify inventory credential redaction without sending requests.",
       "timeout_seconds": 30,
       "working_directory": "."
     },
@@ -96,10 +96,9 @@
     "source": "catalog/plugins.json and package metadata"
   },
   "limitations": [
-    "Operates strictly under explicit destination allowlists and operational rate/request budgets.",
-    "Credentials and session identifiers are tokenized and redacted with deterministic truncated SHA-256 hashes.",
-    "Streaming binary WebSockets and Server-Sent Events (SSE) are modeled as unsupported features.",
-    "Live target probing requires explicit interactive authorization and non-empty destination guard."
+    "Imports supplied local files only; inventory does not establish endpoint reachability or authorization posture.",
+    "Credentials are redacted; inspect outputs before sharing.",
+    "Request replay, target probing, worker dispatch, and laboratory execution are retired."
   ],
   "links": {
     "operator_playbook": "../docs/PLAYBOOK.md",
@@ -108,7 +107,7 @@
   },
   "package_path": "plugins/offensive-security/web-api-assessment-workbench",
   "plugin_id": "web-api-assessment-workbench",
-  "purpose": "Import HTTP traffic and API schemas, model endpoints and isolated sessions, and execute bounded request replays.",
+  "purpose": "Import supplied local API documents into redacted inventory without request replay.",
   "schema_version": "cops.plugin-playbook/v1",
   "status": {
     "isolated_laboratory": "unverified",

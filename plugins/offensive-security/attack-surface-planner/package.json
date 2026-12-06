@@ -3,7 +3,7 @@
   "id": "attack-surface-planner",
   "display_name": "COPS Attack Surface Planner",
   "maturity": "experimental",
-  "summary": "Reconcile approved Microsoft/Azure scope with pinned local exports and produce passive review plans.",
+  "summary": "Reconcile supplied passive inventory exports and declared scope without target collection.",
   "support": {
     "structural_validation": "validated",
     "offline_workflow": "validated",
@@ -17,13 +17,21 @@
     "Active methods are unavailable."
   ],
   "demo": {
-    "description": "Run the passive planning playback, including semantic rerun assertions and active-mode rejection.",
-    "command": ["$PYTHON", "plugins/offensive-security/attack-surface-planner/scripts/run_playback.py"],
+    "description": "Check passive supplied-file reconciliation, repeatability, and active-mode rejection.",
+    "command": [
+      "$PYTHON",
+      "plugins/offensive-security/attack-surface-planner/scripts/run_playback.py"
+    ],
     "timeout_seconds": 30
   },
-  "validation": [{
-    "name": "offline package gate",
-    "command": ["$PYTHON", "plugins/offensive-security/attack-surface-planner/scripts/validate-package.py"],
-    "timeout_seconds": 120
-  }]
+  "validation": [
+    {
+      "name": "offline package gate",
+      "command": [
+        "$PYTHON",
+        "plugins/offensive-security/attack-surface-planner/scripts/validate-package.py"
+      ],
+      "timeout_seconds": 120
+    }
+  ]
 }

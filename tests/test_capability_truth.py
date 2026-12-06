@@ -132,10 +132,9 @@ def test_capability_cli_commands(capsys):
     assert "security-logging-advisor" in captured
 
     assert command_capabilities_list(mode="laboratory", as_json=True, root=ROOT) == 0
-    lab_json = json.loads(capsys.readouterr().out)
-    assert len(lab_json) >= 15
-    for c in lab_json:
-        assert c["mode"] == "laboratory"
+    assert json.loads(capsys.readouterr().out) == []
+    assert command_capabilities_list(mode="import", as_json=True, root=ROOT) == 0
+    assert "web-api-assessment-workbench" in {entry["id"] for entry in json.loads(capsys.readouterr().out)}
 
     assert command_capabilities_audit(check=True, root=ROOT) == 0
     audit_out = capsys.readouterr().out

@@ -66,5 +66,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - Operates offline with a deterministic reference evaluator; does not prove actual live Kusto or Splunk indexer scheduling and alert firing.
 - Precision and recall metrics are measured strictly on labeled test fixtures and must not be cited as production efficacy rates.
 - Detection fixtures model event streams and boundary conditions; live pipeline ingest latencies require dedicated telemetry proof packs.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

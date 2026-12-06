@@ -1,5 +1,19 @@
 # copilot-operations-plugin-for-security detailed threat-model baseline
 
+## Offline pack after lab-engine retirement
+
+The supported Phase 1 interface installs 38 skills and processes local evidence.
+Treat imported telemetry, saved receipts, handoffs and their file paths as
+untrusted. Verify the recorded digest and signer before attributing an action,
+retain uncertainty for incomplete evidence, and redact sensitive fields in
+exports. The CLI rejects retired execution requests before creating job state.
+The archive custodian controls access to the pinned source independently of the
+installed pack. The [retirement decision](decisions/0002-lab-engine-retirement.md)
+records the source identity, restore checks and custody.
+
+The baseline below describes the source revisions identified in each section.
+Its laboratory, worker and live-dispatch flows describe the archived engine.
+
 ## Status and scope
 
 Original source baseline: `42cb017012934839702ce0b939a5cbc9193271ea`. Adoption: 2026-10-08.

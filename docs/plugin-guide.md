@@ -23,8 +23,10 @@ qualification workflow and record evidence before proposing a status change.
 Describe the outcome in everyday words; you do not need to choose a workbench
 first. Every workbench can begin with a discussion or draft that records unknowns.
 Local evidence processing still requires permission and privacy controls. Contract
-validation, laboratory runs, and live execution retain their own prerequisites;
-a draft never grants permission to execute. See [Getting started](getting-started.md)
+validation checks the supplied local contract. This release does not ship the retired
+lab, worker, provider, or live-dispatch engine; see the
+[retirement record](decisions/0002-lab-engine-retirement.md).
+A draft never grants permission to execute. See [Getting started](getting-started.md)
 for the stage-by-stage requirements and a local example.
 
 ## Quick Decision Matrix
@@ -32,11 +34,11 @@ for the stage-by-stage requirements and a local example.
 | What are you trying to accomplish? | Reach for this plugin | Category | Maturity | Operational Mode | Try it out |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | **Audit code for logging gaps and credential leaks** | `security-logging-advisor` | Logging & Telemetry | <span class="badge badge-stable">Stable</span> | `import` | `python3 -m cops demo security-logging-advisor` |
-| **Verify telemetry pipeline health (Cribl → SIEM)** | `telemetry-proof-pack` | Logging & Telemetry | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops check telemetry-proof-pack` |
-| **Investigate complex alerts with rival hypotheses** | `soc-investigation-workbench` | Detection & Hunting | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops demo soc-investigation-workbench` |
-| **Author, adapt, or stress-test Sentinel/Defender KQL** | `sentinel-hunt-workbench` | Detection & Hunting | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops demo sentinel-hunt-workbench` |
+| **Verify telemetry pipeline health (Cribl → SIEM)** | `telemetry-proof-pack` | Logging & Telemetry | <span class="badge badge-beta">Beta</span> | `import` | `python3 -m cops check telemetry-proof-pack` |
+| **Investigate complex alerts with rival hypotheses** | `soc-investigation-workbench` | Detection & Hunting | <span class="badge badge-beta">Beta</span> | `import` | `python3 -m cops demo soc-investigation-workbench` |
+| **Author, adapt, or stress-test Sentinel/Defender KQL** | `sentinel-hunt-workbench` | Detection & Hunting | <span class="badge badge-beta">Beta</span> | `import` | `python3 -m cops demo sentinel-hunt-workbench` |
 | **Trace multi-hop cloud lateral movement paths** | `attack-path-workbench` | Detection & Hunting | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo attack-path-workbench` |
-| **Validate detection query syntax & regressions** | `detection-quality-workbench` | Detection & Hunting | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops check detection-quality-workbench` |
+| **Validate detection query syntax & regressions** | `detection-quality-workbench` | Detection & Hunting | <span class="badge badge-beta">Beta</span> | `import` | `python3 -m cops check detection-quality-workbench` |
 | **Enrich observables with threat intelligence feeds** | `threat-intelligence-enrichment` | Detection & Hunting | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops check threat-intelligence-enrichment` |
 | **Audit Entra ID roles, apps, and credential hygiene** | `entra-identity-workbench` | Identity & Access | <span class="badge badge-beta">Beta</span> | `import` | `python3 -m cops check entra-identity-workbench` |
 | **Map scoped Active Directory relationships and candidate paths** | `ad-assessment-workbench` | Identity & Access | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo ad-assessment-workbench` |
@@ -52,9 +54,9 @@ for the stage-by-stage requirements and a local example.
 | **Reconcile an approved Kubernetes context and namespace scope** | `kubernetes-assessment-workbench` | Offensive Security | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo kubernetes-assessment-workbench` |
 | **Intake engagement scope and compile action plans** | `offensive-engagement-workbench` | Offensive Security | <span class="badge badge-experimental">Experimental</span> | `planned` | `python3 -m cops demo offensive-engagement-workbench` |
 | **Review Linux and Windows privilege-boundary exports** | `host-assessment-workbench` | Offensive Security | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo host-assessment-workbench` |
-| **Rehearse synthetic agent/MCP and provider response handling** | `foundry-agent-harness` | Offensive Security | <span class="badge badge-beta">Beta</span> | `laboratory` | `python3 -m cops check foundry-agent-harness` |
+| **Rehearse synthetic agent/MCP and provider response handling** | `foundry-agent-harness` | Offensive Security | <span class="badge badge-beta">Beta</span> | `import` | `python3 -m cops check foundry-agent-harness` |
 | **Inventory and assess imported web API records** | `web-api-assessment-workbench` | Offensive Security | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo web-api-assessment-workbench` |
-| **Rehearse containment with cryptographic receipts** | `incident-response-sandbox` | Incident Response | <span class="badge badge-experimental">Experimental</span> | `laboratory` | `python3 -m cops check incident-response-sandbox` |
+| **Review containment plans and local rehearsal fixtures** | `incident-response-sandbox` | Incident Response | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops check incident-response-sandbox` |
 | **Map dated evidence to compliance controls** | `compliance-posture-workbench` | Governance & Compliance | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo compliance-posture-workbench` |
 
 ---
@@ -72,7 +74,7 @@ for the stage-by-stage requirements and a local example.
 - **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/logging-telemetry/security-logging-advisor/docs/VERIFICATION.md)
 
 #### Telemetry Proof Pack
-- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `laboratory`
+- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
 - **When to use**: When validating complex log pipelines between Cribl Stream, Splunk, and Microsoft Sentinel to detect ingestion bottlenecks, broken routing rules, or cross-tenant event collisions before pushing pipeline changes to production.
 - **Key Capabilities**: Pipeline topology validation, synthetic health proofs, edge-case failure mode verification.
 - **Boundaries**: Operates on simulated pipeline topologies; does not connect to live streaming buffers.
@@ -84,7 +86,7 @@ for the stage-by-stage requirements and a local example.
 ### 2. Detection & Hunting
 
 #### SOC Investigation Workbench
-- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `laboratory`
+- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
 - **When to use**: When investigating an alert that has multiple plausible explanations (e.g. administrator maintenance vs. attacker living-off-the-land) and you need structured guidance to avoid confirmation bias.
 - **Key Capabilities**: Analysis of Competing Hypotheses (ACH), inquiry question ranking, evidence dependency graphs.
 - **Boundaries**: Decision-support framework; does not execute autonomous containment actions.
@@ -92,7 +94,7 @@ for the stage-by-stage requirements and a local example.
 - **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/soc-investigation-workbench/docs/VERIFICATION.md)
 
 #### Sentinel Hunt Workbench
-- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `laboratory`
+- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
 - **When to use**: When authoring, adapting, or testing Microsoft Sentinel and Defender XDR KQL queries against synthetic event streams before deployment to live workspaces.
 - **Key Capabilities**: 12 defensive threat hunts, multi-surface syntax adaptation (Sentinel vs Defender vs Data Lake), offline mutation stress-testing.
 - **Boundaries**: Synthetic event evaluation; does not authenticate to customer cloud tenants.
@@ -108,7 +110,7 @@ for the stage-by-stage requirements and a local example.
 - **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/attack-path-workbench/docs/VERIFICATION.md)
 
 #### Detection Quality Workbench
-- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `laboratory`
+- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
 - **When to use**: When running detection-as-code CI/CD pipelines to catch syntax errors, deprecated operators, and performance regressions in Sentinel KQL and Splunk SPL queries.
 - **Key Capabilities**: Offline syntax validation, query regression testing, normalization checks.
 - **Boundaries**: Syntax and regression parser; does not query live search clusters.
@@ -199,7 +201,7 @@ for the stage-by-stage requirements and a local example.
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
 - **When to use**: When comparing declared network boundaries with imported policies, flow logs, DNS records, packet summaries, and reachability matrices.
 - **Key Capabilities**: Cross-source normalization, intended-versus-observed path analysis, provenance tracking, and fixture-based controls.
-- **Boundaries**: Synthetic fixture playback does not prove deployed isolation or establish that a required isolated laboratory is provisioned and ready.
+- **Boundaries**: Synthetic fixture playback does not prove deployed isolation or authorize laboratory execution.
 - **Playbook**: `plugins/vulnerability-management/network-segmentation-workbench/`
 - **Related Specialist**: `cops-network-segmentation-specialist`
 
@@ -217,10 +219,10 @@ for the stage-by-stage requirements and a local example.
 
 #### Attack Surface Planner
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `planned`
-- **When to use**: Prior to an authorized penetration test or red team engagement to reconcile rules of engagement, partition in-scope vs out-of-scope targets, normalize multi-source passive discovery telemetry, execute bounded active discovery and service identification, assess infrastructure and identity-facing services, evaluate remote administration, file sharing, and printing services, assess databases, caches, and search engines, evaluate mail, chat, and message brokers, assess developer and runtime interfaces, evaluate legacy enterprise, management, and proxy services, and generate bounded test plans.
-- **Key Capabilities**: Scope boundary enforcement, rule-of-engagement parsing, passive review plan generation, multi-source telemetry normalization (DNS, certificate, IP, endpoint, cloud exports), evidence provenance preservation, scope quarantine reconciliation, bounded active service identification with resumable checkpoints and visible uncertainty, protocol-specific infrastructure assessment (DNS, SNMP, NTP, RPC, LDAP, Kerberos), remote administration, file sharing, and printing assessment (SSH, Telnet, RDP, VNC, WinRM, X11, SMB, NFS, FTP/TFTP, rsync, AFP, LPD, IPP, Raw/JetDirect), database, cache, and search assessment (MySQL, Postgres, MSSQL, Oracle, MongoDB, CouchDB, Cassandra, Redis, Memcached, Elasticsearch, InfluxDB, Kibana, Splunk) with bounded query budgets and zero bulk extraction, mail, messaging, and broker assessment (SMTP, POP3, IMAP, IRC, RabbitMQ, NATS, IBM MQ, Kafka, MQTT) with bounded message budgets and zero mass outbound relaying, developer and runtime interfaces assessment (Docker API, Docker Registry, Java RMI, JDWP, Erlang EPMD, ADB, distcc, SVN, AJP, FastCGI), nine legacy enterprise, management, VPN, and proxy offline fixture models (NDMP, iSCSI, IPMI 2.0, Cisco Smart Install, TACACS+, IKEv1, PPTP, SOCKS, Squid), with socket reachability reported as unconfirmed and no live proxy egress, canary, cleanup, or privilege validation.
-- **Boundaries**: Strictly an authorized planning and scoping tool; operates offline or within bounded authorized parameters without executing uncoordinated exploits.
-- **Service handoff**: The offline API can propose a specialist from an observed protocol response on an exact approved endpoint. A live reachability scan alone usually cannot establish the service or a vulnerability; the coordinator must separately authorize and account for validation.
+- **When to use**: Before an authorized assessment, reconcile rules of engagement and local passive asset exports, identify scope exclusions, and draft bounded review plans.
+- **Key Capabilities**: Scope validation, rules-of-engagement parsing, passive telemetry normalization, source provenance, scope quarantine, and static protocol fixture analysis.
+- **Boundaries**: Local planning and imported evidence only; no active probing, service execution, credential use, or live validation.
+- **Service handoff**: Imported protocol evidence can propose a specialist for review. A routing result does not confirm a service or vulnerability or authorize contact.
 - **Playbook**: `plugins/offensive-security/attack-surface-planner/docs/PLAYBOOK.md`
 - **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/attack-surface-planner/docs/VERIFICATION.md)
 
@@ -234,9 +236,9 @@ for the stage-by-stage requirements and a local example.
 
 #### Offensive Engagement Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `planned`
-- **When to use**: When intaking authorized adversary engagements, enforcing target scope and boundary exclusions, compiling immutable action plans, orchestrating Triad specialist handoffs, and managing scenario laboratory environments.
-- **Key Capabilities**: Scope intake validation, CIDR collision checks, immutable action plan generation, Triad specialist handoffs, capability verification, scenario laboratory environment verification, reproducible reset, and controlled case execution.
-- **Boundaries**: Scoping, planning, and isolated laboratory execution only; refuses incomplete live requests and does not execute network payloads outside verified lab boundaries.
+- **When to use**: When reviewing engagement scope, enforcing boundary exclusions, compiling immutable action plans, and preparing specialist handoff metadata.
+- **Key Capabilities**: Scope intake validation, CIDR collision checks, immutable action plan generation, specialist handoff review, and capability checks.
+- **Boundaries**: Scope and planning contracts only; no laboratory provisioning, worker dispatch, or network payload execution.
 - **Playbook**: `plugins/offensive-security/offensive-engagement-workbench/docs/PLAYBOOK.md`
 - **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/offensive-engagement-workbench/docs/VERIFICATION.md)
 
@@ -249,18 +251,18 @@ for the stage-by-stage requirements and a local example.
 - **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/host-assessment-workbench/docs/VERIFICATION.md)
 
 #### Foundry Agent Harness
-- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `laboratory`
+- **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
 - **When to use**: When rehearsing how an independent authorization gate handles synthetic agent tool proposals from untrusted content or how strict post-gate validation normalizes bundled provider-shaped response fixtures.
 - **Key Capabilities**: Versioned local agent and MCP cases, observed gate denials and mock effects, paired permissive and strict controls, and offline OpenAI-, Azure-, AWS-, and GCP-shaped response cases with exact request binding and shared synthetic budget accounting.
-- **Boundaries**: No provider client, credential lookup, network call, hosted model, deployed agent, or live MCP integration. Provider usage, billing, cancellation, and cleanup are not independently verified, and fixture subprocesses are not an operating-system network sandbox.
+- **Boundaries**: No provider client, credential lookup, network call, hosted model, deployed agent, or live MCP integration. Mock outcomes do not establish provider behavior, billing, cancellation, cleanup, or operating-system isolation.
 - **Playbook**: `plugins/offensive-security/foundry-agent-harness/docs/PLAYBOOK.md`
 - **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/foundry-agent-harness/docs/VERIFICATION.md)
 
 #### Web API Assessment Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
 - **When to use**: When inventorying and assessing imported HAR, OpenAPI, GraphQL, Postman, or API gateway records before any separately authorized live testing.
-- **Key Capabilities**: Offline surface inventory, normalized request evidence, schema-aware observations, and deterministic replay fixtures.
-- **Boundaries**: Imported traffic and fixture replay do not prove production authorization controls, deployed rate limiting, or live endpoint behavior.
+- **Key Capabilities**: Offline surface inventory, normalized request evidence, schema-aware observations, and local request-preview fixtures.
+- **Boundaries**: Imported traffic and request previews do not prove production authorization controls, deployed rate limiting, or live endpoint behavior.
 - **Playbook**: `plugins/offensive-security/web-api-assessment-workbench/`
 - **Related Specialist**: `cops-api-security-specialist`
 
@@ -269,10 +271,10 @@ for the stage-by-stage requirements and a local example.
 ### 6. Incident Response
 
 #### Incident Response Sandbox
-- **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `laboratory`
-- **When to use**: When preparing an incident response containment plan and needing to rehearse actions, calculate blast radius (e.g. affected dependent services), and obtain interactive operator sign-off with cryptographic receipts.
-- **Key Capabilities**: Blast radius calculation, approval-gated containment rehearsal, cryptographic execution receipts.
-- **Boundaries**: Approval-gated rehearsal only; does not execute destructive actions on live infrastructure.
+- **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
+- **When to use**: When reviewing a local response plan, calculating dependent-resource blast radius, or examining synthetic approval and receipt fixtures.
+- **Key Capabilities**: Static blast radius analysis and synthetic approval, receipt, rollback, and expiry fixtures.
+- **Boundaries**: Bundled local rehearsal evidence only; no live containment, general action executor, or grant of operator authority.
 - **Playbook**: `plugins/incident-response/incident-response-sandbox/skills/incident-response-sandbox/SKILL.md`
 - **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/incident-response/incident-response-sandbox/docs/VERIFICATION.md)
 
@@ -292,16 +294,15 @@ for the stage-by-stage requirements and a local example.
 
 ## Operational Readiness Modes & Truth-in-Advertising
 
-To maintain absolute integrity and avoid capability over-claiming, COPS reconciles all capabilities into four explicit operational readiness modes:
+The capability schema retains four mode values for compatibility with historical
+records. Current packages use `planned` or `import`:
 
-- **`planned`**: Specification, routing persona, or scoping defined; no autonomous runtime execution.
-- **`import`**: Offline static file, code AST, git diff, or export manifest ingestion only; zero live service mutation.
-- **`laboratory`**: Controlled offline simulation, synthetic event replay, or sandbox rehearsal. A passing bundled fixture covers only that fixture path and does not establish that a separately required isolated laboratory is provisioned or ready.
-- **`live-validated`**: Fully authorized, live-tested execution path against an authorized environment with cryptographic evidence receipt. Currently 0 capabilities claim live-validated, ensuring zero false claims.
+- **`planned`**: Advisory profiles, scope planning, or historical scenario metadata without execution support.
+- **`import`**: Offline file, source, manifest, or exported-evidence analysis and deterministic fixture playback.
+- **`laboratory`**: Reserved historical classification; the laboratory engine is retired and unsupported.
+- **`live-validated`**: Reserved classification; no live-evidence verifier is registered, and the audit rejects current live-validation claims.
 
-To audit all 89 capabilities across 25 plugins, 27 specialist profiles, and 37 canonical scenarios:
-
-```bash
-python3 -m cops capabilities audit --check
-python3 -m cops capabilities list
-```
+A passing fixture establishes only the tested local behavior. It cannot establish
+laboratory readiness, deployed controls, or production integration. See the
+[capability registry](CAPABILITIES.md) and
+[retirement record](decisions/0002-lab-engine-retirement.md).

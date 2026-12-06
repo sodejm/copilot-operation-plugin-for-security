@@ -66,5 +66,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - Operates entirely on offline read-only tenant exports; does not perform live Microsoft Graph or Azure Resource Manager API calls.
 - Graph paths establish structural entitlement reachability and privilege relationships; they do not prove active attacker exploitation.
 - Requires tenant export manifests with explicit SHA-256 checksums; incomplete exports are flagged as unknown rather than asserted safe.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

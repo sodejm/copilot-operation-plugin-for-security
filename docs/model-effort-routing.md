@@ -7,8 +7,7 @@ description: "Offline model and reasoning effort suggestions from fresh host cap
 # Model and effort routing
 
 COPS can suggest an exact available model and supported reasoning effort before
-issue implementation or security work. The shared CLI powers the portable
-`model-effort-routing` skill in Offensive Engagement Workbench.
+issue implementation or security work. The retained shared CLI reads a local host catalog and produces advisory output.
 
 ```bash
 python3 -m cops route "Review the issue's authorization boundary" \
@@ -17,10 +16,10 @@ python3 -m cops route "Review the issue's authorization boundary" \
 ```
 
 The [complete operator guide](../plugins/offensive-security/offensive-engagement-workbench/docs/MODEL_ROUTING.md)
-defines the catalog, task requirements, exclusions and preflight workflow. The
-[plugin skill](../plugins/offensive-security/offensive-engagement-workbench/skills/model-effort-routing/SKILL.md)
-ships that workflow to assistant hosts. Both require access to the COPS checkout
-and Python 3.14 or newer; the portable archive does not bundle the core runtime.
+defines the catalog, task requirements, exclusions and preflight workflow. This
+command requires access to the COPS checkout and Python 3.14 or newer; portable
+package archives do not bundle the core CLI. The former product skill is withdrawn
+from this release; see the [retirement record](decisions/0002-lab-engine-retirement.md).
 
 Daybreak, Fable, Mythos, Astra and future families are eligible only when fresh
 operator evidence establishes the exact model's availability, granted access,

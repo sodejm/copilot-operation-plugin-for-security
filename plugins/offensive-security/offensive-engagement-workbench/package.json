@@ -3,7 +3,7 @@
   "id": "offensive-engagement-workbench",
   "display_name": "COPS Offensive Engagement Workbench",
   "maturity": "experimental",
-  "summary": "Authorized adversary engagement intake, scope boundary validation, and immutable execution planning.",
+  "summary": "Historical engagement JSON inspection; execution and planning are retired.",
   "support": {
     "structural_validation": "validated",
     "offline_workflow": "validated",
@@ -11,20 +11,14 @@
     "live_integration": "unverified"
   },
   "limitations": [
-    "Operator authorization and rules of engagement envelope are required before executing plans.",
-    "Only non-destructive, bounded assessment actions are modeled.",
-    "Active live execution is refused when assessment window, emergency contact, or budget limits are incomplete.",
-    "Network egress is prohibited outside explicitly approved live execution scopes."
+    "Historical fixture inspection only; execution and plan compilation are retired.",
+    "Declared scope and credential references are inert assertions, not authorization or live evidence."
   ],
   "demo": {
-    "description": "Run the planning-only engagement playback through a local inert subprocess and write validated evidence artifacts without network requests.",
+    "description": "Inspect historical synthetic JSON and emit deterministic digest and scope counts without execution.",
     "command": [
       "$PYTHON",
-      "plugins/offensive-security/offensive-engagement-workbench/scripts/demo.py",
-      "--tool-version",
-      "python3=3.11.9",
-      "--output-dir",
-      "build/playbacks/offensive-engagement-workbench"
+      "plugins/offensive-security/offensive-engagement-workbench/scripts/demo.py"
     ],
     "timeout_seconds": 30
   },

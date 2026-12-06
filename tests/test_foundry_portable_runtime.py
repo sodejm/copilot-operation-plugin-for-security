@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-SOURCE_FILES = ("bounded_json.py", "gate.py", "mock_sandbox.py", "models.py", "simulator.py")
 from cops.portable import export_portable_package
 
+SOURCE_FILES = ("bounded_json.py", "gate.py", "mock_sandbox.py", "models.py", "simulator.py")
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins/offensive-security/foundry-agent-harness"
 

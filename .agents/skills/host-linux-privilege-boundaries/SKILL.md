@@ -12,6 +12,5 @@ importer; do not collect host data or execute a privilege test from this skill.
 
 Report each surface's coverage and prerequisite decision. Distinguish an
 interesting configuration from a reported canary crossing, and preserve source
-assertions as unverified until independent host evidence is available. If live
-testing is needed, return the authorization, isolated worker, disposable host,
-canary privilege, and cleanup requirements as the next action.
+assertions as unverified until independent host evidence is available. Live collection and execution are retired. Report missing evidence and request a
+sanitized local export from the operator; do not propose worker execution.

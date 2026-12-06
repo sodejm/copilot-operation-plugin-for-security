@@ -1,118 +1,103 @@
-# Cybersecurity Capabilities in COPS
+## Capability Truth-in-Advertising Mode Matrix
 
-COPS brings together practical, defensive cybersecurity tools and AI workflows into a single unified catalog. Instead of jumping between different plugin formats or vendor platforms, security engineers can discover, test, and run capabilities locally before deciding how to deploy them.
+COPS enforces strict truthfulness regarding the operational readiness of all capabilities.
+Capabilities are classified into four explicit operational modes:
 
----
+- **`planned`**: Specification, routing persona, or scoping defined; no autonomous runtime execution.
+- **`import`**: Offline telemetry, code AST, diff, or export manifest ingestion only; zero live service mutation.
+- **`laboratory`**: Reserved historical classification; the laboratory engine is retired and unsupported.
+- **`live-validated`**: Reserved historical classification; current live execution is retired and unsupported.
 
-## Available Security Packages
+**Audit Status**: Validated across 89 capabilities (25 plugins, 27 specialist profiles, 37 scenarios).
 
-COPS currently packages 25 specialized security plugins across defensive and offensive domains:
-
-| Package | Category | Maturity | What it solves | Practical boundaries |
-| :--- | :--- | :---: | :--- | :--- |
-| **[Security Logging Advisor](../plugins/logging-telemetry/security-logging-advisor/README.md)** | Logging & Telemetry | **Stable** | Audits application codebases for missing audit trails, sensitive data leaks (PII, tokens), and CVE reachability. | Inspects local code and configs; does not ingest live SIEM streams or connect to runtime clusters. |
-| **[SOC Investigation Workbench](../plugins/detection-hunting/soc-investigation-workbench/README.md)** | Detection & Hunting | **Beta** | Guides analysts through complex alert triage using competing hypotheses, question ranking, and evidence graphs. | Decision-support and reasoning framework; does not execute automated SOAR containment actions directly. |
-| **[Sentinel Hunt Workbench](../plugins/detection-hunting/sentinel-hunt-workbench/README.md)** | Detection & Hunting | **Beta** | Authors, adapts, and stress-tests 12 defensive threat hunts across Microsoft Sentinel, Defender XDR, and Data Lake. | Checks reference invariants and query markers against synthetic fixtures; does not parse or execute KQL or connect to live customer tenants. |
-| **[Attack Path Workbench](../plugins/detection-hunting/attack-path-workbench/README.md)** | Detection & Hunting | **Experimental** | Traces multi-hop identity and lateral movement paths from cloud exports to high-value crown jewels. | Operates on offline export manifests; does not perform active network scanning or live exploitation. |
-| **[Attack Surface Planner](../plugins/offensive-security/attack-surface-planner/README.md)** | Offensive Security | **Experimental** | Reconciles authorized rules-of-engagement scopes with local exports to create passive, bounded review plans. | Planning only; makes zero network calls, runs zero exploits, and requires human-signed authorization. |
-| **[Kubernetes Assessment Workbench](../plugins/offensive-security/kubernetes-assessment-workbench/README.md)** | Offensive Security | **Experimental** | Reconciles an approved Kubernetes context, namespace scope, and selected surfaces with a sanitized local observation. | Local JSON only; reports uncertainty and cannot establish live cluster identity or authorize execution. |
-| **[Offensive Engagement Workbench](../plugins/offensive-security/offensive-engagement-workbench/README.md)** | Offensive Security | **Experimental** | Validates authorized engagement scope and prepares reviewable action plans from local inputs. | Planning and intake only; no active engagement execution or live target testing. |
-| **[Entra Identity Workbench](../plugins/identity-access/entra-identity-workbench/README.md)** | Identity & Access | **Beta** | Evaluates Entra ID role assignments, service principals, consent grants, and credential exposures. | Operates on offline tenant JSON exports; does not perform live Microsoft Graph mutations. |
-| **[AD Assessment Workbench](../plugins/identity-access/ad-assessment-workbench/README.md)** | Identity & Access | **Experimental** | Maps scoped Active Directory relationships and candidate paths from offline exports. | Collector completeness and provenance determine reported coverage; no live directory or host validation. |
-| **[Secrets Remediation Workbench](../plugins/identity-access/secrets-remediation-workbench/README.md)** | Identity & Access | **Experimental** | Builds redacted incident records and orders revocation, rotation, and validation steps from imported evidence. | Never emits secret values; imported records and fixture checks do not prove provider-side revocation or rotation. |
-| **[Exposure Triage Workbench](../plugins/vulnerability-management/exposure-triage-workbench/README.md)** | Vulnerability Management | **Beta** | Prioritizes vulnerability triage by correlating advisory CVEs, SBOM components, and network reachability. | Bounded offline correlation; reachability indicates exposure potential, not confirmed live exploitability. |
-| **[Exploit Validation Workbench](../plugins/vulnerability-management/exploit-validation-workbench/README.md)** | Vulnerability Management | **Experimental** | Preflights exact-version reproduction plans and hashes local advisory and case artifacts. | Validates untrusted metadata offline only; no provenance attestation, laboratory execution, observed effects, or cleanup proof. |
-| **[Foundry Agent Harness](../plugins/offensive-security/foundry-agent-harness/README.md)** | Offensive Security | **Beta** | Rehearses synthetic agent/MCP authorization and normalizes OpenAI-, Azure-, AWS-, and GCP-shaped responses from deterministic offline fixtures. | No provider client, credential lookup, network call, hosted model, or live MCP integration; provider usage, billing, cancellation, and cleanup are not independently verified. |
-| **[Detection Quality Workbench](../plugins/detection-hunting/detection-quality-workbench/README.md)** | Detection & Hunting | **Beta** | Validates detection syntax, regressions, and quality metrics across Microsoft Sentinel KQL and Splunk SPL. | Offline parser and regression engine; does not execute queries against live search clusters. |
-| **[Patch Security Review](../plugins/vulnerability-management/patch-security-review/README.md)** | Vulnerability Management | **Beta** | Analyzes code patches and pull request diffs for dangerous patterns, authorization flaws, and regression risks. | Static diff inspection; does not execute dynamic application security or runtime exploit payloads. |
-| **[Cloud Posture Workbench](../plugins/vulnerability-management/cloud-posture-workbench/README.md)** | Vulnerability Management | **Experimental** | Assesses imported Terraform, cloud, Kubernetes, and IAM configuration evidence. | Offline evidence cannot establish a live tenant's identity, deployed state, or enforcement. |
-| **[Supply Chain CI/CD Workbench](../plugins/vulnerability-management/supply-chain-cicd-workbench/README.md)** | Vulnerability Management | **Experimental** | Reviews imported lockfiles, SBOMs, CI workflows, and provenance records for supply-chain risks. | Does not query registries or prove runtime reachability, build integrity, or current deployment state. |
-| **[Network Segmentation Workbench](../plugins/vulnerability-management/network-segmentation-workbench/README.md)** | Vulnerability Management | **Experimental** | Compares imported policy, flow, DNS, packet, and reachability evidence with intended network boundaries. | Synthetic fixture playback does not prove deployed isolation or readiness of a required isolated laboratory. |
-| **[TLS and Crypto Workbench](../plugins/vulnerability-management/tls-crypto-workbench/README.md)** | Vulnerability Management | **Experimental** | Reviews imported certificate chains, TLS records, JWTs, JWKS data, and OpenSSL output. | Does not probe live endpoints or prove that production clients and servers enforce the assessed policy. |
-| **[Threat Intelligence Enrichment](../plugins/detection-hunting/threat-intelligence-enrichment/README.md)** | Detection & Hunting | **Experimental** | Enriches network, host, and hash indicators with provenance-tracked threat intelligence metadata. | Local offline correlation against cached feeds; live threat intelligence API calls require separate opt-in. |
-| **[Telemetry Proof Pack](../plugins/logging-telemetry/telemetry-proof-pack/README.md)** | Logging & Telemetry | **Beta** | Correlates supplied synthetic marker records across source, Cribl routing, destination, query, and alert stages. | Requires a run manifest and JSON evidence exports; does not collect evidence or inspect live pipelines. |
-| **[Incident Response Sandbox](../plugins/incident-response/incident-response-sandbox/README.md)** | Incident Response | **Experimental** | Rehearses containment workflows, calculates blast radius, and generates cryptographic execution receipts. | Approval-gated rehearsal only; does not execute destructive containment actions on live infrastructure. |
-| **[Host Assessment Workbench](../plugins/offensive-security/host-assessment-workbench/README.md)** | Offensive Security | **Experimental** | Classifies imported Linux and Windows privilege-boundary observations and synthetic canary results. | Offline imports plus an opt-in local Windows collector with an assessment-owned lifecycle canary; reported crossings are not independently verified privilege escalation. |
-| **[Web API Assessment Workbench](../plugins/offensive-security/web-api-assessment-workbench/README.md)** | Offensive Security | **Experimental** | Inventories and assesses imported HAR, OpenAPI, GraphQL, Postman, and API gateway records. | Offline analysis and fixture replay do not prove production authorization, rate limiting, or live endpoint behavior. |
-| **[Compliance Posture Workbench](../plugins/governance-compliance/compliance-posture-workbench/README.md)** | Governance & Compliance | **Experimental** | Maps dated and versioned evidence to the registered SOC 2, CIS, and NIST control subset. | Separates supported, missing, stale, and unknown evidence; unregistered controls remain unsupported and imported evidence does not establish operating effectiveness. |
-
-To inspect the real-time status of your local catalog from your terminal, run:
-
-```bash
-python3 -m cops list
-```
-
----
-
-## Operational Readiness Modes & Truth-in-Advertising
-
-To maintain absolute integrity and avoid capability over-claiming, COPS reconciles all capabilities into four explicit operational readiness modes:
-
-- **`planned`**: Specification, routing persona, or scoping defined; no autonomous runtime execution (e.g., scoping plugins, specialist agent routing personas, planned scenarios).
-- **`import`**: Offline static file, code AST, git diff, or export manifest ingestion only; zero live service mutation (e.g., `security-logging-advisor`, `entra-identity-workbench`, `patch-security-review`).
-- **`laboratory`**: Controlled offline simulation, synthetic event replay, or sandbox rehearsal without configured live-service access (e.g., `sentinel-hunt-workbench`, `foundry-agent-harness`, `incident-response-sandbox`). A bundled fixture demonstrates only the tested fixture path; it does not establish that a required isolated laboratory environment is provisioned or ready. The separate [laboratory gate](SERVICE_LABORATORY.md) tests disposable services, isolation, telemetry, and restoration. Its results apply to the exercised paths only; individual packages document their remaining boundaries.
-- **`live-validated`**: Fully authorized, live-tested execution path against an authorized environment with cryptographic evidence receipt. Currently 0 capabilities claim live-validated, ensuring zero false claims.
-
-To audit all 89 capabilities (25 plugins, 27 specialist profiles, 37 canonical scenarios) against truth-in-advertising rules:
-
-```bash
-python3 -m cops capabilities audit --check
-python3 -m cops capabilities list
-```
-
-See the complete **[Capability Reconciliation Specification](../specs/capability-reconciliation.spec.md)** and machine-readable **[Capabilities Registry](../catalog/capabilities.json)**.
-
----
-
-
-## The Three Capability Layers
-
-Every security package in COPS is built from three complementary layers:
-
-```mermaid
-flowchart TD
-    subgraph L3["3. Specialist Profiles (Judgment & Context)"]
-        AG["Guidance for an AI assistant to coordinate workflows,<br/>ask clarifying questions, and assemble reports."]
-    end
-
-    subgraph L2["2. Reusable Skills (Workflows & Guidance)"]
-        SK["Step-by-step operational workflows (SKILL.md)<br/>that tell an AI assistant exactly when and how to act."]
-    end
-
-    subgraph L1["1. Deterministic Tools (Code & Data Verification)"]
-        TL["Fast, standard-library Python scripts and schemas<br/>that produce inspectable evidence without AI hallucination."]
-    end
-
-    L3 --> L2
-    L2 --> L1
-```
-
-1. **Deterministic Tools**: Python scripts and strict JSON schemas that validate evidence, compute hashes, parse graphs, and check syntax deterministically. These do the heavy mathematical and data validation work without relying on LLM guesswork.
-2. **Reusable Skills**: Structured operational recipes (defined in `SKILL.md` files conforming to the `agentskills.io` standard). These teach AI assistants *when* to trigger specific actions and *how* to guide analysts through complex workflows.
-3. **Specialist Agent Profiles**: 27 profiles housed in [`agents/`](../agents/README.md) across offensive, defensive, forensics, identity, and governance domains. `python3 -m cops route` recommends a profile; starting an agent is a separate action in the host assistant:
-   - **Offensive Security**: Penetration testing (`cops-pentest-specialist`), red team emulation (`cops-redteam-operator`), attack surface planning (`cops-attack-surface-planner`), offline Kubernetes context review (`cops-kubernetes-specialist`), Linux and Windows host assessment (`cops-host-specialist`), API security (`cops-api-security-specialist`), and AI red teaming (`cops-ai-adversary-specialist`).
-   - **Defensive & Detection**: Microsoft Sentinel KQL engineering (`cops-sentinel-kql-engineer`), threat hunting (`cops-threat-hunter`), SOC alert triage (`cops-soc-analyst`), detection-as-code (`cops-detection-engineer`).
-   - **Incident Response & Forensics**: Blast radius and containment rehearsal (`cops-incident-responder`), tamper-evident evidence capture (`cops-forensic-collector`), static malware triage (`cops-malware-analyst`).
-   - **Identity & Exposure**: Entra ID and cloud IAM governance (`cops-identity-specialist`), offline Active Directory relationship assessment (`cops-ad-specialist`), secrets remediation (`cops-secrets-remediation-specialist`), SBOM CVE reachability (`cops-exposure-analyst`), cloud posture (`cops-cloud-posture-specialist`), network segmentation (`cops-network-segmentation-specialist`), software supply chain and CI/CD (`cops-supply-chain-specialist`), TLS and cryptography (`cops-tls-crypto-specialist`), secure code review (`cops-appsec-engineer`), and cyber threat intelligence (`cops-threat-intel-analyst`).
-   - **Governance & Efficacy**: Purple team coordination (`cops-purple-team-coordinator`), audit telemetry architecture (`cops-logging-architect`), GRC compliance control auditing (`cops-compliance-auditor`).
-   - **Triad Orchestration Plans**: A critical profile or `--critical` produces proposed roles (Primary Specialist + Domain Skeptic + Evidence Auditor) and handoff steps. The router does not start agents or execute the task; see the [routing and authorization boundaries](specialist-agents.md).
-
----
-
-## MITRE ATT&CK & Attack Flow Coverage
-
-COPS capability logic, queries, and investigation workflows are formally mapped to the MITRE ATT&CK Enterprise Matrix (pinned v18.0) and MITRE Attack Flow:
-
-- **[MITRE ATT&CK Coverage Matrix](COVERAGE_MATRIX.md)**: Explore normalized technique mappings, coverage roles (detection, investigation, prevention, response), validation states, and known bypass confounders.
-- **[Coverage & Attack Flow Guide](ATTACK_COVERAGE.md)**: Learn how to perform gap analysis separating missing telemetry from missing analytics, export STIX 2.1 Attack Flow bundles, and add new mappings.
-
----
-
-## Expanding the Catalog
-
-As COPS evolves, additional defensive domains are planned, including:
-- **Threat Modeling**: Automated STRIDE and DREAD risk scoring from architectural specifications and component graphs.
-
-The experimental workbenches above cover offline import and fixture paths for cloud posture, software supply chain, secrets, segmentation, cryptography, API security, and compliance. They do not claim live service validation or production enforcement.
-
-If you would like to author a new capability, check out our **[Adding a Plugin Guide](ADDING_A_PLUGIN.md)** to learn about the manifest requirements, test conventions, and validation gates.
+| ID | Capability Name | Kind | Maturity | Operational Mode | Practical Truth Boundary |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `security-logging-advisor` | **COPS Security Logging Advisor** | plugin | stable | `import` | The scanner reports local repository signals; an analyst or agent must review them before making recommendations.; CV... |
+| `soc-investigation-workbench` | **COPS SOC Investigation Workbench** | plugin | beta | `import` | The local planner does not run security queries or response actions.; Sentinel vendor integration and live service be... |
+| `sentinel-hunt-workbench` | **COPS Sentinel Hunt Workbench** | plugin | beta | `import` | The reference evaluator is not a Kusto engine or a Microsoft Sentinel emulator.; Tenant behavior, cost, latency, fals... |
+| `attack-path-workbench` | **COPS Attack Path Workbench** | plugin | experimental | `import` | The only supported export mapping is a synthetic illustrative contract; real Wiz exports and queries require approved... |
+| `attack-surface-planner` | **COPS Attack Surface Planner** | plugin | experimental | `planned` | Approval and ownership are operator assertions, not independently verified or cryptographically signed.; Only the doc... |
+| `kubernetes-assessment-workbench` | **COPS Kubernetes Assessment Workbench** | plugin | experimental | `import` | Approval, context selection, cluster facts, and access observations are operator assertions, not independently verifi... |
+| `ad-assessment-workbench` | **COPS AD Assessment Workbench** | plugin | experimental | `import` | Only accepts an approved, opaque, local JSON export; does not collect from AD, hosts, LDAP, or Kerberos.; Observed re... |
+| `entra-identity-workbench` | **COPS Entra Identity Workbench** | plugin | beta | `import` | Operates entirely on offline read-only tenant exports; does not perform live Microsoft Graph or Azure Resource Manage... |
+| `exposure-triage-workbench` | **COPS Exposure Triage Workbench** | plugin | beta | `import` | Operates strictly on offline evidence bundles; does not initiate live network vulnerability scans or external probe r... |
+| `exploit-validation-workbench` | **COPS Exploit Validation Workbench** | plugin | experimental | `import` | The offline file gate currently requires POSIX O_NOFOLLOW, O_DIRECTORY, and O_NONBLOCK support; unsupported hosts rec... |
+| `foundry-agent-harness` | **COPS Microsoft Foundry Adversarial Agent Review Harness** | plugin | beta | `import` | Runs deterministic in-memory fixtures only; does not connect to a model provider, agent, or MCP server.; Fixture resu... |
+| `detection-quality-workbench` | **COPS Detection Quality & Regression Workbench** | plugin | beta | `import` | Operates offline with a deterministic reference evaluator; does not prove actual live Kusto or Splunk indexer schedul... |
+| `patch-security-review` | **COPS Patch Security Review** | plugin | beta | `import` | Python and JavaScript candidate rules are incomplete; no candidate does not mean safe.; Analyst validation is self-re... |
+| `threat-intelligence-enrichment` | **COPS Threat Intelligence Enrichment** | plugin | experimental | `import` | Azure application IDs support only tenant service-principal lookup; this is not a threat verdict.; TAXII complex STIX... |
+| `telemetry-proof-pack` | **COPS Telemetry-to-Detection Proof Pack** | plugin | beta | `import` | Operates offline with recorded stage evidence; does not make live network calls to production Cribl Stream workers or... |
+| `incident-response-sandbox` | **COPS Incident Response Sandbox** | plugin | experimental | `import` | Only synthetic local JSON fixture actions are executable; production integrations are unavailable.; Approver identity... |
+| `host-assessment-workbench` | **COPS Host Assessment Workbench** | plugin | experimental | `import` | The native Windows bridge reads bounded configuration, ACL, token, and protection metadata; it never performs a privi... |
+| `offensive-engagement-workbench` | **COPS Offensive Engagement Workbench** | plugin | experimental | `planned` | Historical fixture inspection only; execution and plan compilation are retired.; Declared scope and credential refere... |
+| `compliance-posture-workbench` | **COPS Compliance Posture Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
+| `cloud-posture-workbench` | **COPS Cloud Posture Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
+| `supply-chain-cicd-workbench` | **COPS Supply Chain and CI/CD Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
+| `secrets-remediation-workbench` | **COPS Secrets Remediation Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Worker executi... |
+| `network-segmentation-workbench` | **COPS Network Segmentation Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
+| `tls-crypto-workbench` | **COPS TLS and Crypto Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
+| `web-api-assessment-workbench` | **COPS Web API Assessment Workbench** | plugin | experimental | `import` | Imports supplied local files only; inventory does not establish endpoint reachability or authorization posture.; Cred... |
+| `cops-pentest-specialist` | **COPS Penetration Testing Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-host-specialist` | **COPS Host Assessment Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-redteam-operator` | **COPS Red Team Operator** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-attack-surface-planner` | **COPS Attack Surface Planner** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-kubernetes-specialist` | **COPS Kubernetes Assessment Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-ai-adversary-specialist` | **COPS AI Adversarial Assessment Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-sentinel-kql-engineer` | **COPS Sentinel KQL Engineer** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-threat-hunter` | **COPS Threat Hunter** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-soc-analyst` | **COPS SOC Investigation Analyst** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-detection-engineer` | **COPS Detection Engineer** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-incident-responder` | **COPS Internal Incident Responder** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-forensic-collector` | **COPS Digital Forensics & Evidence Collector** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-malware-analyst` | **COPS Static Malware & Script Analyst** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-ad-specialist` | **COPS Active Directory Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-identity-specialist` | **COPS Identity & Access Governance Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-exposure-analyst` | **COPS Vulnerability & Exposure Analyst** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-appsec-engineer` | **COPS Application Security Engineer** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-threat-intel-analyst` | **COPS Cyber Threat Intelligence Analyst** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-purple-team-coordinator` | **COPS Purple Team Coordinator** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-logging-architect` | **COPS Security Logging Architect** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-compliance-auditor` | **COPS Cybersecurity Compliance & GRC Auditor** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-cloud-posture-specialist` | **COPS Cloud Posture Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-supply-chain-specialist` | **COPS Supply Chain and CI/CD Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-secrets-remediation-specialist` | **COPS Secrets Remediation Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-network-segmentation-specialist` | **COPS Network Segmentation Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-tls-crypto-specialist` | **COPS TLS and Crypto Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `cops-api-security-specialist` | **COPS API Security Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
+| `COPS-E01.01-S01` | **Network Port and Service Discovery** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E12.02-S01` | **Local ARP and Network Segmentation Discovery** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E04.01-S01` | **Passive DNS, Certificate, and Asset Inventory Discovery** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E04.02-S01` | **High-Speed Active Network Boundary Discovery** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E04.03-S01` | **Infrastructure RPC and Management Endpoint Evaluation** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E04.04-S01` | **Remote Administration and SMB Share Security Audit** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E04.05-S01` | **Databases, Caches, and Search Services Exposure Assessment** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E04.06-S01` | **Mail, Messaging, and Message Broker Services Exposure Assessment** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E05.01-S01` | **Web Application Inventory and Endpoint Discovery** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E05.02-S01` | **API Authentication and Token Algorithm Bypass** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E05.03-S01` | **Structured SQL and Template Injection Boundary Testing** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E05.04-S01` | **Path Traversal and Content Boundary Verification** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E05.05-S01` | **Server-Side Request Forgery and Cloud Metadata Boundary Check** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E05.06-S01` | **Cross-Origin Resource Sharing (CORS) Policy Audit** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E06.01-S01` | **Linux Privilege Boundary and SUID Binary Audit** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E06.02-S01` | **Windows Service and Registry Privilege Escalation Audit** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E06.03-S01` | **Local Host Credential Storage and File Audit** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E07.01-S01` | **Active Directory Object and Relationship Analysis** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E07.02-S01` | **Kerberos Service Ticket and AS-REP Pre-Authentication Audit** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E07.03-S01` | **NTLM Relay and Multicast Poisoning Defense Verification** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E07.04-S01` | **Active Directory Certificate Services (AD CS) Misconfiguration Audit** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E10.01-S01` | **Kubernetes Cluster Identity and Context Verification** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E10.02-S01` | **Kubescape Automated Hardening and Control Assessment** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E10.04-S01` | **kube-bench CIS Benchmark Control Plane Audit** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E10.05-S01` | **kube-hunter Active Vulnerability and Port Hunting** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E10.06-S01` | **Container Image and Cluster Workload CVE Assessment** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E10.07-S01` | **Kubernetes Bad Pods and Container Escape Boundary Verification** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E10.08-S01` | **Kubernetes RBAC and Service Account Privilege Escalation Analysis** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E10.09-S01` | **Kubernetes Node and Control Plane Exposure Assessment** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E10.10-S01` | **Multi-Stage Kubernetes Kill-Chain Validation** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E15.01-S01` | **Controlled Adversary Payload and Command Simulation** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E15.02-S01` | **Internal Network Pivoting and Tunneling Simulation** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E15.03-S01` | **Reversible Persistence and Defense Evasion Simulation** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E03.01-S01` | **Authorized Adversary Engagement Intake and Action Planning** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E03.02-S01` | **Specialist Routing and Bounded Workflow Handoffs** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E03.03-S01` | **Scenario Laboratory Environment and Harness Management** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |
+| `COPS-E03.04-S01` | **Package Workflow and Capability Diagnostics** | scenario | — | `planned` | Historical catalog reference only; no supported scenario execution, adapters, workers or laboratory readiness. |

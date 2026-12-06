@@ -8,7 +8,7 @@
   <a href="https://sodejm.github.io/copilot-operation-plugin-for-security/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg" alt="Documentation Site"></a>
   <img src="https://img.shields.io/badge/python-3.14+-3776AB.svg?logo=python&logoColor=white" alt="Python 3.14+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-green.svg" alt="License"></a>
-  <img src="https://img.shields.io/badge/execution-100%25%20offline--first-success.svg" alt="Offline First">
+  <img src="https://img.shields.io/badge/workflows-offline-success.svg" alt="Offline workflows">
   <a href="docs/COVERAGE_MATRIX.md"><img src="https://img.shields.io/badge/MITRE%20ATT%26CK-v18.0-orange.svg" alt="MITRE ATT&CK v18.0"></a>
   <img src="https://img.shields.io/badge/assistants-Copilot%20%7C%20Claude%20%7C%20Codex-purple.svg" alt="Universal Portability">
 </p>
@@ -153,7 +153,7 @@ Each package lives in its own self-contained directory under `plugins/<category>
 | **[Host Assessment Workbench](plugins/offensive-security/host-assessment-workbench/README.md)** | Offensive Security | <span class="badge badge-experimental">Experimental</span> | Classifies local Linux and Windows privilege-boundary exports and imported canary reports without host execution. | `python3 -m cops demo host-assessment-workbench` |
 | **[Foundry Agent Harness](plugins/offensive-security/foundry-agent-harness/README.md)** | Offensive Security | <span class="badge badge-beta">Beta</span> | Rehearses synthetic agent/MCP authorization and provider response normalization with deterministic local fixtures. | `python3 -m cops check foundry-agent-harness` |
 | **[Web API Assessment Workbench](plugins/offensive-security/web-api-assessment-workbench/README.md)** | Offensive Security | <span class="badge badge-experimental">Experimental</span> | Inventories and assesses imported HAR, OpenAPI, GraphQL, Postman, and gateway records through offline fixtures. | `python3 -m cops demo web-api-assessment-workbench` |
-| **[Incident Response Sandbox](plugins/incident-response/incident-response-sandbox/README.md)** | Incident Response | <span class="badge badge-experimental">Experimental</span> | Rehearses containment workflows, calculates blast radius, and generates cryptographic execution receipts. | `python3 -m cops check incident-response-sandbox` |
+| **[Incident Response Sandbox](plugins/incident-response/incident-response-sandbox/README.md)** | Incident Response | <span class="badge badge-experimental">Experimental</span> | Reviews local response plans and blast radius; bundled fixtures rehearse approval, receipt, rollback, and expiry behavior. | `python3 -m cops check incident-response-sandbox` |
 | **[Compliance Posture Workbench](plugins/governance-compliance/compliance-posture-workbench/README.md)** | Governance & Compliance | <span class="badge badge-experimental">Experimental</span> | Maps dated, versioned evidence to SOC 2, NIST, CIS, ISO, and PCI controls while preserving missing and stale states. | `python3 -m cops demo compliance-posture-workbench` |
 
 For in-depth guidance on choosing the right plugin for your operational scenario, see the **[When to Use Each Plugin Guide](docs/plugin-guide.md)**.

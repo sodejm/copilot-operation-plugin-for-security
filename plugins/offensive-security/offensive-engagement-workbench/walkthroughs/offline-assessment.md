@@ -1,6 +1,6 @@
 # offensive-engagement-workbench offline walkthrough
 
-Authorized adversary engagement intake, scope boundary validation, and immutable execution planning.
+Historical engagement JSON inspection; execution and planning are retired.
 
 This walkthrough uses only declared repository Python entrypoints. Review the
 [operator playbook](../docs/PLAYBOOK.md) and the
@@ -12,19 +12,19 @@ package directory run from the exported package directory.
 
 ## 1. demo
 
-Run the planning-only engagement playback through a local inert subprocess and write validated evidence artifacts without network requests.
+Inspect historical synthetic JSON and emit deterministic digest and scope counts without execution.
 
 Working directory: `.`.
 
 ```text
-python3 plugins/offensive-security/offensive-engagement-workbench/scripts/demo.py --tool-version python3=3.11.9 --output-dir build/playbacks/offensive-engagement-workbench
+python3 plugins/offensive-security/offensive-engagement-workbench/scripts/demo.py
 ```
 
 Expected evidence:
 
 - the declared command exits successfully.
 - reported results are limited to the supplied offline fixtures and metadata.
-- Expected durable writes: `['build/playbacks/offensive-engagement-workbench']`.
+- Expected durable writes: `[]`.
 
 ## 2. validation-1
 
@@ -51,9 +51,7 @@ effectiveness, installation, or authorization.
 
 ## Cleanup and reset
 
-Remove only the declared generated destinations after reviewing their evidence:
-
-- `build/playbacks/offensive-engagement-workbench`
+The declared entrypoints have no durable output destination in their argv.
 
 Inspect package changes from the repository root:
 
@@ -65,9 +63,7 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 
 ## Limits
 
-- Operator authorization and rules of engagement envelope are required before executing plans.
-- Only non-destructive, bounded assessment actions are modeled.
-- Active live execution is refused when assessment window, emergency contact, or budget limits are incomplete.
-- Network egress is prohibited outside explicitly approved live execution scopes.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- Historical fixture inspection only; execution and plan compilation are retired.
+- Declared scope and credential references are inert assertions, not authorization or live evidence.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

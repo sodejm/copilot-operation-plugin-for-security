@@ -49,9 +49,12 @@ def diagnose_plugin_package(package_dir: Path) -> PackageDiagnostic:
     else:
         checks.append(DiagnosticCheck("playbook", "warning", "docs/PLAYBOOK.md missing or minimal"))
 
-    # 4. Check scripts/validate-package.py
-    script_path = package_dir / "scripts" / "validate-package.py"
-    has_validation_script = script_path.is_file()
+    # 4. Check the retained validator spelling, while accepting legacy packages.
+    validator_paths = (
+        package_dir / "scripts" / "validate_package.py",
+        package_dir / "scripts" / "validate-package.py",
+    )
+    has_validation_script = any(path.is_file() for path in validator_paths)
     if has_validation_script:
         checks.append(DiagnosticCheck("validation_script", "passed", "Offline package validator present"))
     else:

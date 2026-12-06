@@ -88,7 +88,7 @@ When the selected profile is marked critical, or you pass `--critical`, the rout
 python3 -m cops route "cops-pentest-specialist" --json
 ```
 
-The command returns routing data; it does not launch agents or execute the task. The `interactive_authorization_required` field comes from the selected profile. A prompt appears only when you pass `--authorize` and that field is true. A routing authorization receipt does not replace the separate [execution authorization requirements](AUTHENTICATED_EXECUTION.md).
+The command returns routing data; it does not launch agents or execute the task. The `interactive_authorization_required` field comes from the selected profile. A prompt appears only when you pass `--authorize` and that field is true. A routing authorization receipt approves routing only. This release has no execution dispatcher; see the [retirement record](decisions/0002-lab-engine-retirement.md).
 
 ## Model and effort suggestions
 
@@ -138,7 +138,7 @@ replace execution authorization.
 
 | Agent Profile ID | Role | Key Capabilities |
 | :--- | :--- | :--- |
-| `cops-incident-responder` | Incident Responder | Containment playbooks, blast radius calculation, cryptographic execution receipts. |
+| `cops-incident-responder` | Incident Responder | Local response-plan analysis, blast radius calculation, and synthetic receipt fixtures. |
 | `cops-forensic-collector` | Forensic Evidence Collector | Tamper-evident evidence capture, hash generation, chain-of-custody verification. |
 | `cops-malware-analyst` | Static Malware Analyst | Static binary triage, string extraction, PE header analysis, capability identification. |
 
@@ -153,7 +153,7 @@ replace execution authorization.
 | `cops-exposure-analyst` | Vulnerability Exposure Analyst | SBOM correlation (CycloneDX/SPDX), CVE reachability analysis, exploit exposure scoring. |
 | `cops-appsec-engineer` | Application Security Engineer | Static code review, logging gap analysis, patch security review, CWE pattern detection. |
 | `cops-threat-intel-analyst` | Threat Intelligence Analyst | IOC enrichment, MITRE ATT&CK actor attribution, offline feed correlation. |
-| `cops-secrets-remediation-specialist` | Secrets Remediation Specialist | Bounded, read-only Git-history review, redacted exposure evidence, and rotation or revocation guidance. |
+| `cops-secrets-remediation-specialist` | Secrets Remediation Specialist | Imported redacted exposure evidence and rotation or revocation guidance. |
 | `cops-supply-chain-specialist` | Supply Chain Security Specialist | Lockfile and SBOM review against pinned advisory evidence, workflow permissions, and registry-resolution risks. |
 
 ---
@@ -166,8 +166,8 @@ replace execution authorization.
 | `cops-logging-architect` | Enterprise Logging Architect | Telemetry pipeline design (Cribl Stream, Splunk, Sentinel), ingestion volume management. |
 | `cops-compliance-auditor` | Security & Compliance Auditor | Versioned SOC 2, CIS, and NIST evidence mappings with supported, unsupported, and unknown outcomes. |
 | `cops-cloud-posture-specialist` | Cloud Posture Specialist | Bounded Terraform plan, rendered Kubernetes, and cloud configuration export review with explicit coverage limits. |
-| `cops-network-segmentation-specialist` | Network Segmentation Specialist | Expected versus recorded reachability, firewall and NetworkPolicy evidence, and bounded laboratory connectivity checks. |
-| `cops-tls-crypto-specialist` | TLS & Cryptography Specialist | Certificate and JWT/JWKS configuration review and ephemeral TLS/mTLS service tests. |
+| `cops-network-segmentation-specialist` | Network Segmentation Specialist | Imported reachability, firewall and NetworkPolicy evidence, with explicit collection limits. |
+| `cops-tls-crypto-specialist` | TLS & Cryptography Specialist | Local certificate and JWT/JWKS verification and imported TLS observations. |
 
 ---
 
@@ -188,7 +188,7 @@ flowchart LR
     AUDIT --> COMPLETE["Completed handoff record"]
 ```
 
-The approved `ActionPlan` supplies the bounds checked by this workflow. Tool execution and its authorization use separate execution contracts and controls.
+The approved `ActionPlan` supplies the bounds checked by this handoff review. The workflow records metadata and evidence; it does not dispatch tools.
 
 ---
 

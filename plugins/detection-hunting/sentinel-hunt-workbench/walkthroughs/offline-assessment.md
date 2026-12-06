@@ -97,5 +97,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 
 - The reference evaluator is not a Kusto engine or a Microsoft Sentinel emulator.
 - Tenant behavior, cost, latency, false-positive rates, host activation, and live integrations remain unverified.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

@@ -41,7 +41,7 @@
         }
       },
       "id": "demo",
-      "purpose": "Run the passive planning playback, including semantic rerun assertions and active-mode rejection.",
+      "purpose": "Check passive supplied-file reconciliation, repeatability, and active-mode rejection.",
       "timeout_seconds": 30,
       "working_directory": "."
     },
@@ -108,7 +108,7 @@
   },
   "package_path": "plugins/offensive-security/attack-surface-planner",
   "plugin_id": "attack-surface-planner",
-  "purpose": "Reconcile approved Microsoft/Azure scope with pinned local exports and produce passive review plans.",
+  "purpose": "Reconcile supplied passive inventory exports and declared scope without target collection.",
   "schema_version": "cops.plugin-playbook/v1",
   "status": {
     "isolated_laboratory": "unverified",

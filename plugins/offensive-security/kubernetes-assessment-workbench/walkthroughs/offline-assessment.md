@@ -67,5 +67,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - A Namespace UID is an object identity anchor and does not prove a universal cluster identity.
 - No kubeconfig, kubectl, cluster API, node, control-plane, or admission-controller integration is exercised.
 - The report never authorizes live execution or establishes security posture, exploitability, or complete coverage.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

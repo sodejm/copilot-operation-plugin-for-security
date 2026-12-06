@@ -1,51 +1,36 @@
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 from pathlib import Path
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-CONTRIBUTOR_SKILL = REPOSITORY_ROOT / ".agents" / "skills" / "web-api-inventory-and-replay" / "SKILL.md"
-PACKAGED_SKILL = (
-    REPOSITORY_ROOT
-    / "plugins"
-    / "offensive-security"
-    / "web-api-assessment-workbench"
-    / "skills"
-    / "web-api-inventory-and-replay"
-    / "SKILL.md"
-)
-PACKAGE_README = REPOSITORY_ROOT / "plugins" / "offensive-security" / "web-api-assessment-workbench" / "README.md"
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = Path("skills/web-api-inventory-and-replay/SKILL.md")
+PACKAGE = ROOT / "plugins/offensive-security/web-api-assessment-workbench"
 
 
-def test_contributor_and_packaged_scanner_skills_have_identical_contracts():
-    def service_contract(path: Path) -> str:
-        return path.read_text(encoding="utf-8").split("## Observed service routing\n", 1)[1].split("\n## ", 1)[0]
+def test_skill_mirrors_share_the_offline_evidence_contract():
+    published = (PACKAGE / SKILL).read_bytes()
+    for adapter in (".agents", ".claude"):
+        assert (ROOT / adapter / SKILL).read_bytes() == published
+    content = " ".join(published.decode("utf-8").split())
+    assert "OpenAPI, Postman, HAR, or raw HTTP evidence" in content
+    assert "does not contact any listed server" in content
+    assert "Keep raw credentials, cookies, query values and request bodies out of prompts and reports" in content
 
-    assert service_contract(CONTRIBUTOR_SKILL) == service_contract(PACKAGED_SKILL)
 
-
-def test_scanner_skill_requires_sanitized_request_evidence():
-    required_safety_terms = (
-        "Preserve only a sanitized request summary",
-        "query parameter names with every value replaced by `[REDACTED]`",
-        "Never retain raw `Authorization`, `Proxy-Authorization`, `Cookie`, or `Set-Cookie` headers",
-        "API keys, tokens, query values, or request bodies",
-        "digest of approved non-secret content",
+def test_package_demo_imports_and_redacts_local_evidence(tmp_path):
+    result = subprocess.run(
+        [sys.executable, str(PACKAGE / "scripts/demo.py")],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=True,
     )
-    for path in (CONTRIBUTOR_SKILL, PACKAGED_SKILL):
-        content = path.read_text(encoding="utf-8")
-        for term in required_safety_terms:
-            assert term in content
-        assert "Preserve the observed request" not in content
-
-
-def test_package_documents_bounded_multi_source_import_and_har_authentication():
-    content = PACKAGE_README.read_text(encoding="utf-8")
-    for term in (
-        "8 MiB input ceiling",
-        "provenance_sources",
-        "Authorization: Bearer <placeholder>",
-        "Authorization: Basic <placeholder>",
-        "COPS_WEB_API_BEARER_TOKEN",
-        "COPS_WEB_API_BASIC_CREDENTIALS_B64",
-    ):
-        assert term in content
+    report = json.loads(result.stdout)
+    assert report["status"] == "passed"
+    assert report["mode"] == "offline-inventory"
+    assert report["network_requests"] == 0
+    assert report["inventory"]["credentials_redacted"] is True
+    assert report["inventory"]["endpoints_count"] == 4

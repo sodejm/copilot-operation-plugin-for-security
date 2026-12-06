@@ -1,31 +1,17 @@
 PYTHON ?= python3
-LABORATORY_ARGS ?=
-
 .PHONY: doctor list-plugins validate-packages check-packages generate-marketplaces \
 	check-marketplaces validate-contract check-docs sync-agent-adapters check-agent-adapters \
-	check-prerequisites check-issue-coverage setup-hooks generate-playbooks check-playbooks check-laboratory \
-	check-web-api-acceptance check-agent-mcp-acceptance check
+	check-prerequisites check-issue-coverage setup-hooks generate-playbooks check-playbooks \
+	build-wheel check-offline-wheel check
 
 check-docs:
 	"$(PYTHON)" scripts/agent/validate_docs.py
-
-# Real disposable loopback services; distinct from offline package checks and isolation qualification.
-check-web-api-acceptance:
-	"$(PYTHON)" scripts/check_web_api_acceptance.py
-
-# Disposable stdio laboratories and the approved isolated-worker path; no hosted provider claims.
-check-agent-mcp-acceptance:
-	"$(PYTHON)" scripts/check_agent_mcp_acceptance.py
 
 generate-playbooks:
 	"$(PYTHON)" scripts/generate_plugin_playbooks.py
 
 check-playbooks:
 	"$(PYTHON)" scripts/generate_plugin_playbooks.py --check
-
-# Kept separate from portable checks; a blocked isolation boundary fails readiness.
-check-laboratory:
-	"$(PYTHON)" scripts/check_laboratory.py $(LABORATORY_ARGS)
 
 doctor:
 	"$(PYTHON)" scripts/agent/doctor.py
@@ -59,6 +45,13 @@ check-prerequisites:
 
 check-issue-coverage:
 	"$(PYTHON)" scripts/agent/check_issue_coverage.py
+
+build-wheel:
+	"$(PYTHON)" -m build --wheel --outdir dist
+
+# This uses only the copied packs' saved fixtures; no network or host service.
+check-offline-wheel: build-wheel
+	"$(PYTHON)" tools/check_offline_wheel.py --wheel-dir dist
 
 setup-hooks:
 	"$(PYTHON)" scripts/agent/install_hooks.py
