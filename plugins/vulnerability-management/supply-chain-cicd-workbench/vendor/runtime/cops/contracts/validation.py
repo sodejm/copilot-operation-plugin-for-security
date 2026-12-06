@@ -12,7 +12,17 @@ from cops.evidence.validation import _check
 
 from .lifecycle import RUN_RESULT_STATUSES, ContractError
 
-SCHEMAS: Path = Path(__file__).resolve().parents[2] / "catalog" / "schemas"
+
+def _schema_root() -> Path:
+    """Locate schemas in the private wheel bundle or repository checkout."""
+    package_root = Path(__file__).resolve().parents[1]
+    installed_bundle = package_root / "_bundle" / "catalog" / "schemas"
+    if installed_bundle.is_dir():
+        return installed_bundle
+    return Path(__file__).resolve().parents[2] / "catalog" / "schemas"
+
+
+SCHEMAS = _schema_root()
 
 IDENTIFIER_PATTERNS: dict[str, re.Pattern[str]] = {
     "engagement": re.compile(r"^eng-[a-z0-9_-]{4,64}$"),
@@ -49,6 +59,7 @@ SCHEMA_MAP: dict[str, str] = {
     "cops.detection-validation-report/v1": "detection-validation-report.schema.json",
     "cops.retest-input/v1": "retest-input.schema.json",
     "cops.retest-report/v1": "retest-report.schema.json",
+    "cops.laboratory-retest-evidence/v1": "laboratory-retest-evidence.schema.json",
 }
 
 TYPE_MAP: dict[str, str] = {
@@ -68,6 +79,7 @@ TYPE_MAP: dict[str, str] = {
     "cops.detection-validation-report/v1": "detection_validation_report",
     "cops.retest-input/v1": "retest_input",
     "cops.retest-report/v1": "retest_report",
+    "cops.laboratory-retest-evidence/v1": "laboratory_retest_evidence",
 }
 
 

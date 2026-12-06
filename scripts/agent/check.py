@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run COPS repository, plugin, scenario, and contributor-skill checks."""
+"""Run retained COPS repository and offline-pack checks."""
 
 from __future__ import annotations
 
@@ -50,17 +50,53 @@ def main() -> int:
         run([sys.executable, "scripts/agent/bundle_evidence.py", "--check"]),
         run([sys.executable, "-m", "cops", "generate", "--check"]),
         run([sys.executable, "-m", "cops", "coverage", "--check"]),
-        run([sys.executable, "-m", "cops", "check"]),
-        run([sys.executable, "scripts/check_web_api_acceptance.py"]),
-        run([sys.executable, "scripts/check_agent_mcp_acceptance.py"]),
     ]
     if (ROOT / "tests").is_dir():
-        checks.append(run([sys.executable, "-m", "pytest", "tests", "-q"]))
-    plugin_tests = ROOT / "plugins/detection-hunting/attack-path-workbench/tests"
-    if plugin_tests.is_dir():
-        checks.append(run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], cwd=plugin_tests.parent))
-    for suite in sorted((ROOT / ".agents" / "skills").glob("*/tests")):
-        checks.append(run([sys.executable, "-m", "unittest", "discover", "-s", str(suite), "-v"]))
+        checks.append(
+            run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pytest",
+                    "-q",
+                    "tests/test_pack_artifacts.py",
+                    "tests/test_pack_inventory.py",
+                    "tests/test_pack_inventory_reports.py",
+                    "tests/test_pack_logging.py",
+                    "tests/test_pack_soc.py",
+                    "tests/test_defensive_commands.py",
+                    "tests/test_defensive_composition.py",
+                    "tests/test_skill_install.py",
+                    "tests/test_retired_cli.py",
+                    "tests/test_retired_discovery.py",
+                    "tests/test_native_skill_qualification.py",
+                    "tests/test_historical_receipt.py",
+                    "tests/test_historical_handoff.py",
+                    "tests/test_stored_evidence.py",
+                    "tests/test_report_exports.py",
+                    "tests/test_offline_research.py",
+                    "tests/step_defs/test_skill_install_steps.py",
+                    "tests/step_defs/test_sentinel_native_skill_steps.py",
+                    "-k",
+                    "not test_installed_runtimes_are_self_contained",
+                ]
+            )
+        )
+        checks.append(
+            run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pytest",
+                    "-q",
+                    "tests/test_skill_install.py",
+                    "-k",
+                    "test_installed_runtimes_are_self_contained",
+                ]
+            )
+        )
+    checks.append(run([sys.executable, "-m", "build", "--wheel", "--outdir", "dist"]))
+    checks.append(run([sys.executable, "tools/check_offline_wheel.py", "--wheel-dir", "dist"]))
     if (ROOT / ".git").exists():
         checks.append(run(["git", "diff", "--check"]))
     if all(checks):

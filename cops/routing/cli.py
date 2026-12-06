@@ -1,4 +1,4 @@
-"""Command-line interface for COPS specialist agent discovery, routing, and authorization."""
+"""Command-line interface for COPS specialist agent discovery and advisory routing."""
 
 from __future__ import annotations
 
@@ -8,8 +8,6 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-
-from cops.authorization import ensure_authorization
 
 from .catalog import get_specialist, load_specialists_registry
 from .classifier import route_request
@@ -126,7 +124,10 @@ def command_info(args: argparse.Namespace) -> int:
 
 
 def command_route(args: argparse.Namespace) -> int:
-    # Validate untrusted catalog input before any interactive authorization.
+    if getattr(args, "authorize", False):
+        print("error: execution authorization has been retired; routing is advisory only", file=sys.stderr)
+        return 2
+    # Validate untrusted catalog input before advisory routing.
     try:
         advice = _model_advice(args)
     except ModelCatalogError as exc:
@@ -151,28 +152,10 @@ def command_route(args: argparse.Namespace) -> int:
             question="Which outcome should the review prioritize?",
         )
     else:
-        decision = bundled or route_request(
-            args.query, force_critical=args.critical, input_kinds=input_kinds
-        )
+        decision = bundled or route_request(args.query, force_critical=args.critical, input_kinds=input_kinds)
     out = decision.to_dict()
     if advice is not None:
         out["model_advice"] = advice
-
-    authorize = getattr(args, "authorize", False)
-    if authorize and decision.status == "routed" and decision.interactive_authorization_required:
-        scope = getattr(args, "scope", None) or ["default-workspace"]
-        action = getattr(args, "action", None) or "execute-specialist-assessment"
-        receipt = ensure_authorization(
-            specialist_id=decision.primary_profile.id,
-            action_type=action,
-            target_scope=scope,
-            allowed_operations=list(decision.primary_profile.skills),
-            interactive=True,
-        )
-        if args.json:
-            out["authorization_receipt"] = receipt.to_dict()
-            print(json.dumps(out, indent=2))
-            return 0
 
     if args.json:
         print(json.dumps(out, indent=2))
@@ -236,28 +219,16 @@ def command_route(args: argparse.Namespace) -> int:
     return 0
 
 
-def command_authorize(args: argparse.Namespace) -> int:
-    profile = get_specialist(args.specialist)
-    scope = args.scope if args.scope else ["default-target-scope"]
-    action = args.action if args.action else "general-assessment"
-    allowed_ops = args.ops if args.ops else list(profile.skills)
-
-    receipt = ensure_authorization(
-        specialist_id=profile.id,
-        action_type=action,
-        target_scope=scope,
-        allowed_operations=allowed_ops,
-        interactive=not args.non_interactive,
-    )
-    if args.json:
-        print(json.dumps(receipt.to_dict(), indent=2))
-    return 0
-
-
 def main(argv: Sequence[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and (
+        argv[0] == "authorize" or (argv[0] == "route" and any(a.split("=", 1)[0] == "--authorize" for a in argv[1:]))
+    ):
+        print("error: execution authorization has been retired; routing is advisory only", file=sys.stderr)
+        return 2
     parser = argparse.ArgumentParser(
         prog="python3 -m cops.routing",
-        description="COPS Specialist Agent Routing and Authorization CLI",
+        description="COPS advisory specialist routing CLI",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -276,23 +247,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     route_p = subparsers.add_parser("route", help="Route a request to the optimal specialist profile")
     route_p.add_argument("query", help="Security task description or natural language query")
     route_p.add_argument("--critical", action="store_true", help="Force critical criticality level (triad)")
-    route_p.add_argument("--authorize", action="store_true", help="Trigger authorization gate if required")
-    route_p.add_argument("--scope", nargs="+", help="Target scope identifiers for authorization")
-    route_p.add_argument("--action", help="Action name for authorization")
     route_p.add_argument("--json", action="store_true", help="Output JSON format")
     add_input_kind_arguments(route_p)
     add_model_arguments(route_p)
     route_p.set_defaults(func=command_route)
-
-    # authorize
-    auth_p = subparsers.add_parser("authorize", help="Request or verify interactive authorization")
-    auth_p.add_argument("--specialist", required=True, help="Specialist profile ID")
-    auth_p.add_argument("--action", required=True, help="Action type to authorize")
-    auth_p.add_argument("--scope", nargs="+", required=True, help="Target scope (IPs, domains, tenants)")
-    auth_p.add_argument("--ops", nargs="+", help="Allowed operations")
-    auth_p.add_argument("--non-interactive", action="store_true", help="Disable interactive prompt")
-    auth_p.add_argument("--json", action="store_true", help="Output JSON receipt")
-    auth_p.set_defaults(func=command_authorize)
 
     args = parser.parse_args(argv)
     return args.func(args)

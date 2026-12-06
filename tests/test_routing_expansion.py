@@ -357,9 +357,12 @@ def test_generic_project_start_requests_clarification() -> None:
     assert decision.primary_profile is None
 
 
-def test_drafting_request_retains_execution_authorization_requirements() -> None:
+def test_drafting_request_remains_advisory_without_execution_authorization() -> None:
     decision = route_request("Help me plan a penetration test; do not run anything")
     assert decision.status == "routed"
     assert decision.primary_profile.id == "cops-pentest-specialist"
-    assert decision.interactive_authorization_required
+    assert decision.interactive_authorization_required is False
+    assert decision.primary_profile.required_permissions == ("read_supplied_local_evidence",)
     assert decision.triad_plan is not None
+    assert "no agents or tools are launched" in decision.triad_plan.handoff_steps[0]
+    assert "no execution access or evidence certification" in decision.triad_plan.handoff_steps[-1]

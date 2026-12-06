@@ -66,5 +66,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - Only accepts an approved, opaque, local JSON export; does not collect from AD, hosts, LDAP, or Kerberos.
 - Observed relationships and candidate paths do not prove the privilege can be exercised or that exploitation is possible.
 - Missing paths and incomplete collection never establish environmental absence or safety; host installation and live integration are unverified.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

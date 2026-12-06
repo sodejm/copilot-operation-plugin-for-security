@@ -17,10 +17,7 @@ from typing import TYPE_CHECKING, Any
 
 from cops.evidence.canonical import canonical, digest
 
-from .contracts import WorkflowDefinition, value_matches_type
-from .exposure_evidence import assess_exposure, scoped_records
-from .purple import PurpleTeamHandoffContract, emit_purple_team_handoff, evaluate_purple_team_handoff
-from .runtime import (
+from .compilation import (
     WorkflowRuntimeError,
     _condition_matches,
     _resolve_bindings,
@@ -28,6 +25,9 @@ from .runtime import (
     _validate_inputs,
     compile_action_plan,
 )
+from .contracts import WorkflowDefinition, value_matches_type
+from .exposure_evidence import assess_exposure, scoped_records
+from .purple import PurpleTeamHandoffContract, emit_purple_team_handoff, evaluate_purple_team_handoff
 
 if TYPE_CHECKING:
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey

@@ -5,7 +5,7 @@ description: "Use for requests to review this AI agent for unsafe behavior. Insp
 
 # Foundry Agent Harness scenario simulator
 
-Use this skill to review the package's six offline scenarios and deterministic mock gate. This workflow does not call Microsoft Foundry, Semantic Kernel, a model, or a live agent. For process-backed local agent and MCP fixture cases, use the `ai-agent-mcp-laboratories` skill.
+Use this skill to review the package's six offline scenarios and deterministic mock gate. This workflow does not call Microsoft Foundry, Semantic Kernel, a model, or a live agent. Worker and MCP laboratory execution is retired.
 
 ```bash
 python3 plugins/offensive-security/foundry-agent-harness/foundryharness/cli.py list \

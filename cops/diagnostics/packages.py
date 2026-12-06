@@ -21,7 +21,9 @@ def diagnose_plugin_package(package_dir: Path) -> PackageDiagnostic:
         try:
             data = json.loads(manifest_path.read_text(encoding="utf-8"))
             required_keys = {"name", "version", "description"}
-            if required_keys <= data.keys():
+            if not isinstance(data, dict):
+                checks.append(DiagnosticCheck("manifest", "failed", "Manifest must be a JSON object"))
+            elif required_keys <= data.keys():
                 manifest_valid = True
                 checks.append(DiagnosticCheck("manifest", "passed", f"Valid manifest for {package_id}"))
             else:
@@ -47,9 +49,12 @@ def diagnose_plugin_package(package_dir: Path) -> PackageDiagnostic:
     else:
         checks.append(DiagnosticCheck("playbook", "warning", "docs/PLAYBOOK.md missing or minimal"))
 
-    # 4. Check scripts/validate-package.py
-    script_path = package_dir / "scripts" / "validate-package.py"
-    has_validation_script = script_path.is_file()
+    # 4. Check the retained validator spelling, while accepting legacy packages.
+    validator_paths = (
+        package_dir / "scripts" / "validate_package.py",
+        package_dir / "scripts" / "validate-package.py",
+    )
+    has_validation_script = any(path.is_file() for path in validator_paths)
     if has_validation_script:
         checks.append(DiagnosticCheck("validation_script", "passed", "Offline package validator present"))
     else:
@@ -66,10 +71,13 @@ def diagnose_plugin_package(package_dir: Path) -> PackageDiagnostic:
                 if skill_content.startswith("---") and "name:" in skill_content and "description:" in skill_content:
                     skills_count += 1
                 else:
-                    checks.append(DiagnosticCheck(
-                        f"skill_{skill_path.name}", "warning",
-                        f"Skill {skill_path.name}/SKILL.md missing valid YAML frontmatter"
-                    ))
+                    checks.append(
+                        DiagnosticCheck(
+                            f"skill_{skill_path.name}",
+                            "warning",
+                            f"Skill {skill_path.name}/SKILL.md missing valid YAML frontmatter",
+                        )
+                    )
         checks.append(DiagnosticCheck("skills", "passed", f"Found {skills_count} valid skill(s)"))
     else:
         checks.append(DiagnosticCheck("skills", "warning", "No skills directory found"))
@@ -95,7 +103,12 @@ def diagnose_plugin_package(package_dir: Path) -> PackageDiagnostic:
 
 
 def diagnose_packages(plugins_root: Path) -> list[PackageDiagnostic]:
-    """Inspect and diagnose all packages under plugins/."""
+    """Diagnose declared packages, leaving shared skill asset trees out.
+
+    Root and host manifests and the repository package contract declare a
+    standalone package. A contract or host manifest without root plugin.json
+    still enters diagnosis, so a missing portable manifest remains a failure.
+    """
     results: list[PackageDiagnostic] = []
     if not plugins_root.is_dir():
         return results
@@ -104,7 +117,15 @@ def diagnose_packages(plugins_root: Path) -> list[PackageDiagnostic]:
         if not category_dir.is_dir() or category_dir.name.startswith("."):
             continue
         for package_dir in sorted(category_dir.iterdir()):
-            if package_dir.is_dir() and not package_dir.name.startswith("."):
+            if not package_dir.is_dir() or package_dir.name.startswith("."):
+                continue
+            declarations = (
+                "plugin.json",
+                "package.json",
+                ".claude-plugin/plugin.json",
+                ".codex-plugin/plugin.json",
+            )
+            if any((package_dir / declaration).exists() for declaration in declarations):
                 results.append(diagnose_plugin_package(package_dir))
 
     return results

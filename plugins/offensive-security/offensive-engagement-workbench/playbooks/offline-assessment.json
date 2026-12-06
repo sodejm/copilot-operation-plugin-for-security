@@ -3,11 +3,7 @@
     {
       "argv": [
         "python3",
-        "plugins/offensive-security/offensive-engagement-workbench/scripts/demo.py",
-        "--tool-version",
-        "python3=3.11.9",
-        "--output-dir",
-        "build/playbacks/offensive-engagement-workbench"
+        "plugins/offensive-security/offensive-engagement-workbench/scripts/demo.py"
       ],
       "effects": {
         "authorization": "explicit authorization required for any live follow-on; this entrypoint is offline only",
@@ -19,9 +15,7 @@
         "subprocess": "the generator executes none; operator invocation may run subprocesses implemented by the declared repository script",
         "temporary_storage": "implementation-controlled and not retained; location is not declared by argv",
         "write_scope": "complete durable destinations explicitly declared in argv; an empty list means no durable destination is declared, not that the implementation performs no temporary writes",
-        "writes": [
-          "build/playbacks/offensive-engagement-workbench"
-        ]
+        "writes": []
       },
       "expectations": {
         "evidence": [
@@ -29,12 +23,7 @@
           "reported results are limited to the supplied offline fixtures and metadata"
         ],
         "inputs": {
-          "argv": [
-            "--tool-version",
-            "python3=3.11.9",
-            "--output-dir",
-            "build/playbacks/offensive-engagement-workbench"
-          ],
+          "argv": [],
           "implementation_selected": "package-local fixtures may be selected inside the declared script; review the script before invocation",
           "review_sources": [
             "plugins/offensive-security/offensive-engagement-workbench/package.json",
@@ -42,9 +31,7 @@
           ]
         },
         "outputs": {
-          "durable_destinations": [
-            "build/playbacks/offensive-engagement-workbench"
-          ],
+          "durable_destinations": [],
           "process": [
             "exit status",
             "standard output",
@@ -54,7 +41,7 @@
         }
       },
       "id": "demo",
-      "purpose": "Run the planning-only engagement playback through a local inert subprocess and write validated evidence artifacts without network requests.",
+      "purpose": "Inspect historical synthetic JSON and emit deterministic digest and scope counts without execution.",
       "timeout_seconds": 30,
       "working_directory": "."
     },
@@ -109,10 +96,8 @@
     "source": "catalog/plugins.json and package metadata"
   },
   "limitations": [
-    "Operator authorization and rules of engagement envelope are required before executing plans.",
-    "Only non-destructive, bounded assessment actions are modeled.",
-    "Active live execution is refused when assessment window, emergency contact, or budget limits are incomplete.",
-    "Network egress is prohibited outside explicitly approved live execution scopes."
+    "Historical fixture inspection only; execution and plan compilation are retired.",
+    "Declared scope and credential references are inert assertions, not authorization or live evidence."
   ],
   "links": {
     "operator_playbook": "../docs/PLAYBOOK.md",
@@ -121,7 +106,7 @@
   },
   "package_path": "plugins/offensive-security/offensive-engagement-workbench",
   "plugin_id": "offensive-engagement-workbench",
-  "purpose": "Authorized adversary engagement intake, scope boundary validation, and immutable execution planning.",
+  "purpose": "Historical engagement JSON inspection; execution and planning are retired.",
   "schema_version": "cops.plugin-playbook/v1",
   "status": {
     "isolated_laboratory": "unverified",

@@ -99,6 +99,59 @@ class DefensiveCommandTests(unittest.TestCase):
                     self.assertEqual(self.tool(chat, name, args)["status"], "failed")
             self.assertEqual(list(state.rglob("checkpoint.sqlite3")), [])
 
+    def test_changed_registry_prerequisites_reject_cli_and_mcp_without_state(self):
+        fault = """
+import json, runpy, sys
+from dataclasses import replace
+from cops.workflows import detection_quality as pilot
+profile = pilot.get_specialist(pilot.SPECIALIST)
+changed = json.loads(sys.argv.pop(1))
+pilot.get_specialist = lambda *args: replace(profile, **changed)
+entrypoint = sys.argv.pop(1)
+runpy.run_module(entrypoint, run_name='__main__')
+"""
+        for changed in (
+            {"tools": ["detectionquality"]},
+            {"required_permissions": ["read_supplied_artifacts"]},
+            {"required_permissions": ["read_supplied_local_evidence", "network_access"]},
+            {"interactive_authorization_required": True},
+        ):
+            with self.subTest(changed=changed), tempfile.TemporaryDirectory() as raw:
+                state = Path(raw) / "absent-state"
+                env = {**os.environ, "XDG_STATE_HOME": str(state)}
+                command = [sys.executable, "-c", fault, json.dumps(changed)]
+                result = subprocess.run(
+                    [*command, "cops", "run", "detection-quality-review", "--json"],
+                    cwd=ROOT,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["status"], "failed")
+                message = {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {"name": "cops.run_skill", "arguments": {"skill_id": "detection-quality-review"}},
+                }
+                mcp = subprocess.run(
+                    [*command, "cops.copilot"],
+                    cwd=ROOT,
+                    env=env,
+                    input=json.dumps(message) + "\n",
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+                self.assertEqual(mcp.returncode, 0, mcp.stderr)
+                reply = json.loads(mcp.stdout)["result"]
+                self.assertTrue(reply["isError"])
+                self.assertEqual(json.loads(reply["content"][0]["text"])["status"], "failed")
+                self.assertNotIn(raw, result.stdout + result.stderr + mcp.stdout + mcp.stderr)
+                self.assertFalse(state.exists())
+
     def test_malformed_tool_envelopes_keep_server_available(self):
         with tempfile.TemporaryDirectory() as raw:
             messages = [

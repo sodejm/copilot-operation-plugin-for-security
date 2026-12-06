@@ -1,4 +1,4 @@
-"""Fail-closed verification of durable, lab-only execution evidence for retest review."""
+"""Verify saved laboratory execution evidence for historical retest review."""
 
 from __future__ import annotations
 
@@ -13,16 +13,16 @@ from typing import Any
 from cops.contracts.models import ActionPlan, CleanupReceipt, ExecutionAuthorization, LaboratoryEnvironment
 from cops.contracts.validation import validate_contract
 from cops.evidence.canonical import digest, timestamp
-from cops.execution.authorization import AuthorizationTrustStore, verify_execution_authorization
-from cops.execution.ssh_execution import RemoteAuthorizedRun, validate_remote_authorized_run
-from cops.execution.ssh_transport import SSHRemoteEndpointInventory, endpoint_identity
-from cops.execution.supervisor_attestation import verify_attested_authorized_run
-from cops.laboratory.receipts import (
+from cops.stored_evidence.attestation import verify_attested_authorized_run
+from cops.stored_evidence.authorization import AuthorizationTrustStore, verify_execution_authorization
+from cops.stored_evidence.endpoints import SSHRemoteEndpointInventory, endpoint_identity
+from cops.stored_evidence.laboratory import (
     LaboratoryCaseObservation,
     LaboratoryObservation,
     LaboratoryObservationTrustStore,
     verify_receipt_signature,
 )
+from cops.stored_evidence.remote_run import RemoteAuthorizedRun, validate_remote_authorized_run
 
 
 class RetestExecutionEvidenceError(ValueError):

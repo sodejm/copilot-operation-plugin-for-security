@@ -17,6 +17,7 @@ from cops.capabilities import (
     CapabilityTruthError,
     audit_capabilities,
     build_capability_registry,
+    generate_capability_matrix_markdown,
 )
 
 
@@ -26,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Reconcile advertised capabilities and audit truth-in-advertising boundaries.",
     )
     parser.add_argument("--check", action="store_true", help="verify capabilities without modifying files")
-    parser.add_argument("--write", action="store_true", help="write catalog/capabilities.json and update docs")
+    parser.add_argument("--write", action="store_true", help="write catalog/capabilities.json and docs/CAPABILITIES.md")
     parser.add_argument("--json", action="store_true", help="output structured JSON to stdout")
     args = parser.parse_args(argv)
 
@@ -54,6 +55,9 @@ def main(argv: list[str] | None = None) -> int:
         # Write catalog/capabilities.json
         cap_path = ROOT / "catalog" / "capabilities.json"
         cap_path.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
+        (ROOT / "docs/CAPABILITIES.md").write_text(
+            generate_capability_matrix_markdown(registry, ROOT), encoding="utf-8"
+        )
         print(f"\nWrote catalog/capabilities.json ({len(registry['capabilities'])} entries)")
 
     return 0

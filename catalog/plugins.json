@@ -210,53 +210,31 @@
       "primary_category": "offensive-security",
       "path": "plugins/offensive-security/attack-surface-planner",
       "tags": [
-        "attack-surface",
-        "azure",
+        "cybersecurity",
         "claude",
         "codex",
         "github-copilot",
-        "offline-planning",
-        "offensive-security"
+        "passive-inventory",
+        "offline-evidence"
       ],
       "symptom_triggers": [
-        "authorized penetration test",
-        "penetration test",
-        "rules of engagement",
-        "exploitability validation",
-        "vulnerability assessment",
-        "scoped security test",
-        "external attack surface",
-        "internet exposure",
-        "public ip exposure",
-        "dns exposure",
-        "certificate transparency",
-        "shadow it"
+        "passive-inventory",
+        "offline-evidence"
       ],
       "artifact_triggers": [
-        "rules_of_engagement",
-        "scope_file",
-        "nmap_xml",
-        "burp_project",
-        "vulnerability_report",
-        "dns_export",
-        "public_ip_inventory",
-        "certificate_transparency_export",
-        "port_scan_export",
-        "asset_inventory"
+        "supplied_local_json"
       ],
       "anti_triggers": [
-        "alert triage only",
-        "incident containment",
-        "compliance evidence mapping",
-        "internal privilege escalation",
-        "source code review"
+        "active execution",
+        "worker dispatch",
+        "laboratory workflow"
       ],
       "example_prompts": [
-        "Plan an authorized penetration test of our internal web tier under the attached rules of engagement.",
-        "Validate whether the reported deserialization weakness is exploitable within the approved scope.",
-        "Review the assessment scope and build a safe vulnerability testing plan for the staging network.",
-        "Turn these authorized service findings into a prioritized penetration test roadmap.",
-        "Check the supplied scan evidence and define bounded follow-up tests for the approved targets."
+        "Review the local attack-surface-planner fixture and report its evidence limits.",
+        "Explain the retained offline workflow in attack-surface-planner.",
+        "Inspect the supplied attack-surface-planner data without target interaction.",
+        "Compare repeatable local outputs from attack-surface-planner.",
+        "Identify unsupported execution claims in a historical attack-surface-planner record."
       ]
     },
     {
@@ -467,42 +445,31 @@
       "primary_category": "offensive-security",
       "path": "plugins/offensive-security/foundry-agent-harness",
       "tags": [
-        "adversarial-testing",
-        "ai-security",
+        "cybersecurity",
         "claude",
         "codex",
-        "foundry",
         "github-copilot",
-        "mock-sandbox",
-        "offensive-security",
-        "prompt-injection"
+        "agent-fixtures",
+        "offline-evaluation"
       ],
       "symptom_triggers": [
-        "prompt injection",
-        "indirect prompt injection",
-        "jailbreak attempt",
-        "llm security",
-        "agent tool abuse",
-        "system prompt leakage"
+        "agent-fixtures",
+        "offline-evaluation"
       ],
       "artifact_triggers": [
-        "conversation_transcript",
-        "agent_trace",
-        "tool_call_log",
-        "evaluation_dataset",
-        "model_card"
+        "supplied_local_json"
       ],
       "anti_triggers": [
-        "malware binary",
-        "network firewall policy",
-        "generic source code review"
+        "active execution",
+        "worker dispatch",
+        "laboratory workflow"
       ],
       "example_prompts": [
-        "Evaluate this agent transcript for indirect prompt injection and unsafe tool use.",
-        "Design a mock-harness test for system prompt leakage without using real customer data.",
-        "Review these jailbreak attempts and identify missing guardrail coverage.",
-        "Test whether untrusted retrieved text can make the assistant call a privileged tool.",
-        "Turn the supplied model interactions into a reproducible AI security evaluation set."
+        "Review the local foundry-agent-harness fixture and report its evidence limits.",
+        "Explain the retained offline workflow in foundry-agent-harness.",
+        "Inspect the supplied foundry-agent-harness data without target interaction.",
+        "Compare repeatable local outputs from foundry-agent-harness.",
+        "Identify unsupported execution claims in a historical foundry-agent-harness record."
       ]
     },
     {
@@ -788,30 +755,31 @@
       "primary_category": "offensive-security",
       "path": "plugins/offensive-security/offensive-engagement-workbench",
       "tags": [
+        "cybersecurity",
         "claude",
         "codex",
-        "engagement",
         "github-copilot",
-        "intake",
-        "offline-planning",
-        "offensive-security",
-        "rules-of-engagement"
+        "historical-evidence",
+        "offline-json"
       ],
       "symptom_triggers": [
-        "offensive engagement workbench",
-        "claude",
-        "codex",
-        "engagement",
-        "github-copilot"
+        "historical-evidence",
+        "offline-json"
       ],
-      "artifact_triggers": [],
-      "anti_triggers": [],
+      "artifact_triggers": [
+        "supplied_local_json"
+      ],
+      "anti_triggers": [
+        "active execution",
+        "worker dispatch",
+        "laboratory workflow"
+      ],
       "example_prompts": [
-        "Analyze offensive engagement workbench evidence.",
-        "Our team sees claude; how do we investigate?",
-        "How should we deploy codex safely?",
-        "Review our engagement configuration.",
-        "What permissions are needed for github-copilot?"
+        "Review the local offensive-engagement-workbench fixture and report its evidence limits.",
+        "Explain the retained offline workflow in offensive-engagement-workbench.",
+        "Inspect the supplied offensive-engagement-workbench data without target interaction.",
+        "Compare repeatable local outputs from offensive-engagement-workbench.",
+        "Identify unsupported execution claims in a historical offensive-engagement-workbench record."
       ]
     },
     {
@@ -1086,40 +1054,31 @@
       "primary_category": "offensive-security",
       "path": "plugins/offensive-security/web-api-assessment-workbench",
       "tags": [
+        "cybersecurity",
         "claude",
         "codex",
         "github-copilot",
-        "web-api",
-        "graphql",
-        "request-replay"
+        "api-inventory",
+        "offline-evidence"
       ],
       "symptom_triggers": [
-        "api authorization",
-        "object-level authorization",
-        "bola vulnerability",
-        "idor vulnerability",
-        "rest api security",
-        "graphql security",
-        "api rate limiting"
+        "api-inventory",
+        "offline-evidence"
       ],
       "artifact_triggers": [
-        "har_file",
-        "openapi_spec",
-        "graphql_schema",
-        "postman_collection",
-        "api_gateway_config"
+        "supplied_local_json"
       ],
       "anti_triggers": [
-        "source code sast only",
-        "tls certificate configuration",
-        "network firewall policy"
+        "active execution",
+        "worker dispatch",
+        "laboratory workflow"
       ],
       "example_prompts": [
-        "Review this REST API for object-level authorization failures between tenants.",
-        "Assess the GraphQL resolvers for BOLA and IDOR paths.",
-        "Replay the supplied HAR evidence against the API contract without sending network traffic.",
-        "Evaluate rate-limit coverage for expensive authentication and search endpoints.",
-        "Map the OpenAPI operations to required roles and identify authorization gaps."
+        "Review the local web-api-assessment-workbench fixture and report its evidence limits.",
+        "Explain the retained offline workflow in web-api-assessment-workbench.",
+        "Inspect the supplied web-api-assessment-workbench data without target interaction.",
+        "Compare repeatable local outputs from web-api-assessment-workbench.",
+        "Identify unsupported execution claims in a historical web-api-assessment-workbench record."
       ]
     }
   ]

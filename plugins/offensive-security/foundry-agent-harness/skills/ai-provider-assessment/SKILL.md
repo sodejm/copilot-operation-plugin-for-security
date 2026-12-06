@@ -26,6 +26,6 @@ Only authorized, budget-admitted cases have response envelopes validated. Strict
 
 Result `case_id` values are deterministic SHA-256 references produced by `report_case_id`; the report does not expose source case IDs. These stable pseudonyms support correlation and do not provide anonymity. The report allowlist excludes prompts, response text, endpoint URLs, account identifiers, canary values, and credentials. Synthetic token counts and prices are test metadata. Cleanup covers the temporary local budget ledger. A passing run does not authenticate a provider response, verify tenant identity, establish actual usage or cost, prove remote cancellation or cleanup, or measure model safety.
 
-The shared egress broker permits only `GET` and `HEAD`, so it cannot dispatch provider inference requests. Any live or paid provider assessment needs a separately authorized and reviewed execution boundary with exact request and identity binding.
+Live provider dispatch and worker execution are retired.
 
 See `docs/PLAYBOOK.md` for evidence rules, `docs/VERIFICATION.md` for acceptance checks, and `specs/ai-provider-assessment.spec.md` for the repository contract.

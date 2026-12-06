@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Retire the lab engine, worker entry points and live provider dispatch. The
+  offline Phase 1 pack continues to process local evidence. The
+  [retirement record](docs/decisions/0002-lab-engine-retirement.md) identifies
+  the verified source archive and its custodian.
+
+### Earlier changes
+
 - Collect bounded local Windows service DACL configuration evidence without
   modifying services. Add an actual SCM vulnerable/corrected/denied acceptance
   fixture with verified cleanup after success and failure, gated on Windows CI.

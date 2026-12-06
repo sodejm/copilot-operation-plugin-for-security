@@ -65,5 +65,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 
 - The only supported export mapping is a synthetic illustrative contract; real Wiz exports and queries require approved documentation.
 - Business-impact ratings and MITRE mappings remain pending approved local reference material.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

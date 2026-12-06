@@ -18,7 +18,6 @@ from cops.web_api.models import (
     ReplaySessionReport,
     redact_credential_value,
 )
-from cops.web_api.replay import build_replay_action_plan, preview_replay_session
 from cops.web_api.sanitization import sanitize_body
 
 
@@ -447,7 +446,6 @@ def test_persisted_requests_responses_and_metadata_redact_references(reference):
         response.to_dict(),
         report.to_dict(),
         inventory.to_dict(),
-        preview_replay_session([request], ["example.test"]).to_dict(),
     ):
         encoded = json.dumps(document)
         assert "fixture-" not in encoded
@@ -459,23 +457,6 @@ def test_redaction_marker_cannot_hide_suffix_and_is_idempotent():
     assert redact_credential_value(fake) != fake
     clean = redact_credential_value("fixture-secret")
     assert redact_credential_value(clean) == clean
-
-
-def test_approval_request_digest_does_not_use_lossy_report_serialization():
-    def plan(password):
-        return build_replay_action_plan(
-            plan_id="plan-original",
-            engagement_id="eng-web-api-lab",
-            scenario_id="scen-web-api-assessment",
-            specialist_id="web-api-assessment-workbench",
-            requests=[
-                ReplayRequest("r", "e", "POST", "https://example.test/x", body=json.dumps({"password": password}))
-            ],
-            allowed_destinations=["example.test"],
-            created_at="2026-10-18T00:00:00Z",
-        )
-
-    assert plan("first").operations != plan("second").operations
 
 
 @pytest.mark.parametrize(

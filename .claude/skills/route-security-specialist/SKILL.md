@@ -7,7 +7,7 @@ description: Help choose a security workbench from an ordinary-language goal, su
 
 Use this skill to identify, select, and route incoming security requests to the most qualified COPS specialist agent profile.
 
-Start with the user’s goal. Routing and drafting do not require execution approval, a signed engagement, or a ready worker. Ask a short clarifying question when the goal could fit several workbenches.
+Start with the user’s goal. Routing selects offline advisory profiles and supported local evidence workbenches. Ask a short clarifying question when the goal could fit several workbenches. Active execution, worker dispatch, and authorization issuance are retired; see the [retirement decision](../../../docs/decisions/0002-lab-engine-retirement.md).
 
 ## Model and effort preflight
 
@@ -54,21 +54,19 @@ Keep `xhigh`, `max`, and `ultra` as explicit manual choices.
      Wait for that clarification before selecting a specialist.
    - For high-confidence matches, adopt the persona and operational charter defined in `agents/profiles/<specialist-id>.agent.md`.
 
-3. **Handle Critical Tasks & Triad Orchestration**:
-   - If the task or selected profile is `CRITICAL`, the router automatically outputs a **Triad Execution Plan**:
-     - **Primary Specialist**: Authors initial analysis and candidate plans.
-     - **Domain Skeptic**: Critiques assumptions and tests alternative benign hypotheses.
-     - **Evidence Auditor**: Validates SHA-256 evidence envelopes and verifies authorization receipts.
-   - Treat this as a proposed workflow. Drafts may identify missing evidence and approvals; follow the required Triad handoff before claiming validated deliverables or executing critical actions.
+3. **Review Critical Tasks with Advisory Roles**:
+   - Critical profiles return the compatibility field `triad_plan`, describing three offline review roles:
+     - **Primary Specialist**: Drafts findings from supplied evidence and records limitations.
+     - **Domain Skeptic**: Challenges assumptions and checks benign alternatives against that evidence.
+     - **Evidence Auditor**: Reviews supplied provenance, available hashes, and unresolved evidence gaps.
+   - This advisory plan does not launch agents, perform actions, certify evidence, or issue authorization. Keep unverified claims explicit in the review output.
 
-4. **Verify Interactive Authorization Gate**:
-   - If `Interactive Auth: REQUIRED` is signaled (e.g. penetration testing, red team lateral movement, active containment), confirm operator authorization before consequential execution, not before routing or drafting:
-     ```bash
-     python3 -m cops.routing authorize --specialist <id> --action <action> --scope <target>
-     ```
-   - This specialist receipt does not replace exact-plan approval, worker readiness, scope enforcement, or other execution checks.
-   - In interactive environments, prompt the human operator with explicit scope disclosures.
-   - In non-interactive CI/CD runners, fail closed unless a pre-signed `AuthorizationReceipt` is supplied.
+4. **Interpret Offline Routing Metadata**:
+   - `interactive_authorization_required` remains a compatibility field and is false for offline profiles. Profile criticality describes review needs; it does not enable a retired command or grant execution access.
+   - The former `authorize` command and receipt issuance are unavailable. A saved receipt does not restore an execution path.
+   - For a request that requires live activity, explain the unsupported boundary and offer supported offline review of supplied files or exports.
 
-5. **Execute Deterministic Tooling**:
-   - Delegate heavy data processing (parsing logs, calculating hashes, graph traversals, KQL rendering) to the designated standard-library Python scripts declared in the specialist's profile.
+5. **Use Supported Offline Tooling**:
+   - Select a registered offline skill for local logs, source diffs, evidence exports, or synthetic fixtures. Verify its current help and input contract before invocation.
+   - A routing profile's tools and historical skill names are descriptive metadata; confirm the selected tool is available rather than assuming every listed action can run.
+   - Delegate parsing, hashing, and other deterministic processing to the selected skill's declared scripts, then review the output and its limitations.

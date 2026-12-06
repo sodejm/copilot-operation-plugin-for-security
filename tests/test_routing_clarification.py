@@ -86,12 +86,12 @@ def test_cli_evidence_guidance(entry, command, capsys):
     json_output = json.loads(capsys.readouterr().out)
     decision = json_output["routing"] if command == "explain" else json_output
     (option,) = decision["clarification"]["options"]
-    assert option["tools"] == ["patchreview"]
+    assert option["tools"] == ["python3 -m cops run patch-review"]
     assert option["specialist_id"] == "cops-appsec-engineer"
     assert entry(args) == 0
     output = capsys.readouterr().out
     assert "Suggested input" in output
-    assert "patchreview" in output
+    assert "python3 -m cops run patch-review" in output
 
 
 @pytest.mark.parametrize("entry", [main, routing_main])

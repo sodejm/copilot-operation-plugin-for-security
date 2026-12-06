@@ -1,28 +1,16 @@
-"""Unit tests for COPS dynamic specialist routing, Triad orchestration, and interactive authorization."""
+"""Tests for specialist discovery and offline advisory routing."""
 
 from __future__ import annotations
 
-import io
 import json
-from pathlib import Path
+from dataclasses import replace
 
-import jsonschema
 import pytest
 
-from cops.authorization import (
-    AuthorizationDeniedError,
-    AuthorizationError,
-    AuthorizationReceipt,
-    AuthorizationRequiredError,
-    create_authorization_receipt,
-    ensure_authorization,
-    request_interactive_authorization,
-    validate_receipt_document,
-)
+from cops.routing.catalog import get_specialist
 from cops.routing.classifier import route_request
 from cops.routing.cli import main as cli_main
-
-ROOT = Path(__file__).resolve().parents[1]
+from cops.routing.triad import assemble_triad_plan
 
 
 def test_route_kql_engineer():
@@ -36,11 +24,11 @@ def test_route_kql_engineer():
 
 
 def test_route_pentest_specialist_and_triad():
-    """Verify routing for penetration testing triggers critical level and Triad orchestration."""
+    """Critical penetration-test requests receive an offline advisory review plan."""
     decision = route_request("Plan an authorized penetration test on internal web services")
     assert decision.primary_profile.id == "cops-pentest-specialist"
     assert decision.criticality == "critical"
-    assert decision.interactive_authorization_required
+    assert not decision.interactive_authorization_required
     assert decision.triad_plan is not None
 
     triad = decision.triad_plan
@@ -64,7 +52,7 @@ def test_route_incident_responder():
     decision = route_request("We have a ransomware incident: calculate blast radius and plan host isolation")
     assert decision.primary_profile.id == "cops-incident-responder"
     assert decision.criticality == "critical"
-    assert decision.interactive_authorization_required
+    assert not decision.interactive_authorization_required
     assert decision.triad_plan is not None
     assert decision.triad_plan.skeptic.specialist_id == "cops-soc-analyst"
     assert decision.triad_plan.auditor.specialist_id == "cops-forensic-collector"
@@ -98,7 +86,7 @@ def test_route_active_directory_path_and_boundary(query):
     """Full Active Directory phrases select the offline AD specialist."""
     decision = route_request(query)
     assert decision.primary_profile.id == "cops-ad-specialist"
-    assert decision.interactive_authorization_required
+    assert not decision.interactive_authorization_required
 
 
 def test_route_fallback():
@@ -114,91 +102,6 @@ def test_direct_profile_mention():
     decision = route_request("Let's talk to cops-logging-architect about audit logs")
     assert decision.primary_profile.id == "cops-logging-architect"
     assert decision.confidence == 0.99
-
-
-# --- Interactive Authorization Tests ---
-
-
-def test_authorization_receipt_creation_and_schema():
-    """Verify that create_authorization_receipt generates a valid schema-conforming receipt."""
-    schema_path = ROOT / "catalog" / "schemas" / "authorization-receipt.schema.json"
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
-
-    receipt = create_authorization_receipt(
-        operator="test-operator",
-        specialist_id="cops-pentest-specialist",
-        action_type="scoped-port-audit",
-        target_scope=["10.0.0.0/24"],
-        allowed_operations=["port-scan-review"],
-    )
-
-    doc = receipt.to_dict()
-    jsonschema.validate(instance=doc, schema=schema)
-
-    # Validate receipt with validate_receipt_document
-    validated = validate_receipt_document(doc)
-    assert validated.receipt_id == receipt.receipt_id
-    assert validated.verification_hash == receipt.verification_hash
-
-
-def test_authorization_receipt_tamper_detection():
-    """Verify that modifying receipt fields invalidates the verification hash."""
-    receipt = create_authorization_receipt(
-        operator="test-operator",
-        specialist_id="cops-incident-responder",
-        action_type="host-isolation",
-        target_scope=["server-01.corp"],
-        allowed_operations=["isolate"],
-    )
-    doc = receipt.to_dict()
-
-    # Tamper with scope
-    doc["target_scope"] = ["server-99.corp"]
-    with pytest.raises(AuthorizationError, match="hash mismatch"):
-        validate_receipt_document(doc)
-
-
-def test_interactive_authorization_approved():
-    """Verify interactive authorization prompt succeeds when operator types 'APPROVE'."""
-    buffer = io.StringIO()
-    receipt = request_interactive_authorization(
-        specialist_id="cops-pentest-specialist",
-        action_type="vulnerability-scan",
-        target_scope=["test.corp"],
-        allowed_operations=["passive-review"],
-        input_func=lambda _: "APPROVE",
-        output_stream=buffer,
-    )
-    assert isinstance(receipt, AuthorizationReceipt)
-    assert receipt.specialist_id == "cops-pentest-specialist"
-    assert "Authorization granted" in buffer.getvalue()
-
-
-def test_interactive_authorization_denied():
-    """Verify interactive authorization fails when operator aborts."""
-    buffer = io.StringIO()
-    with pytest.raises(AuthorizationDeniedError, match="aborted by operator"):
-        request_interactive_authorization(
-            specialist_id="cops-pentest-specialist",
-            action_type="vulnerability-scan",
-            target_scope=["test.corp"],
-            allowed_operations=["passive-review"],
-            input_func=lambda _: "no",
-            output_stream=buffer,
-        )
-
-
-def test_non_interactive_without_receipt_fails_closed():
-    """Verify that ensure_authorization fails closed if interactive=False and no receipt given."""
-    with pytest.raises(AuthorizationRequiredError, match="Authorization required"):
-        ensure_authorization(
-            specialist_id="cops-pentest-specialist",
-            action_type="vulnerability-scan",
-            target_scope=["test.corp"],
-            allowed_operations=["passive-review"],
-            receipt_path=None,
-            interactive=False,
-        )
 
 
 def test_cli_routing_and_listing(capsys):
@@ -222,3 +125,52 @@ def test_cli_routing_and_listing(capsys):
     out = capsys.readouterr().out
     parsed = json.loads(out)
     assert parsed["primary_profile"]["id"] == "cops-sentinel-kql-engineer"
+
+
+@pytest.mark.parametrize(
+    ("domain", "evidence_context"),
+    [
+        ("offensive-security", "vulnerability evidence"),
+        ("incident-forensics", "incident timelines"),
+        ("identity-exposure", "identity entitlement exports"),
+        ("logging", "supplied evidence"),
+    ],
+)
+def test_triad_roles_are_offline_advisory_reviews(domain, evidence_context):
+    profile = replace(get_specialist("cops-pentest-specialist"), domain=domain)
+    plan = assemble_triad_plan(profile, "Review this saved evidence")
+    assert evidence_context in plan.primary.review_focus
+    assert "offline" in plan.primary.review_focus
+    assert "no agents or tools are launched" in plan.handoff_steps[0]
+    assert "absent or unverifiable evidence remains unresolved" in plan.handoff_steps[5]
+    assert "no execution access or evidence certification" in plan.handoff_steps[6]
+    assert "no certification or authorization is issued" in plan.auditor.deliverable
+    rendered = json.dumps(plan.to_dict()).lower()
+    for retired_guidance in (
+        "draft vulnerability pocs",
+        "execute scoped offensive",
+        "operator authorization receipt",
+        "cryptographically signed roe",
+        "auditor seals and issues",
+        "cryptographic evidence audit stamp",
+    ):
+        assert retired_guidance not in rendered
+
+
+def test_cli_critical_routing_exposes_advisory_boundary(capsys):
+    assert cli_main(["route", "cops-pentest-specialist", "--json"]) == 0
+    decision = json.loads(capsys.readouterr().out)
+    assert decision["primary_profile"]["id"] == "cops-pentest-specialist"
+    # Criticality remains advisory; offline routing requires no execution approval.
+    assert decision["interactive_authorization_required"] is False
+    assert decision["criticality"] == "critical"
+    assert set(decision["triad_plan"]) == {
+        "task_description",
+        "criticality",
+        "primary",
+        "skeptic",
+        "auditor",
+        "handoff_steps",
+    }
+    assert "Advisory only" in decision["triad_plan"]["handoff_steps"][0]
+    assert "no execution access" in decision["triad_plan"]["handoff_steps"][-1]

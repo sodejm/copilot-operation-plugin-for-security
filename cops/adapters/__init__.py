@@ -1,4 +1,4 @@
-"""Tool adapters package for COPS execution framework."""
+"""Static adapter definitions and parsers for supplied artifacts and local Git history."""
 
 from __future__ import annotations
 

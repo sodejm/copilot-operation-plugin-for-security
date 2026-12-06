@@ -8,7 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
+_SOURCE_ROOT = Path(__file__).resolve().parents[1]
+_BUNDLED_ROOT = Path(__file__).resolve().parent / "_bundle"
+# Wheels carry the immutable pack inputs used by ``install-skills``.  A source
+# checkout deliberately remains its own authority, so contributor tooling and
+# local edits keep their established repository-relative behavior.
+ROOT = _BUNDLED_ROOT if (_BUNDLED_ROOT / "catalog" / "plugins.json").is_file() else _SOURCE_ROOT
 
 
 class CatalogError(ValueError):
@@ -80,9 +85,7 @@ def plugin_records(root: Path = ROOT) -> list[PluginRecord]:
             path = str(raw["path"])
             raw_tags = raw["tags"]
             if not isinstance(raw_tags, list):
-                raise CatalogError(
-                    f"catalog/plugins.json.plugins[{index}].tags must be an array"
-                )
+                raise CatalogError(f"catalog/plugins.json.plugins[{index}].tags must be an array")
             tags = tuple(str(tag) for tag in raw_tags)
             package = load_json(root / path / "package.json", root)
             records.append(
@@ -97,9 +100,7 @@ def plugin_records(root: Path = ROOT) -> list[PluginRecord]:
                 )
             )
         except KeyError as error:
-            raise CatalogError(
-                f"catalog/plugins.json.plugins[{index}] is missing {error.args[0]}"
-            ) from error
+            raise CatalogError(f"catalog/plugins.json.plugins[{index}] is missing {error.args[0]}") from error
     return records
 
 

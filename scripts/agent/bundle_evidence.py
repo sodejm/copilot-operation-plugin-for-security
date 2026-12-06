@@ -20,9 +20,9 @@ SOURCES = tuple(
         "ai_components",
         "export_policy",
         "langsmith_inventory",
+        "redaction",
     )
 ) + (
-    "cops/execution/redaction.py",
     "catalog/schemas/evidence-envelope.schema.json",
     "catalog/schemas/acquisition-receipt.schema.json",
 )

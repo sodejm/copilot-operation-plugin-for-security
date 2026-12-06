@@ -13,7 +13,7 @@
   "limitations": [
     "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.",
     "Isolated laboratory acceptance and production integrations require separate execution evidence.",
-    "Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites."
+    "Only documented local input formats are supported; external acquisition is not verified."
   ],
   "demo": {
     "description": "Compare vulnerable, corrected, insufficient and benign synthetic evidence.",

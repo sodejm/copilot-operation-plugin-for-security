@@ -1,6 +1,6 @@
 # attack-surface-planner offline walkthrough
 
-Reconcile approved Microsoft/Azure scope with pinned local exports and produce passive review plans.
+Reconcile supplied passive inventory exports and declared scope without target collection.
 
 This walkthrough uses only declared repository Python entrypoints. Review the
 [operator playbook](../docs/PLAYBOOK.md) and the
@@ -12,7 +12,7 @@ package directory run from the exported package directory.
 
 ## 1. demo
 
-Run the passive planning playback, including semantic rerun assertions and active-mode rejection.
+Check passive supplied-file reconciliation, repeatability, and active-mode rejection.
 
 Working directory: `.`.
 
@@ -67,5 +67,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - Only the documented local JSON export profiles are supported; no live Azure, Entra, DNS, CT, or endpoint integration is exercised.
 - Hypotheses do not establish exposure, exploitability, effective consent, or comprehensive inventory.
 - Active methods are unavailable.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

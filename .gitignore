@@ -42,6 +42,7 @@ codeql/**/codeql-pack.lock.yml
 *.swp
 
 # Build/Dist outputs
+/cops.egg-info/
 dist/
 build/
 out/

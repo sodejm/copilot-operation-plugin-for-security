@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from cops.diagnostics import (
     DiagnosticReport,
     detect_system_platform,
@@ -17,6 +19,7 @@ from cops.diagnostics import (
     run_diagnostics,
 )
 from cops.diagnostics.cli import command_diagnostics
+from cops.diagnostics.models import ToolDiagnostic
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,13 +61,13 @@ def test_diagnose_tool():
 
 
 def test_diagnose_host_tools():
-    """Verify host tools diagnosis inspects standard security toolset."""
+    """Verify offline host diagnostics require only the local interpreter."""
     tools = diagnose_host_tools()
-    assert len(tools) >= 5
+    assert len(tools) == 1
     tool_map = {t.tool: t for t in tools}
     assert "python3" in tool_map
     assert tool_map["python3"].minimum_version == "3.14.0"
-    assert "nmap" in tool_map
+    assert "nmap" not in tool_map
 
 
 def test_diagnose_plugin_package():
@@ -88,6 +91,8 @@ def test_diagnose_packages_all():
     pkg_ids = [p.package_id for p in packages]
     assert "offensive-engagement-workbench" in pkg_ids
     assert "security-logging-advisor" in pkg_ids
+    assert "artifact-security-workbench" not in pkg_ids
+    assert "governance-evidence-workbench" not in pkg_ids
 
 
 def test_run_diagnostics_report():
@@ -130,7 +135,7 @@ def test_run_diagnostics_tools_only():
     """Verify running diagnostics in tools_only mode skips packages."""
     report = run_diagnostics(ROOT, tools_only=True)
     assert len(report.packages) == 0
-    assert len(report.tools) >= 5
+    assert [tool.tool for tool in report.tools] == ["python3"]
 
 
 def test_command_diagnostics_cli(capsys):
@@ -158,3 +163,112 @@ def test_command_diagnostics_cli(capsys):
     assert code_pkg == 0
     captured_pkg = capsys.readouterr().out
     assert "offensive-engagement-workbench" in captured_pkg
+
+
+def test_package_diagnostics_exclude_shared_skill_assets(tmp_path):
+    plugins = tmp_path / "plugins"
+    asset_group = plugins / "category" / "shared-assets"
+    (asset_group / "skills" / "local-review").mkdir(parents=True)
+    (asset_group / "skills" / "local-review" / "SKILL.md").write_text(
+        "---\nname: local-review\ndescription: Inspect local evidence.\n---\n"
+    )
+    package = plugins / "category" / "product"
+    package.mkdir()
+    (package / "plugin.json").write_text(
+        json.dumps({"name": "product", "version": "1.0.0", "description": "Local review package"})
+    )
+
+    diagnostics = diagnose_packages(plugins)
+    assert [item.package_id for item in diagnostics] == ["product"]
+    assert diagnostics[0].manifest_valid is True
+    # Explicit diagnosis of an undeclared asset group still reports the absence.
+    assert diagnose_plugin_package(asset_group).status == "unready"
+
+
+@pytest.mark.parametrize("declaration", ["package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"])
+def test_package_diagnostics_report_missing_portable_manifest(tmp_path, declaration):
+    plugins = tmp_path / "plugins"
+    package = plugins / "category" / "broken-product"
+    declaration_path = package / declaration
+    declaration_path.parent.mkdir(parents=True)
+    declaration_path.write_text("{}")
+
+    diagnostics = diagnose_packages(plugins)
+    assert len(diagnostics) == 1
+    assert diagnostics[0].status == "unready"
+    assert diagnostics[0].manifest_valid is False
+    assert any(item.name == "manifest" and item.status == "failed" for item in diagnostics[0].checks)
+
+
+@pytest.mark.parametrize("manifest", ["{", "[]", "null", "{}"])
+def test_package_diagnostics_report_invalid_manifest(tmp_path, manifest):
+    plugins = tmp_path / "plugins"
+    package = plugins / "category" / "broken-product"
+    package.mkdir(parents=True)
+    (package / "plugin.json").write_text(manifest)
+
+    diagnostics = diagnose_packages(plugins)
+    assert len(diagnostics) == 1
+    assert diagnostics[0].status == "unready"
+    assert diagnostics[0].manifest_valid is False
+
+
+@pytest.mark.parametrize("machine", ["AMD64", "x86_64"])
+def test_windows_x64_offline_package_diagnostics(monkeypatch, capsys, machine):
+    """Windows x64 offline readiness does not require optional PATH tools."""
+    monkeypatch.setattr("cops.diagnostics.system.platform.system", lambda: "Windows")
+    monkeypatch.setattr("cops.diagnostics.system.platform.machine", lambda: machine)
+    monkeypatch.setattr(
+        "cops.diagnostics.runner.diagnose_host_tools",
+        lambda: [ToolDiagnostic("python3", "missing", None, "3.14.0")],
+    )
+
+    code = command_diagnostics(root=ROOT, package="sentinel-hunt-workbench", as_json=True)
+    captured = capsys.readouterr()
+    data = json.loads(captured.out)
+    assert code == 0, data
+    assert captured.err == ""
+    assert data["system"]["os"] == "windows"
+    assert data["system"]["architecture"] == machine.lower()
+    assert data["system"]["is_supported"] is True
+    assert data["packages"][0]["status"] == "ready"
+    assert data["capability_truth_passed"] is True
+    assert data["tools"][0]["status"] == "missing"
+
+    # Strict mode still rejects the explicitly missing optional executable.
+    assert command_diagnostics(root=ROOT, package="sentinel-hunt-workbench", as_json=True, strict=True) == 1
+    assert json.loads(capsys.readouterr().out)["all_ready"] is False
+
+
+@pytest.mark.parametrize("machine", ["ARM64", "x86", "unknown"])
+def test_windows_unqualified_architectures_fail_closed(monkeypatch, machine):
+    """The Windows support boundary is x64, not every Python architecture."""
+    monkeypatch.setattr("cops.diagnostics.system.platform.system", lambda: "Windows")
+    monkeypatch.setattr("cops.diagnostics.system.platform.machine", lambda: machine)
+    diagnostic = detect_system_platform()
+    assert diagnostic.is_supported is False
+    assert any(check.name == "architecture" and check.status == "failed" for check in diagnostic.checks)
+
+
+def test_windows_x64_diagnostics_still_rejects_unknown_package(monkeypatch, capsys):
+    monkeypatch.setattr("cops.diagnostics.system.platform.system", lambda: "Windows")
+    monkeypatch.setattr("cops.diagnostics.system.platform.machine", lambda: "AMD64")
+    assert command_diagnostics(root=ROOT, package="unknown-fake-package", as_json=True) == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["system"]["is_supported"] is True
+    assert data["packages"][0]["status"] == "unready"
+
+
+def test_windows_x64_diagnostics_still_rejects_catalog_failure(monkeypatch, capsys):
+    monkeypatch.setattr("cops.diagnostics.system.platform.system", lambda: "Windows")
+    monkeypatch.setattr("cops.diagnostics.system.platform.machine", lambda: "AMD64")
+
+    def invalid_catalog(*, root):
+        raise ValueError("invalid capability catalog")
+
+    monkeypatch.setattr("cops.diagnostics.runner.audit_capabilities", invalid_catalog)
+    assert command_diagnostics(root=ROOT, package="sentinel-hunt-workbench", as_json=True) == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["system"]["is_supported"] is True
+    assert data["packages"][0]["status"] == "ready"
+    assert data["capability_truth_passed"] is False

@@ -9,10 +9,10 @@ Feature: Workflow Capability and Package Diagnostics
     Then the system platform diagnostic indicates supported status
     And the detected OS is one of "darwin", "linux", "windows"
 
-  Scenario: Diagnosing security tool prerequisites matrix
+  Scenario: Diagnosing retained offline runtime prerequisites
     Given the tested host tools matrix
     When the diagnostic runner inspects external tool availability
-    Then at least 5 security tools are evaluated
+    Then only the retained Python runtime prerequisite is evaluated
     And "python3" is detected as "available"
     And missing tools are explicitly reported without failing offline planning
 

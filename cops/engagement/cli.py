@@ -212,7 +212,7 @@ def command_engagement_goal(args: argparse.Namespace) -> int:
             goal=args.goal,
             engagement=raw_engagement,
         )
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         failure = _goal_failure_document(
             code="engagement_unreadable",
             message="Engagement file could not be read as UTF-8 text.",
@@ -258,7 +258,7 @@ def command_engagement_goal(args: argparse.Namespace) -> int:
             print(f"error: goal selection failed: {err}", file=sys.stderr)
             print(f"next action: {err.next_action}", file=sys.stderr)
         return 1
-    except (EngagementIntakeError, ContractError):
+    except EngagementIntakeError, ContractError:
         failure = _goal_failure_document(
             code="invalid_engagement",
             message="Engagement contract is invalid.",
@@ -347,8 +347,38 @@ def _load_json_or_file(source: Any) -> dict[str, Any]:
     raise ValueError(f"Unsupported source type: {type(source)}")
 
 
+def _inspect_historical_handoff(args: argparse.Namespace, root: Path) -> int:
+    from .historical import inspect_historical_handoff
+
+    limit = 4 * 1024 * 1024
+    try:
+        with Path(args.handoff).open("rb") as stream:
+            document = decode_json(stream.read(limit + 1), max_bytes=limit)
+        result = inspect_historical_handoff(document, registry_path=root / "agents" / "registry.json")
+    except (OSError, ContractError, EvidenceError) as err:
+        print(f"error: historical handoff inspection failed: {err}", file=sys.stderr)
+        return 2
+
+    if getattr(args, "json", False):
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        handoff = result["handoff"]
+        verification = result["workflow_verification"]
+        target = handoff["task"].get("workflow_target", {})
+        print(f"Recorded handoff {handoff['handoff_id']} status {handoff['status']} ({handoff['approval_status']})")
+        print(f"Recorded workflow {target.get('implementation', target.get('skill_id', 'unbound'))}")
+        if target.get("implementation_digest"):
+            print(f"Recorded workflow digest {target['implementation_digest']}")
+        print(f"Local workflow comparison {verification['status']}")
+    return 0
+
+
 def command_engagement_handoff(args: argparse.Namespace, root: Path = ROOT) -> int:
-    """Handle `cops engagement handoff <propose|accept|review|audit|workflow>`."""
+    """Handle specialist handoff transitions and historical inspection."""
+    cmd = getattr(args, "handoff_command", None)
+    if cmd == "inspect":
+        return _inspect_historical_handoff(args, root)
+
     from cops.contracts.models import SpecialistHandoff
     from cops.routing.handoff import (
         HandoffError,
@@ -359,7 +389,6 @@ def command_engagement_handoff(args: argparse.Namespace, root: Path = ROOT) -> i
         review_with_skeptic,
     )
 
-    cmd = getattr(args, "handoff_command", None)
     agents_reg_path = root / "agents" / "registry.json"
 
     try:

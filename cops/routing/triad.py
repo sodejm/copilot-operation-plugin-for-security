@@ -1,4 +1,4 @@
-"""Triad orchestration assembly for high-risk and critical cybersecurity tasks."""
+"""Offline advisory review roles for critical specialist-routing decisions."""
 
 from __future__ import annotations
 
@@ -13,7 +13,11 @@ def assemble_triad_plan(
     task_description: str,
     registry_path: Path | None = None,
 ) -> TriadExecutionPlan:
-    """Construct a three-agent Triad execution plan for critical tasks."""
+    """Describe advisory review roles using the retained Triad response shape.
+
+    This function only assembles text; it does not launch agents or tooling,
+    authorize actions, or certify supplied evidence.
+    """
     defaults = primary_profile.triad_defaults or {}
     skeptic_id = defaults.get("skeptic_profile_id", "cops-threat-hunter")
     auditor_id = defaults.get("auditor_profile_id", "cops-compliance-auditor")
@@ -21,54 +25,60 @@ def assemble_triad_plan(
     skeptic_profile = get_specialist(skeptic_id, registry_path)
     auditor_profile = get_specialist(auditor_id, registry_path)
 
-    # Focus descriptions tailored to the domain
+    # Domain labels identify advisory profiles, not available execution engines.
     if primary_profile.domain == "offensive-security":
-        primary_focus = "Execute scoped offensive review, model adversary transitions, and draft vulnerability POCs."
-        skeptic_focus = "Challenge attack prerequisites, test defensive detection viability, and verify RoE boundaries."
-        auditor_focus = "Verify cryptographically signed RoE authorization receipt and audit scope compliance."
+        primary_focus = (
+            "Review supplied vulnerability evidence and defensive detection coverage offline; record missing context."
+        )
+        skeptic_focus = "Challenge vulnerability assumptions and compare benign explanations against supplied evidence."
+        auditor_focus = "Review supplied evidence provenance, scope descriptions, and unresolved coverage gaps."
     elif primary_profile.domain == "incident-forensics":
-        primary_focus = "Model incident blast radius, plan containment actions, and specify rollback steps."
-        skeptic_focus = "Challenge containment dependencies, identify collateral operational impact, and test alternatives."
-        auditor_focus = "Verify chain of custody, ensure evidence capture precedes containment, and audit authorization."
+        primary_focus = "Review supplied incident timelines and evidence offline; draft containment recommendations for human review."
+        skeptic_focus = (
+            "Challenge inferred incident impact and document alternatives and uncertainty in supplied records."
+        )
+        auditor_focus = "Review recorded chain of custody and identify missing evidence or provenance."
     elif primary_profile.domain == "identity-exposure":
-        primary_focus = "Analyze identity entitlement graphs, identify toxic combinations, and trace escalation paths."
-        skeptic_focus = "Verify structural feasibility of claimed escalation paths against actual tenant constraints."
-        auditor_focus = "Verify least-privilege evidence hashes and compliance policy alignment."
+        primary_focus = (
+            "Analyze supplied identity entitlement exports offline and document candidate privilege relationships."
+        )
+        skeptic_focus = "Compare claimed privilege relationships with constraints recorded in supplied exports; flag missing tenant context."
+        auditor_focus = "Review supplied least-privilege evidence, available hashes, and stated policy requirements."
     else:
-        primary_focus = "Execute core analytical investigation and formulate primary findings."
-        skeptic_focus = "Challenge assumptions, evaluate benign alternative hypotheses, and check for confirmation bias."
-        auditor_focus = "Verify tamper-evident evidence envelope hashes and ensure reproducible data contracts."
+        primary_focus = "Review supplied evidence offline and formulate findings with explicit limitations."
+        skeptic_focus = "Challenge assumptions, evaluate benign alternatives, and check for confirmation bias."
+        auditor_focus = "Review supplied provenance, available evidence hashes, and reproducibility limits."
 
     primary_member = TriadMember(
         role="primary",
         specialist_id=primary_profile.id,
         display_name=primary_profile.display_name,
         review_focus=primary_focus,
-        deliverable="Draft finding or operational plan with candidate entity transitions.",
+        deliverable="Offline evidence review with candidate findings and explicit limitations.",
     )
     skeptic_member = TriadMember(
         role="skeptic",
         specialist_id=skeptic_profile.id,
         display_name=skeptic_profile.display_name,
         review_focus=skeptic_focus,
-        deliverable="Formal skepticism review citing disputed transitions, edge cases, and benign alternatives.",
+        deliverable="Review notes identifying disputed claims, missing context, and benign alternatives.",
     )
     auditor_member = TriadMember(
         role="auditor",
         specialist_id=auditor_profile.id,
         display_name=auditor_profile.display_name,
         review_focus=auditor_focus,
-        deliverable="Cryptographic evidence audit stamp or material objection blocking publication.",
+        deliverable="Evidence provenance review with unresolved gaps; no certification or authorization is issued.",
     )
 
     handoff_steps = (
-        f"1. Task received: Router assigns Primary Specialist ({primary_profile.id}).",
-        "2. Primary executes deterministic offline tooling and drafts initial findings/plan.",
-        f"3. Primary hands candidate artifact to Domain Skeptic ({skeptic_profile.id}) to critique assumptions.",
-        "4. Skeptic reviews transitions; disputed claims are labeled 'candidate' or 'invalid'.",
-        f"5. Primary and Skeptic submit reconciled package to Evidence Auditor ({auditor_profile.id}).",
-        "6. Auditor verifies SHA-256 evidence envelopes and operator authorization receipt.",
-        "7. Auditor seals and issues the final, tamper-evident deliverable.",
+        f"1. Advisory only: Router proposes Primary Specialist ({primary_profile.id}); no agents or tools are launched.",
+        "2. Primary drafts an offline review from supplied evidence, noting provenance and limitations.",
+        f"3. Proposed Domain Skeptic ({skeptic_profile.id}) reviews the draft's assumptions and alternatives.",
+        "4. Disputed or unsupported claims remain candidate findings with explicit evidence gaps.",
+        f"5. Proposed Evidence Auditor ({auditor_profile.id}) reviews the reconciled evidence references.",
+        "6. Auditor compares available hashes and provenance records; absent or unverifiable evidence remains unresolved.",
+        "7. Record advisory findings and remaining uncertainty; this review grants no execution access or evidence certification.",
     )
 
     return TriadExecutionPlan(

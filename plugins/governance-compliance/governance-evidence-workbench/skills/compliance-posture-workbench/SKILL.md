@@ -14,4 +14,4 @@ python3 scripts/assess.py compliance_evidence --input examples/input.json --as-o
 
 Report artifact hashes, finding status and limitations. Missing evidence remains
 unknown. Never echo credential values, execute submitted content or promote
-laboratory or live support from fixture results. Follow the [playbook](../../docs/PLAYBOOK.md).
+laboratory or live support from fixture results. Follow the [playbook](../../../compliance-posture-workbench/docs/PLAYBOOK.md).

@@ -5,8 +5,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import UTC
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .web_api.models import ApiInventory
 
 
 def load_bounded_json(path: Path, *, limit: int = 4_194_304) -> dict[str, Any]:
@@ -17,19 +21,272 @@ def load_bounded_json(path: Path, *, limit: int = 4_194_304) -> dict[str, Any]:
         raise ValueError("input_size_limit")
     try:
         value = json.loads(raw)
-    except (ValueError, RecursionError):
+    except ValueError, RecursionError:
         raise ValueError("invalid_input_json") from None
     if not isinstance(value, dict):
         raise ValueError("input_must_be_object")
     return value
 
 
+def _register_passive_commands(commands: Any) -> None:
+    discovery = commands.add_parser("discovery", help="normalize and inspect supplied passive evidence offline")
+    subs = discovery.add_subparsers(dest="discovery_command", required=True)
+    normalize = subs.add_parser("normalize")
+    normalize.add_argument("file", type=Path)
+    normalize.add_argument(
+        "--type", "-t", required=True, choices=("dns", "cert", "certificate", "ip", "endpoint", "cloud")
+    )
+    normalize.add_argument("--source-id", default="S01")
+    normalize.add_argument("--output", "-o", type=Path)
+    reconcile = subs.add_parser("reconcile")
+    reconcile.add_argument("inventory", type=Path)
+    reconcile.add_argument("--scope", "-s", required=True, type=Path)
+    reconcile.add_argument("--output", "-o", type=Path)
+    merge = subs.add_parser("merge")
+    merge.add_argument("files", nargs="+", type=Path)
+    merge.add_argument("--output", "-o", type=Path)
+    inspect = subs.add_parser("inspect")
+    inspect.add_argument("inventory", type=Path)
+    inspect.add_argument("--json", action="store_true")
+
+    web = commands.add_parser("web-api", help="inventory supplied API documents; offline only")
+    subs = web.add_subparsers(dest="web_api_command", required=True)
+    inventory = subs.add_parser("inventory")
+    for kind in ("har", "openapi", "postman", "raw"):
+        inventory.add_argument("--" + kind, action="append", type=Path, default=[])
+    inventory.add_argument("--name", default="")
+    inventory.add_argument("--source-id", default="")
+    inventory.add_argument("--output", "-o", type=Path)
+    inventory.add_argument("--json", action="store_true")
+    inspect = subs.add_parser("inspect")
+    inspect.add_argument("file", type=Path)
+    inspect.add_argument("--json", action="store_true")
+
+
+def _emit_document(document: dict[str, Any], output: Path | None = None) -> int:
+    content = json.dumps(document, indent=2, sort_keys=True)
+    if output is None:
+        print(content)
+    else:
+        output.write_text(content + "\n", encoding="utf-8")
+    return 0
+
+
+def _command_discovery(args: argparse.Namespace) -> int:
+    import hashlib
+    from datetime import datetime
+
+    from .discovery.merger import merge_inventories
+    from .discovery.models import DiscoveryInventory, EvidenceProvenance
+    from .discovery.normalizers import (
+        normalize_certificate_record,
+        normalize_cloud_export,
+        normalize_dns_record,
+        normalize_endpoint_record,
+        normalize_ip_record,
+    )
+    from .discovery.reconciler import reconcile_inventory
+
+    if args.discovery_command == "normalize":
+        with args.file.open("rb") as stream:
+            raw = stream.read(4_194_305)
+        if len(raw) > 4_194_304:
+            raise ValueError("input_size_limit")
+        value = json.loads(raw)
+        records = value if isinstance(value, list) else [value]
+        if not all(isinstance(record, dict) for record in records):
+            raise ValueError("invalid_records")
+        normalizers = {
+            "dns": normalize_dns_record,
+            "cert": normalize_certificate_record,
+            "certificate": normalize_certificate_record,
+            "ip": normalize_ip_record,
+            "endpoint": normalize_endpoint_record,
+            "cloud": normalize_cloud_export,
+        }
+        timestamp = datetime.now(UTC).isoformat()
+        digest = hashlib.sha256(raw).hexdigest()
+        assets = []
+        for index, record in enumerate(records):
+            provenance = EvidenceProvenance(
+                source_id=args.source_id,
+                source_type=args.type,
+                sha256=digest,
+                timestamp=timestamp,
+                path_or_uri=str(args.file),
+                raw_record_ref=f"rec-{index:04d}",
+            )
+            asset = normalizers[args.type](record, provenance)
+            assets.extend(asset if isinstance(asset, list) else [asset])
+        inventory = DiscoveryInventory(
+            timestamp=timestamp,
+            assets=assets,
+            summary={
+                "total_assets": len(assets),
+                "quarantined": len(assets),
+            },
+        )
+    elif args.discovery_command == "merge":
+        inventory = merge_inventories(*(DiscoveryInventory.from_dict(load_bounded_json(path)) for path in args.files))
+    else:
+        inventory = DiscoveryInventory.from_dict(load_bounded_json(args.inventory))
+        if args.discovery_command == "reconcile":
+            scope = load_bounded_json(args.scope)
+            inventory = reconcile_inventory(inventory.assets, scope.get("scope", scope))
+    return _emit_document(inventory.to_dict(), getattr(args, "output", None))
+
+
+def _command_web_api(args: argparse.Namespace) -> int:
+    from .web_api.importer import ImporterError, import_har, import_openapi, import_postman, import_raw_http
+    from .web_api.models import ApiInventory, ReplaySessionReport, load_bounded_json_document
+
+    if args.web_api_command == "inspect":
+        document = load_bounded_json_document(args.file)
+        if "endpoints" in document:
+            document = ApiInventory.from_dict(document).to_dict()
+        elif "budget" in document and "responses" in document:
+            document = ReplaySessionReport.from_dict(document).to_dict()
+        else:
+            raise ValueError("invalid_inventory")
+        return _emit_document(document)
+    inventories = []
+    importers = {"har": import_har, "openapi": import_openapi, "postman": import_postman, "raw": import_raw_http}
+    try:
+        for kind, importer in importers.items():
+            for path in getattr(args, kind):
+                inventories.append(importer(path, source_id=args.source_id or None))
+    except ImporterError:
+        raise ValueError("invalid_inventory_source") from None
+    if not inventories:
+        raise ValueError("missing_inventory_source")
+    if len(inventories) == 1:
+        inventory = inventories[0]
+        if args.name:
+            inventory.name = args.name
+    else:
+        inventory = _merge_inventories(inventories, args.name or "Merged API inventory")
+    return _emit_document(inventory.to_dict(), args.output)
+
+
+def _merge_inventories(inventories: list[ApiInventory], name: str) -> ApiInventory:
+    """Merge complete source-scoped graphs without losing evidence or bindings."""
+    import copy
+    import hashlib
+
+    from .web_api.models import ApiInventory, validate_inventory_provenance
+
+    all_endpoints = []
+    all_hosts: set[str] = set()
+    all_roles = []
+    all_sessions = []
+    all_unsupported = []
+    all_sources = []
+    all_provenance = []
+
+    units: list[tuple[str, ApiInventory, list[Any]]] = []
+    for inventory in inventories:
+        inventory.to_dict()
+        records = ([inventory.provenance] if inventory.provenance is not None else []) + list(
+            inventory.provenance_sources
+        )
+        records = [validate_inventory_provenance(record) for record in records]
+        identities = sorted((record.source_id, record.source_type, record.sha256) for record in records)
+        unit_identity = json.dumps(identities, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        if not identities:
+            unit_identity = json.dumps({"legacy_inventory_id": inventory.inventory_id}, separators=(",", ":"))
+        units.append((unit_identity, inventory, records))
+
+    units.sort(key=lambda item: item[0])
+    occurrences: dict[str, int] = {}
+    for unit_identity, inventory, records in units:
+        occurrence = occurrences.get(unit_identity, 0)
+        occurrences[unit_identity] = occurrence + 1
+        namespace = hashlib.sha256(f"{unit_identity}:{occurrence}".encode()).hexdigest()[:16]
+
+        endpoints = copy.deepcopy(inventory.endpoints)
+        sessions = copy.deepcopy(inventory.sessions)
+        roles = copy.deepcopy(inventory.roles)
+        if len({endpoint.endpoint_id for endpoint in endpoints}) != len(endpoints):
+            raise ValueError("inventory endpoint graph is invalid")
+        if len({session.session_id for session in sessions}) != len(sessions):
+            raise ValueError("inventory authentication session binding is invalid")
+
+        endpoint_ids = {
+            endpoint.endpoint_id: "ep-"
+            + hashlib.sha256(f"{namespace}:endpoint:{endpoint.endpoint_id}".encode()).hexdigest()[:20]
+            for endpoint in endpoints
+        }
+        session_ids = {
+            session.session_id: "sess-"
+            + hashlib.sha256(f"{namespace}:session:{session.session_id}".encode()).hexdigest()[:20]
+            for session in sessions
+        }
+        role_ids = {
+            role.role_id: "role-" + hashlib.sha256(f"{namespace}:role:{role.role_id}".encode()).hexdigest()[:20]
+            for role in roles
+        }
+        for endpoint in endpoints:
+            endpoint.endpoint_id = endpoint_ids[endpoint.endpoint_id]
+            if endpoint.session_id is not None:
+                if endpoint.session_id not in session_ids:
+                    raise ValueError("inventory authentication session binding is invalid")
+                endpoint.session_id = session_ids[endpoint.session_id]
+        for session in sessions:
+            session.session_id = session_ids[session.session_id]
+            session.role_id = role_ids.get(session.role_id, session.role_id)
+        for role in roles:
+            role.role_id = role_ids[role.role_id]
+            role.assigned_endpoints = [endpoint_ids.get(value, value) for value in role.assigned_endpoints]
+
+        all_endpoints.extend(endpoints)
+        all_hosts.update(inventory.target_hosts)
+        all_roles.extend(roles)
+        all_sessions.extend(sessions)
+        all_unsupported.extend(copy.deepcopy(inventory.unsupported_features))
+        all_sources.extend(inventory.imported_sources)
+        all_provenance.extend(records)
+
+    all_provenance.sort(
+        key=lambda source: (
+            source.source_id,
+            source.source_type,
+            source.sha256,
+            source.timestamp,
+            source.path_or_uri,
+            source.raw_record_ref or "",
+        )
+    )
+    source_identities = [
+        {
+            "source_id": source.source_id,
+            "source_type": source.source_type,
+            "sha256": source.sha256,
+        }
+        for source in all_provenance
+    ]
+    canonical_identity = json.dumps(source_identities, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    inventory_id = f"inv-merged-{hashlib.sha256(canonical_identity.encode('utf-8')).hexdigest()[:12]}"
+    result = ApiInventory(
+        inventory_id=inventory_id,
+        name=name,
+        target_hosts=sorted(all_hosts),
+        endpoints=all_endpoints,
+        roles=all_roles,
+        sessions=all_sessions,
+        unsupported_features=all_unsupported,
+        imported_sources=sorted(all_sources),
+        credentials_redacted=True,
+        provenance_sources=all_provenance,
+    )
+    result.to_dict()
+    return result
+
+
 def register_expansion_commands(commands: Any) -> None:
     from .assessments.__main__ import add_assessment_arguments
     from .routing.cli import add_input_kind_arguments
-    from .web_api.cli import build_web_api_parser
 
-    explain = commands.add_parser("explain", help="preview routing and authorization without execution")
+    explain = commands.add_parser("explain", help="preview advisory routing and evidence requirements")
     explain.add_argument("query")
     explain.add_argument("--json", action="store_true")
     add_input_kind_arguments(explain)
@@ -76,7 +333,7 @@ def register_expansion_commands(commands: Any) -> None:
     preview = workflow_commands.add_parser("preview", help="describe workflow stages without state changes")
     preview.add_argument("workflow_id")
     preview.add_argument("--json", action="store_true")
-    build_web_api_parser(commands.add_parser("web-api", help="inventory and bounded API replay"))
+    _register_passive_commands(commands)
 
 
 def _workflow_preview(definition: Any) -> dict[str, Any]:
@@ -98,7 +355,7 @@ def _workflow_preview(definition: Any) -> dict[str, Any]:
                 "effects": stage["action"].get("side_effects", "unknown"),
                 "destinations": stage["action"].get("egress_policy", "unknown"),
                 "expected_evidence": stage["action"].get("expected_evidence", "unknown"),
-                "authorization": "new bound ActionPlan authorization required for execution",
+                "authorization": "execution retired; descriptive review only",
                 "noise": "unknown",
             }
             for stage in value["stages"]
@@ -142,9 +399,9 @@ def dispatch_expansion_command(args: argparse.Namespace, root: Path) -> int:
             )
             return 0
         if args.command == "web-api":
-            from .web_api.cli import command_web_api
-
-            return command_web_api(args, root=root)
+            return _command_web_api(args)
+        if args.command == "discovery":
+            return _command_discovery(args)
         if args.command == "assess":
             from .assessments.__main__ import command_assess
 
@@ -231,7 +488,7 @@ def dispatch_expansion_command(args: argparse.Namespace, root: Path) -> int:
             print(json.dumps(document, indent=2, sort_keys=True))
             return 0
         raise ValueError("unknown_expansion_command")
-    except (OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError) as exc:
         # Library exceptions can contain private input or filesystem paths.
         # Expose only a bounded identifier, never an exception's free-form text.
         import re

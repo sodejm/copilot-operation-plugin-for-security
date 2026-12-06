@@ -30,7 +30,7 @@ from cops.evidence.export_policy import (
     SinkDescriptor,
     evaluate_privacy_corpus,
 )
-from cops.execution.redaction import StreamRedactor
+from cops.evidence.redaction import StreamRedactor
 
 
 class RecordingSink:

@@ -3,7 +3,7 @@
   "id": "web-api-assessment-workbench",
   "display_name": "COPS Web API Assessment Workbench",
   "maturity": "experimental",
-  "summary": "Import HTTP traffic and API schemas, model endpoints and isolated sessions, and execute bounded request replays.",
+  "summary": "Import supplied local API documents into redacted inventory without request replay.",
   "support": {
     "structural_validation": "validated",
     "offline_workflow": "validated",
@@ -11,19 +11,26 @@
     "live_integration": "unverified"
   },
   "limitations": [
-    "Operates strictly under explicit destination allowlists and operational rate/request budgets.",
-    "Credentials and session identifiers are tokenized and redacted with deterministic truncated SHA-256 hashes.",
-    "Streaming binary WebSockets and Server-Sent Events (SSE) are modeled as unsupported features.",
-    "Live target probing requires explicit interactive authorization and non-empty destination guard."
+    "Imports supplied local files only; inventory does not establish endpoint reachability or authorization posture.",
+    "Credentials are redacted; inspect outputs before sharing.",
+    "Request replay, target probing, worker dispatch, and laboratory execution are retired."
   ],
   "demo": {
-    "description": "Execute offline synthetic replay and inventory inspection across imported API schemas and traffic captures.",
-    "command": ["$PYTHON", "plugins/offensive-security/web-api-assessment-workbench/scripts/demo.py"],
+    "description": "Import four synthetic endpoints and verify inventory credential redaction without sending requests.",
+    "command": [
+      "$PYTHON",
+      "plugins/offensive-security/web-api-assessment-workbench/scripts/demo.py"
+    ],
     "timeout_seconds": 30
   },
-  "validation": [{
-    "name": "offline package gate",
-    "command": ["$PYTHON", "plugins/offensive-security/web-api-assessment-workbench/scripts/validate-package.py"],
-    "timeout_seconds": 120
-  }]
+  "validation": [
+    {
+      "name": "offline package gate",
+      "command": [
+        "$PYTHON",
+        "plugins/offensive-security/web-api-assessment-workbench/scripts/validate-package.py"
+      ],
+      "timeout_seconds": 120
+    }
+  ]
 }

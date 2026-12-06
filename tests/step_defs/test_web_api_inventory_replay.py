@@ -1,82 +1,18 @@
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import traceback
-from dataclasses import replace
 
-from pytest_bdd import given, scenario, then, when
+from pytest_bdd import given, parsers, scenario, then, when
 
+from cops.cli import main
+from cops.expansion_cli import _merge_inventories
 from cops.web_api import importer, models
-from cops.web_api.cli import (
-    _merge_inventories,
-    _replay_preview_document,
-    _requests_from_inventory,
-    build_web_api_parser,
-    command_web_api,
-)
 from cops.web_api.importer import ImporterError, import_har, import_openapi, import_postman, import_raw_http
-from cops.web_api.models import ApiInventory, AuthenticationMechanism, ReplayBudget
-from cops.web_api.replay import build_replay_action_plan, execute_replay_session
+from cops.web_api.models import ApiInventory, AuthenticationMechanism
 
 FEATURE = "../../specs/features/web_api_inventory_replay.feature"
-
-
-@scenario(FEATURE, "Approved bounded WebSocket text replay")
-def test_approved_bounded_websocket_text_replay():
-    pass
-
-
-@given("a disposable WebSocket service and explicitly scoped text messages", target_fixture="websocket_case")
-def disposable_websocket_case(tmp_path):
-    from tests.websocket_testkit import WebSocketTestServer
-
-    with WebSocketTestServer() as lab:
-        yield {"lab": lab, "tmp_path": tmp_path}
-
-
-@when("the messages are replayed with a signed one-use approval")
-def approved_websocket_replay(websocket_case, monkeypatch):
-    from tests.test_web_api_websocket import execute, live_plan, request, scope
-    from tests.web_api_worker_testkit import loopback_worker
-
-    lab = websocket_case["lab"]
-    sessions = [models.SessionContext(session_id="bdd-session", role_id="anonymous")]
-    requests, budget = (
-        [
-            request(
-                url=lab.url, session_id="bdd-session", role_id="anonymous", websocket_messages=["bdd-payload-canary"]
-            )
-        ],
-        ReplayBudget(),
-    )
-    plan = live_plan(lab, requests, budget, sessions)
-    worker, auth_id, control = loopback_worker(websocket_case["tmp_path"], monkeypatch, plan, scope())
-    websocket_case["report"] = execute(lab, requests, budget, plan, auth_id, control, sessions, worker=worker)
-    websocket_case["control"] = control
-
-
-@then("only approved text messages reach the isolated session")
-def only_approved_websocket_messages(websocket_case):
-    assert websocket_case["lab"].messages == [(None, "bdd-payload-canary")]
-    assert len(websocket_case["control"].consume_calls) == 1
-    assert not websocket_case["control"]._issued_receipts
-
-
-@then("WebSocket reply evidence contains only digests and bounded counters")
-def bounded_websocket_reply_evidence(websocket_case):
-    response = websocket_case["report"].responses[0]
-    assert response.replay_success and response.websocket_replies[0].startswith("[REDACTED:")
-    assert "bdd-payload-canary" not in json.dumps(websocket_case["report"].to_dict())
-    assert response.websocket_metrics["frames_sent"] + response.websocket_metrics["frames_received"] == 4
-
-
-@then("the owned WebSocket connection completes close and is cleaned up")
-def websocket_connection_cleaned(websocket_case):
-    assert websocket_case["report"].responses[0].websocket_metrics["close_code"] == 1000
-    assert websocket_case["lab"].closed.wait(1)
-    assert not websocket_case["lab"].active
 
 
 @scenario(FEATURE, "GraphQL observations survive opaque response redaction")
@@ -160,7 +96,7 @@ def test_authentication_metadata_is_credential_free_at_every_public_boundary():
     pass
 
 
-@scenario(FEATURE, "HAR standard authorization survives merge and preview")
+@scenario(FEATURE, "HAR standard authorization survives inventory merge and round trip")
 def test_har_standard_authorization_survives_merge_and_preview():
     pass
 
@@ -374,8 +310,6 @@ def inventory_documents_with_unsafe_public_source_labels():
 )
 def attempt_public_label_boundaries(unsafe_public_labels, tmp_path, capsys):
     failures = []
-    parser = argparse.ArgumentParser()
-    build_web_api_parser(parser)
     for index, unsafe_value in enumerate(unsafe_public_labels):
         inventory = import_openapi({"openapi": "3.0.3", "paths": {}})
         document = inventory.to_dict()
@@ -397,8 +331,7 @@ def attempt_public_label_boundaries(unsafe_public_labels, tmp_path, capsys):
 
         path = tmp_path / f"inventory-{index}.json"
         path.write_text(json.dumps(document), encoding="utf-8")
-        args = parser.parse_args(["inspect", str(path), "--json"])
-        assert command_web_api(args) == 1
+        assert main(["web-api", "inspect", str(path), "--json"]) == 2
         captured = capsys.readouterr()
         failures.append((unsafe_value, captured.out + captured.err))
     return failures
@@ -407,7 +340,7 @@ def attempt_public_label_boundaries(unsafe_public_labels, tmp_path, capsys):
 @then("every unsafe public source label is rejected without disclosure")
 def unsafe_public_source_labels_are_rejected(public_label_failures):
     for unsafe_value, rendered in public_label_failures:
-        assert "inventory public metadata is invalid" in rendered
+        assert "inventory public metadata is invalid" in rendered or '"error": "invalid_request"' in rendered
         assert unsafe_value not in rendered
 
 
@@ -429,8 +362,6 @@ def inventory_documents_and_objects_with_unsafe_authentication_metadata():
 )
 def attempt_authentication_metadata_boundaries(unsafe_authentication_metadata, tmp_path, capsys):
     failures = []
-    parser = argparse.ArgumentParser()
-    build_web_api_parser(parser)
     for index, (field, unsafe_value) in enumerate(unsafe_authentication_metadata):
         inventory = import_raw_http(
             "GET /private HTTP/1.1\r\nHost: api.example.test\r\nAuthorization: Bearer fixture-secret\r\n\r\n"
@@ -456,8 +387,7 @@ def attempt_authentication_metadata_boundaries(unsafe_authentication_metadata, t
 
         path = tmp_path / f"authentication-inventory-{index}.json"
         path.write_text(json.dumps(document), encoding="utf-8")
-        args = parser.parse_args(["inspect", str(path), "--json"])
-        assert command_web_api(args) == 1
+        assert main(["web-api", "inspect", str(path), "--json"]) == 2
         captured = capsys.readouterr()
         failures.append((unsafe_value, captured.out + captured.err))
 
@@ -474,7 +404,7 @@ def attempt_authentication_metadata_boundaries(unsafe_authentication_metadata, t
 def unsafe_authentication_metadata_is_rejected(authentication_boundary_results):
     failures, _valid, _round_trips = authentication_boundary_results
     for unsafe_value, rendered in failures:
-        assert "inventory authentication mechanism is invalid" in rendered
+        assert "inventory authentication mechanism is invalid" in rendered or '"error": "invalid_request"' in rendered
         assert unsafe_value not in rendered
         assert "fixture-secret" not in rendered
 
@@ -508,24 +438,16 @@ def separate_har_sources_for_standard_authorization():
     return one_header(f"Bearer {secrets[0]}"), one_header(f"Basic {secrets[1]}"), secrets
 
 
-@when("the HAR inventories are merged and prepared for preview", target_fixture="har_preview")
+@when("the HAR inventories are merged serialized and restored", target_fixture="har_preview")
 def merge_har_sources_and_prepare_preview(har_sources):
     bearer, basic, secrets = har_sources
     inventory = _merge_inventories([bearer, basic], "merged auth")
-    requests = _requests_from_inventory(inventory)
-    preview = _replay_preview_document(
-        inventory=inventory,
-        requests=requests,
-        destinations=["api.example.test"],
-        budget=ReplayBudget(),
-        requested_mode="offline",
-    )
-    return inventory, requests, preview, secrets
+    return ApiInventory.from_dict(inventory.to_dict()), secrets
 
 
 @then("both mechanisms retain the Authorization header name")
 def mechanisms_retain_authorization_header(har_preview):
-    inventory, _requests, _preview, _secrets = har_preview
+    inventory, _secrets = har_preview
     mechanisms = [mechanism for endpoint in inventory.endpoints for mechanism in endpoint.auth_mechanisms]
     assert {(mechanism.auth_type, mechanism.token_name) for mechanism in mechanisms} == {
         ("bearer", "Authorization"),
@@ -535,34 +457,28 @@ def mechanisms_retain_authorization_header(har_preview):
 
 @then("each authorization alternative has a distinct endpoint and matching session binding")
 def authorization_alternatives_have_distinct_endpoints_and_sessions(har_preview):
-    inventory, requests, preview, _secrets = har_preview
-    assert len(inventory.endpoints) == 2
+    inventory, _secrets = har_preview
+    assert len(inventory.endpoints) == len(inventory.sessions) == 2
     assert len({endpoint.endpoint_id for endpoint in inventory.endpoints}) == 2
-    assert len(inventory.sessions) == 2
-    assert len({session.session_id for session in inventory.sessions}) == 2
-    assert {session.auth_mechanism.auth_type for session in inventory.sessions} == {"bearer", "basic"}
-    sessions = {session.session_id: session.auth_mechanism.auth_type for session in inventory.sessions}
-    assert {request.session_id for request in requests} == set(sessions)
-    assert {
-        (request.headers["Authorization"].split()[0].lower(), sessions[request.session_id]) for request in requests
-    } == {("bearer", "bearer"), ("basic", "basic")}
-    assert {request["session_id"] for request in preview["evidence"]["requests"]} == set(sessions)
+    sessions = {session.session_id: session.auth_mechanism for session in inventory.sessions}
+    assert len(sessions) == 2
+    assert {mechanism.auth_type for mechanism in sessions.values()} == {"bearer", "basic"}
+    for endpoint in inventory.endpoints:
+        assert endpoint.auth_mechanisms[0] == sessions[endpoint.session_id]
 
 
-@then("preview uses scheme-prefixed redacted Authorization values")
+@then("inventory retains only redacted authentication identities")
 def preview_uses_scheme_prefixed_values(har_preview):
-    _inventory, requests, preview, _secrets = har_preview
-    values = [request["headers"]["Authorization"] for request in preview["evidence"]["requests"]]
-    assert {value.split()[0] for value in values} == {"Bearer", "Basic"}
-    assert all(value.split()[1].startswith("[REDACTED:") for value in values)
-    assert {request.headers["Authorization"].split()[0] for request in requests} == {"Bearer", "Basic"}
+    inventory, _secrets = har_preview
+    mechanisms = [session.auth_mechanism for session in inventory.sessions]
+    assert all(mechanism.token_name == "Authorization" for mechanism in mechanisms)
+    assert all(mechanism.is_redacted and len(mechanism.credential_hash) == 64 for mechanism in mechanisms)
 
 
-@then("no plaintext credential enters inventory or preview evidence")
+@then("no plaintext credential enters saved inventory evidence")
 def plaintext_credentials_are_absent(har_preview):
-    inventory, _requests, preview, secrets = har_preview
-    evidence = json.dumps({"inventory": inventory.to_dict(), "preview": preview})
-    assert all(secret not in evidence for secret in secrets)
+    inventory, secrets = har_preview
+    assert all(secret not in json.dumps(inventory.to_dict()) for secret in secrets)
 
 
 def _raw_bearer_inventory(secret: str):
@@ -626,78 +542,39 @@ def authenticated_har_openapi_postman_and_raw_sources():
 
 
 @when(
-    "the sources are imported serialized merged previewed and replayed offline",
+    "the sources are imported serialized merged and restored offline",
     target_fixture="authenticated_import_result",
 )
 def authenticated_sources_pass_every_offline_boundary(authenticated_import_sources):
     inventories, secrets = authenticated_import_sources
     restored = [ApiInventory.from_dict(inventory.to_dict()) for inventory in inventories]
     merged = _merge_inventories(restored, "authenticated imports")
-    round_tripped = ApiInventory.from_dict(merged.to_dict())
-    requests = _requests_from_inventory(round_tripped)
-    preview = _replay_preview_document(
-        inventory=round_tripped,
-        requests=requests,
-        destinations=["api.example.test"],
-        budget=ReplayBudget(),
-        requested_mode="offline",
-    )
-    plan = build_replay_action_plan(
-        plan_id="plan-web-auth-bindings",
-        engagement_id="eng-web-auth-bindings",
-        scenario_id="scen-web-auth-bindings",
-        specialist_id="web-api-assessment-workbench",
-        requests=[replace(request, headers={}) for request in requests],
-        sessions=[replace(session, headers={}) for session in round_tripped.sessions],
-        session_credential_bindings={
-            session.session_id: [{"reference": f"credential-{index}", "header": session.auth_mechanism.token_name}]
-            for index, session in enumerate(round_tripped.sessions)
-        },
-        allowed_destinations=["api.example.test"],
-        created_at="2026-10-18T00:00:00Z",
-    )
-    report = execute_replay_session(requests, ["api.example.test"])
-    return round_tripped, requests, preview, plan, report, secrets
+    return ApiInventory.from_dict(merged.to_dict()), secrets
 
 
 @then("every authenticated endpoint keeps its explicit matching session")
 def every_authenticated_endpoint_keeps_its_session(authenticated_import_result):
-    inventory, requests, _preview, plan, report, _secrets = authenticated_import_result
+    inventory, _secrets = authenticated_import_result
     session_ids = {session.session_id for session in inventory.sessions}
-    assert len(inventory.endpoints) == len(inventory.sessions) == 4
+    assert len(inventory.endpoints) == len(inventory.sessions) == len(session_ids) == 4
     assert {endpoint.session_id for endpoint in inventory.endpoints} == session_ids
-    assert {request.session_id for request in requests} == session_ids
-    assert {operation["arguments"]["envelope"]["session_id"] for operation in plan.operations} == session_ids
-    assert {request.session_id for request in report.requests} == session_ids
+    sessions = {session.session_id: session.auth_mechanism for session in inventory.sessions}
+    assert all(endpoint.auth_mechanisms[0] == sessions[endpoint.session_id] for endpoint in inventory.endpoints)
 
 
-@then("Bearer Basic and API-key requests use only redacted placeholders")
+@then("Bearer Basic and API-key identities retain only credential-free metadata")
 def imported_requests_use_only_redacted_placeholders(authenticated_import_result):
-    _inventory, requests, _preview, _plan, _report, _secrets = authenticated_import_result
-    credential_values = [
-        value
-        for request in requests
-        for name, value in request.headers.items()
-        if name.lower() in {"authorization", "x-api-key"}
-    ]
-    assert any(value.startswith("Bearer [REDACTED:") for value in credential_values)
-    assert any(value.startswith("Basic [REDACTED:") for value in credential_values)
-    assert any(value.startswith("[REDACTED:") for value in credential_values)
+    inventory, _secrets = authenticated_import_result
+    mechanisms = [session.auth_mechanism for session in inventory.sessions]
+    assert {mechanism.auth_type for mechanism in mechanisms} == {"bearer", "basic", "api_key"}
+    assert all(mechanism.is_redacted for mechanism in mechanisms)
+    assert all(mechanism.credential_hash == "" or len(mechanism.credential_hash) == 64 for mechanism in mechanisms)
 
 
-@then("no plaintext credential enters persisted or replay evidence")
+@then("no plaintext credential enters persisted inventory evidence")
 def imported_plaintext_credentials_are_absent(authenticated_import_result):
-    inventory, requests, preview, plan, report, secrets = authenticated_import_result
-    evidence = json.dumps(
-        {
-            "inventory": inventory.to_dict(),
-            "requests": [request.to_dict() for request in requests],
-            "preview": preview,
-            "plan": plan.to_dict(),
-            "report": report.to_dict(),
-        }
-    )
-    assert all(secret not in evidence for secret in secrets)
+    inventory, secrets = authenticated_import_result
+    assert all(secret not in json.dumps(inventory.to_dict()) for secret in secrets)
 
 
 @given(
@@ -727,7 +604,6 @@ def endpoint_and_session_references_are_source_scoped(same_scheme_merges):
         assert len(restored.endpoints) == len(restored.sessions) == 3
         assert len(session_ids) == 3
         assert {endpoint.session_id for endpoint in restored.endpoints} == session_ids
-        assert {request.session_id for request in _requests_from_inventory(restored)} == session_ids
 
 
 @then("the merged identity is stable without conflating credential contexts")
@@ -759,13 +635,12 @@ def inventories_with_invalid_endpoint_session_references():
     return (
         missing.to_dict,
         lambda: ApiInventory.from_dict(malformed_document),
-        lambda: _requests_from_inventory(missing),
         conflicting.to_dict,
     )
 
 
 @when(
-    "serialization request synthesis and deserialization are attempted",
+    "serialization and deserialization are attempted",
     target_fixture="invalid_session_failures",
 )
 def attempt_invalid_endpoint_session_boundaries(invalid_session_operations):
@@ -782,7 +657,7 @@ def attempt_invalid_endpoint_session_boundaries(invalid_session_operations):
 
 @then("each invalid association fails without disclosing source content")
 def invalid_associations_fail_without_disclosure(invalid_session_failures):
-    assert len(invalid_session_failures) == 4
+    assert len(invalid_session_failures) == 3
     for rendered in invalid_session_failures:
         assert "session binding is invalid" in rendered
         assert "private/session-reference" not in rendered
@@ -793,3 +668,87 @@ def invalid_associations_fail_without_disclosure(invalid_session_failures):
             "missing-session-private-value",
         ):
             assert sensitive_value not in rendered
+
+
+@scenario(FEATURE, "Preserve supported API inventory formats")
+def test_preserve_supported_api_inventory_formats():
+    pass
+
+
+@given(parsers.parse("an API definition in {format}"), target_fixture="supported_api_source")
+def supported_api_source(format):
+    secret = "fixture-format-credential-canary"
+    if format == "HAR 1.2":
+        return (
+            import_har,
+            {
+                "log": {
+                    "version": "1.2",
+                    "entries": [
+                        {
+                            "request": {
+                                "method": "GET",
+                                "url": "https://api.example.test/items",
+                                "headers": [{"name": "Authorization", "value": f"Bearer {secret}"}],
+                            },
+                            "response": {"status": 200},
+                        }
+                    ],
+                }
+            },
+            secret,
+        )
+    if format in {"OpenAPI 3", "Swagger 2"}:
+        scheme = {"type": "apiKey", "in": "header", "name": "X-API-Key"}
+        definition = {"paths": {"/items": {"get": {"security": [{"auth": []}]}}}}
+        if format == "OpenAPI 3":
+            definition.update(openapi="3.0.3", components={"securitySchemes": {"auth": scheme}})
+        else:
+            definition.update(swagger="2.0", host="api.example.test", securityDefinitions={"auth": scheme})
+        return import_openapi, definition, secret
+    if format == "Postman":
+        return (
+            import_postman,
+            {
+                "info": {"name": "Fixture"},
+                "item": [
+                    {
+                        "name": "items",
+                        "request": {
+                            "method": "GET",
+                            "url": "https://api.example.test/items",
+                            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": secret}]},
+                        },
+                    }
+                ],
+            },
+            secret,
+        )
+    assert format == "raw HTTP"
+    return (
+        import_raw_http,
+        f"GET /items HTTP/1.1\r\nHost: api.example.test\r\nAuthorization: Bearer {secret}\r\n\r\n",
+        secret,
+    )
+
+
+@when("the definition is imported", target_fixture="supported_api_inventory")
+def import_supported_api_definition(supported_api_source):
+    loader, source, secret = supported_api_source
+    return ApiInventory.from_dict(loader(source).to_dict()), secret
+
+
+@then("the inventory preserves its endpoints and authentication metadata")
+def supported_api_endpoints_and_metadata(supported_api_inventory):
+    inventory, _secret = supported_api_inventory
+    assert len(inventory.endpoints) == len(inventory.sessions) == 1
+    assert inventory.endpoints[0].path == "/items"
+    assert inventory.endpoints[0].session_id == inventory.sessions[0].session_id
+    assert inventory.endpoints[0].auth_mechanisms[0].token_name in {"Authorization", "X-API-Key"}
+
+
+@then("credential values are redacted")
+def supported_api_credentials_are_redacted(supported_api_inventory):
+    inventory, secret = supported_api_inventory
+    assert secret not in json.dumps(inventory.to_dict())
+    assert inventory.credentials_redacted is True

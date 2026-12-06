@@ -3,9 +3,8 @@
 ## Scope and prerequisites
 
 Python 3.14 or later; supplied synthetic JSON artifacts. No credentials or network
-are required for offline inspection. Git is required only for the bounded history
-scanner and is declared in `org.cops/prerequisites.json`. Unsupported formats remain
-explicit limitations.
+are required for offline inspection. History evidence must be supplied already redacted; this package does not collect
+Git objects. Unsupported formats remain explicit limitations.
 
 ## Baseline checks
 
@@ -24,12 +23,10 @@ For an exported package run `python3 scripts/validate_package.py`.
 Then run `python3 scripts/report.py` with the explicit identifiers shown in the
 [walkthrough](offline-assessment.md) and validate its JSON output.
 
-For the history path, create an isolated repository containing only synthetic test
-data and run `python3 scripts/scan_git_history.py --root /absolute/path/to/repository
---git-sha256 <reviewed-lowercase-sha256>`.
-Confirm that the output contains fingerprints, paths, commit IDs and source
-provenance without any matched credential value. Pass that object to
-`scripts/assess.py` as an artifact to retain unknown rotation and revocation status.
+For history evidence, supply caller-redacted JSON artifacts containing opaque
+fingerprints, paths, commit identifiers and source provenance. Inspect them with
+`scripts/assess.py` and retain unknown rotation and revocation status. No Git
+collector, authentication probe or revocation adapter is registered.
 
 ## Acceptance criteria
 
@@ -46,9 +43,8 @@ Read-only inspection leaves originals unchanged. Never infer success from a skip
 
 ## Host exercise
 
-Install an exported package on each advertised host and execute its demo. Host and
-live validation remain unverified until recorded separately. Laboratory promotion
-requires the repository `make check-laboratory` isolation gate.
+Install an exported package on each advertised host and execute its demo. Host discovery and command execution require separate recorded evidence.
+The laboratory and live execution engine is retired; no promotion path is supported.
 
 ## Record and promote
 

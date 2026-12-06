@@ -8,13 +8,21 @@ version = "0.1.0"
 description = "Copilot Operations Plugins for Security"
 readme = "README.md"
 requires-python = ">=3.14"
-license = { text = "Apache-2.0" }
+license = { file = "LICENSE" }
 dependencies = []
 
+[project.scripts]
+cops = "cops.cli:main"
+
 [project.optional-dependencies]
-laboratory = ["cryptography==50.0.2"]
 crypto = ["cryptography==50.0.2"]
 evtx = ["python-evtx==0.8.1", "hexdump==3.3"]
+
+[tool.setuptools.package-data]
+cops = ["_bundle/**"]
+
+[tool.setuptools.packages.find]
+include = ["cops", "cops.*"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

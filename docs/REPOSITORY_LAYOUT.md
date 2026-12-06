@@ -2,7 +2,7 @@
 
 | Path | Responsibility |
 | --- | --- |
-| `README.md`, `docs/GETTING_STARTED.md` | Analyst-first discovery and safe first use |
+| `README.md`, `docs/getting-started.md` | Analyst-first discovery and safe first use |
 | `agents/` | Centralized specialist agent profiles (`profiles/*.agent.md`) and canonical registry (`registry.json`) |
 | `cops/` | Standard-library catalog, validation, command safety, demos, and checks; optional signing uses `cryptography` |
 | `cops/contracts/` | Operational contracts runtime, lifecycle state machines, and evidence verification |
@@ -11,18 +11,19 @@
 | `cops/capabilities/` | Capability reconciliation and truth-in-advertising auditor and matrix generator |
 | `cops/routing/` | Deterministic artifact, BM25, and fuzzy routing, clarification, and proposed triad plans; optional bounded classifier callback |
 | `cops/context.py`, `cops/preview.py` | Bounded local artifact discovery and previews without execution or authorization consumption |
-| `cops/assessments/`, `cops/web_api/` | Bounded offline assessment and API inventory/replay runtimes |
+| `cops/assessments/`, `cops/web_api/` | Bounded offline assessment, API inventory, and request previews |
 | `cops/reports/` | SARIF, JUnit, and revision-bound Markdown export adapters |
-| `cops/workflows/`, `catalog/workflows/` | Typed workflow compilation to ActionPlan, checkpointing, purple-team handoffs, pinned definitions and fixtures |
-| `cops/laboratory/` | Disposable service exercises, isolation evidence, telemetry, and restoration checks |
+| `cops/workflows/`, `catalog/workflows/` | Static workflow compilation to ActionPlan, offline playbacks, pinned definitions and fixtures |
+| `cops/stored_evidence/` | Read-only historical evidence and trust verification |
 | `cops/authorization.py` | Interactive operator authorization gate and cryptographic receipt validation |
+| `cops/evidence/filesystem.py`, `cops/evidence/redaction.py` | Static filesystem identity and redaction shared by offline readers |
 | `cops/evidence/`, `cops/connectors/` | Opt-in evidence contracts and bounded acquisition SDK for repository tooling |
 | `catalog/categories.json` | Stable capability taxonomy |
 | `catalog/plugins.json` | Single canonical package inventory |
 | `catalog/scenarios.json` | Canonical operational cybersecurity scenario registry |
 | `catalog/provenance.json` | Pinned external research and tool provenance registry |
 | `catalog/protocol-topics.json` | Pinned 70-topic protocol coverage and environment-limit inventory |
-| `catalog/capabilities.json` | Reconciled four-mode capability truth-in-advertising registry |
+| `catalog/capabilities.json` | Reconciled capability truth-in-advertising registry |
 | `catalog/schemas/package.schema.json` | Documented package governance contract |
 | `catalog/schemas/specialist-profile.schema.json` | Specialist agent profile contract |
 | `catalog/schemas/authorization-receipt.schema.json` | Tamper-evident authorization receipt contract |
@@ -72,13 +73,11 @@ remain private outside the checkout. See the [skill](../.agents/skills/plugin-ru
 
 `cops/assessments/network_inputs.py` interprets bounded typed firewall, Pod policy,
 flow and DNS inputs for the shared artifact engine. It performs no discovery or
-connectivity operations; execution adapters own active checks and authorization.
+connectivity operations.
 
 `cops/assessments/crypto_inputs.py` owns the registered optional certificate and
-JWT verifier. It uses explicit local trust inputs; the TLS and authentication
-laboratories compare those results with actual service responses.
+JWT verifier. It uses explicit local trust inputs and makes no endpoint requests.
 
-`cops/assessments/git_history.py` owns bounded credential pattern extraction and
-opaque fingerprints behind the pinned Git adapter. The shared artifact engine
-consumes its content-free observations; provider validation remains an execution
-adapter responsibility.
+Secret remediation consumes redacted local exposure records; it does not scan Git
+history or verify provider-side revocation. Removed runtime components are identified
+in the [retirement record](decisions/0002-lab-engine-retirement.md).

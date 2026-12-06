@@ -82,9 +82,16 @@ def query_by_mode(audit_context, mode):
 @then(parsers.parse("at least {min_count:d} {mode} capabilities are returned"))
 def verify_min_mode_results(audit_context, min_count, mode):
     assert len(audit_context["queried_caps"]) >= min_count
+    assert all(capability["mode"] == mode for capability in audit_context["queried_caps"])
 
 
-@given("a capability entry claiming mode \"live-validated\" without verified evidence")
+@then(parsers.parse("exactly {count:d} {mode} capabilities are returned"))
+def verify_exact_mode_results(audit_context, count, mode):
+    assert len(audit_context["queried_caps"]) == count
+    assert all(capability["mode"] == mode for capability in audit_context["queried_caps"])
+
+
+@given('a capability entry claiming mode "live-validated" without verified evidence')
 def setup_unverified_live_claim(audit_context):
     reg = build_capability_registry(ROOT)
     # Clone and inject a false live claim
@@ -105,7 +112,6 @@ def audit_candidate_registry(audit_context):
         audit_context["error"] = err
 
 
-
 @then(parsers.parse('the audit fails with error code "{code}"'))
 def verify_audit_error(audit_context, code):
     assert audit_context["error"] is not None
@@ -117,12 +123,8 @@ def setup_unverified_live_integration(tmp_path, audit_context):
     # Setup mock root
     mock_catalog = tmp_path / "catalog"
     mock_catalog.mkdir(parents=True)
-    (mock_catalog / "plugins.json").write_text(
-        (ROOT / "catalog" / "plugins.json").read_text(encoding="utf-8")
-    )
-    (mock_catalog / "scenarios.json").write_text(
-        (ROOT / "catalog" / "scenarios.json").read_text(encoding="utf-8")
-    )
+    (mock_catalog / "plugins.json").write_text((ROOT / "catalog" / "plugins.json").read_text(encoding="utf-8"))
+    (mock_catalog / "scenarios.json").write_text((ROOT / "catalog" / "scenarios.json").read_text(encoding="utf-8"))
     mock_schemas = mock_catalog / "schemas"
     mock_schemas.mkdir(parents=True)
     for sf in (ROOT / "catalog" / "schemas").glob("*.json"):
@@ -131,9 +133,7 @@ def setup_unverified_live_integration(tmp_path, audit_context):
     # Copy agents
     mock_agents = tmp_path / "agents"
     mock_agents.mkdir(parents=True)
-    (mock_agents / "registry.json").write_text(
-        (ROOT / "agents" / "registry.json").read_text(encoding="utf-8")
-    )
+    (mock_agents / "registry.json").write_text((ROOT / "agents" / "registry.json").read_text(encoding="utf-8"))
 
     # Copy plugins
     plugins_index = json.loads((ROOT / "catalog" / "plugins.json").read_text(encoding="utf-8"))

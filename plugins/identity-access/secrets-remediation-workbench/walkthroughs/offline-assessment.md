@@ -1,6 +1,6 @@
 # secrets-remediation-workbench offline walkthrough
 
-Assess redacted Git history and identity evidence to plan credential exposure remediation and verify lab revocation.
+Review supplied redacted credential-exposure evidence and compare offline correction fixtures.
 
 This walkthrough uses only declared repository Python entrypoints. Review the
 [operator playbook](../docs/PLAYBOOK.md) and the
@@ -28,22 +28,6 @@ Expected evidence:
 
 ## 2. validation-1
 
-git-history-scanner-cli
-
-Working directory: `.`.
-
-```text
-python3 plugins/identity-access/secrets-remediation-workbench/scripts/scan_git_history.py --help
-```
-
-Expected evidence:
-
-- the declared command exits successfully.
-- reported results are limited to the supplied offline fixtures and metadata.
-- Expected durable writes: `[]`.
-
-## 3. validation-2
-
 artifact-correction-playback
 
 Working directory: `.`.
@@ -58,7 +42,7 @@ Expected evidence:
 - reported results are limited to the supplied offline fixtures and metadata.
 - Expected durable writes: `[]`.
 
-## 4. authored-offline-1
+## 3. authored-offline-1
 
 Run a preserved command from docs/offline-assessment.md.
 
@@ -74,7 +58,7 @@ Expected evidence:
 - reported results are limited to the supplied offline fixtures and metadata.
 - Expected durable writes: `[]`.
 
-## 5. authored-offline-2
+## 4. authored-offline-2
 
 Run a preserved command from docs/offline-assessment.md.
 
@@ -90,7 +74,7 @@ Expected evidence:
 - reported results are limited to the supplied offline fixtures and metadata.
 - Expected durable writes: `[]`.
 
-## 6. authored-offline-3
+## 5. authored-offline-3
 
 Run a preserved command from docs/offline-assessment.md.
 
@@ -129,11 +113,11 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 ## Limits
 
 - The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.
-- Isolated laboratory acceptance and production integrations require separate execution evidence.
-- Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites.
+- Worker execution and live revocation verification are retired; results describe supplied evidence only.
+- Only documented local input formats are supported; external acquisition is not verified.
 - Offline inspection cannot establish live provider or production readiness.
-- Only bounded blobs reachable from local refs and detached HEAD are inspected; linked worktrees, alternate object stores, and symlinked Git metadata are rejected.
-- Provider revocation and rotation require registered-adapter:provider-revocation-check@1 evidence.
+- History evidence must be supplied as redacted local JSON; this package does not collect Git objects or history.
+- Provider revocation and rotation are external review assertions, not verified provider actions.
 - Content hashes establish internal integrity only, not source authenticity or authorization.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

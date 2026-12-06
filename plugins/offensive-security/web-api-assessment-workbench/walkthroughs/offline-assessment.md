@@ -1,6 +1,6 @@
 # web-api-assessment-workbench offline walkthrough
 
-Import HTTP traffic and API schemas, model endpoints and isolated sessions, and execute bounded request replays.
+Import supplied local API documents into redacted inventory without request replay.
 
 This walkthrough uses only declared repository Python entrypoints. Review the
 [operator playbook](../docs/PLAYBOOK.md) and the
@@ -12,7 +12,7 @@ package directory run from the exported package directory.
 
 ## 1. demo
 
-Execute offline synthetic replay and inventory inspection across imported API schemas and traffic captures.
+Import four synthetic endpoints and verify inventory credential redaction without sending requests.
 
 Working directory: `.`.
 
@@ -63,9 +63,8 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 
 ## Limits
 
-- Operates strictly under explicit destination allowlists and operational rate/request budgets.
-- Credentials and session identifiers are tokenized and redacted with deterministic truncated SHA-256 hashes.
-- Streaming binary WebSockets and Server-Sent Events (SSE) are modeled as unsupported features.
-- Live target probing requires explicit interactive authorization and non-empty destination guard.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- Imports supplied local files only; inventory does not establish endpoint reachability or authorization posture.
+- Credentials are redacted; inspect outputs before sharing.
+- Request replay, target probing, worker dispatch, and laboratory execution are retired.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

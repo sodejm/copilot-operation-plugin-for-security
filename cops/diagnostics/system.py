@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from cops.laboratory.matrix import TestedMatrix, version_ge
+from cops.diagnostics.prerequisites import TestedMatrix, version_ge
 
 from .models import DiagnosticCheck, SystemDiagnostic, ToolDiagnostic
 
@@ -23,7 +23,7 @@ def _detect_linux_distribution() -> str:
         try:
             for line in os_release.read_text(encoding="utf-8").splitlines():
                 if line.startswith("ID="):
-                    return line.split("=", 1)[1].strip('"\'').lower()
+                    return line.split("=", 1)[1].strip("\"'").lower()
         except OSError:
             pass
     return "linux"
@@ -57,20 +57,27 @@ def detect_system_platform(matrix: TestedMatrix | None = None) -> SystemDiagnost
     if os_name in mat.supported_os:
         checks.append(DiagnosticCheck("operating_system", "passed", f"Supported OS: {os_name}"))
     else:
-        checks.append(DiagnosticCheck(
-            "operating_system", "failed",
-            f"Unsupported OS: {os_name}; supported: {', '.join(mat.supported_os)}"
-        ))
+        checks.append(
+            DiagnosticCheck(
+                "operating_system", "failed", f"Unsupported OS: {os_name}; supported: {', '.join(mat.supported_os)}"
+            )
+        )
         is_supported = False
 
-    # Architecture check
-    if arch in mat.supported_architectures:
+    # Windows offline qualification is bounded to x64, independently of Unix hosts.
+    supported_architectures = (
+        mat.supported_windows_architectures if os_name == "windows" else mat.supported_architectures
+    )
+    if arch in supported_architectures:
         checks.append(DiagnosticCheck("architecture", "passed", f"Supported architecture: {arch}"))
     else:
-        checks.append(DiagnosticCheck(
-            "architecture", "failed",
-            f"Unsupported architecture: {arch}; supported: {', '.join(mat.supported_architectures)}"
-        ))
+        checks.append(
+            DiagnosticCheck(
+                "architecture",
+                "failed",
+                f"Unsupported architecture: {arch}; supported: {', '.join(supported_architectures)}",
+            )
+        )
         is_supported = False
 
     # Python version check (>= 3.14)

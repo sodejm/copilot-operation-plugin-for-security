@@ -83,5 +83,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - Offline canary outcomes remain source assertions; the native receipt verifies only assessment-owned lifecycle cleanup and exact export binding.
 - Imported identifiers must be synthetic or non-sensitive opaque IDs; do not provide raw credentials or paths.
 - Native Windows integration remains unverified until the exact candidate revision passes the Windows hosted exercise.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

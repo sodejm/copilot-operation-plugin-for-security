@@ -3,7 +3,7 @@
   "id": "secrets-remediation-workbench",
   "display_name": "COPS Secrets Remediation Workbench",
   "maturity": "experimental",
-  "summary": "Assess redacted Git history and identity evidence to plan credential exposure remediation and verify lab revocation.",
+  "summary": "Review supplied redacted credential-exposure evidence and compare offline correction fixtures.",
   "support": {
     "structural_validation": "unverified",
     "offline_workflow": "unverified",
@@ -12,8 +12,8 @@
   },
   "limitations": [
     "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.",
-    "Isolated laboratory acceptance and production integrations require separate execution evidence.",
-    "Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites."
+    "Worker execution and live revocation verification are retired; results describe supplied evidence only.",
+    "Only documented local input formats are supported; external acquisition is not verified."
   ],
   "demo": {
     "description": "Compare vulnerable, corrected, insufficient and benign synthetic evidence.",
@@ -24,15 +24,6 @@
     "timeout_seconds": 60
   },
   "validation": [
-    {
-      "name": "git-history-scanner-cli",
-      "command": [
-        "$PYTHON",
-        "plugins/identity-access/secrets-remediation-workbench/scripts/scan_git_history.py",
-        "--help"
-      ],
-      "timeout_seconds": 30
-    },
     {
       "name": "artifact-correction-playback",
       "command": [

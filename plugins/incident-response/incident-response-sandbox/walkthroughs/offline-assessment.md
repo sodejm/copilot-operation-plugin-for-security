@@ -67,5 +67,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - Approver identity and plan hash are self-recorded assertions, not approval attestation or immutable provenance.
 - Concurrent mutation by untrusted local accounts is not supported; use private staging.
 - Host installation and live incident response behavior have not been verified.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

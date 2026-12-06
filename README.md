@@ -8,7 +8,7 @@
   <a href="https://sodejm.github.io/copilot-operation-plugin-for-security/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg" alt="Documentation Site"></a>
   <img src="https://img.shields.io/badge/python-3.14+-3776AB.svg?logo=python&logoColor=white" alt="Python 3.14+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-green.svg" alt="License"></a>
-  <img src="https://img.shields.io/badge/execution-100%25%20offline--first-success.svg" alt="Offline First">
+  <img src="https://img.shields.io/badge/workflows-offline-success.svg" alt="Offline workflows">
   <a href="docs/COVERAGE_MATRIX.md"><img src="https://img.shields.io/badge/MITRE%20ATT%26CK-v18.0-orange.svg" alt="MITRE ATT&CK v18.0"></a>
   <img src="https://img.shields.io/badge/assistants-Copilot%20%7C%20Claude%20%7C%20Codex-purple.svg" alt="Universal Portability">
 </p>
@@ -36,11 +36,13 @@ Whether your team works in **GitHub Copilot**, **Claude Code**, or **Codex / Cha
 
 ---
 
+The lab engine has been retired. See the [archive and compatibility record](docs/decisions/0002-lab-engine-retirement.md).
+
 ## Five-Minute Quickstart
 
 Start with an ordinary-language goal, even if scope or evidence is incomplete.
 The [getting-started guide](docs/getting-started.md) separates drafting, local
-inspection, contract validation, and authorized execution.
+inspection, and contract validation.
 
 The core commands require **Python 3.14 or newer** and use the Python standard library. Cloning the repository requires Git and network access; you can also use an existing local copy. After setup, the `cops` commands below run locally without external network calls:
 
@@ -87,8 +89,7 @@ so the next request can be tied to the same version. Successful resolution retai
 the requested verb and contract digest while marking review and action binding as
 unverified. It reports `needs_execution_path` and
 `not_assessed`: no executable plan, approval, worker action, or recovery
-checkpoint is created. See [Authenticated Execution](docs/AUTHENTICATED_EXECUTION.md#resolve-an-ordinary-language-goal-offline)
-for the current boundary and remaining work.
+checkpoint is created.
 
 In Copilot chat, ask “Check whether our Sentinel and Splunk detections catch the bundled cases.” COPS selects the workbench and skill, evaluates both fixture sets and reports the gaps. If interrupted, say “Resume my review” in the same chat. [Detection Quality pilot](docs/detection-quality-pilot.md)
 
@@ -152,7 +153,7 @@ Each package lives in its own self-contained directory under `plugins/<category>
 | **[Host Assessment Workbench](plugins/offensive-security/host-assessment-workbench/README.md)** | Offensive Security | <span class="badge badge-experimental">Experimental</span> | Classifies local Linux and Windows privilege-boundary exports and imported canary reports without host execution. | `python3 -m cops demo host-assessment-workbench` |
 | **[Foundry Agent Harness](plugins/offensive-security/foundry-agent-harness/README.md)** | Offensive Security | <span class="badge badge-beta">Beta</span> | Rehearses synthetic agent/MCP authorization and provider response normalization with deterministic local fixtures. | `python3 -m cops check foundry-agent-harness` |
 | **[Web API Assessment Workbench](plugins/offensive-security/web-api-assessment-workbench/README.md)** | Offensive Security | <span class="badge badge-experimental">Experimental</span> | Inventories and assesses imported HAR, OpenAPI, GraphQL, Postman, and gateway records through offline fixtures. | `python3 -m cops demo web-api-assessment-workbench` |
-| **[Incident Response Sandbox](plugins/incident-response/incident-response-sandbox/README.md)** | Incident Response | <span class="badge badge-experimental">Experimental</span> | Rehearses containment workflows, calculates blast radius, and generates cryptographic execution receipts. | `python3 -m cops check incident-response-sandbox` |
+| **[Incident Response Sandbox](plugins/incident-response/incident-response-sandbox/README.md)** | Incident Response | <span class="badge badge-experimental">Experimental</span> | Reviews local response plans and blast radius; bundled fixtures rehearse approval, receipt, rollback, and expiry behavior. | `python3 -m cops check incident-response-sandbox` |
 | **[Compliance Posture Workbench](plugins/governance-compliance/compliance-posture-workbench/README.md)** | Governance & Compliance | <span class="badge badge-experimental">Experimental</span> | Maps dated, versioned evidence to SOC 2, NIST, CIS, ISO, and PCI controls while preserving missing and stale states. | `python3 -m cops demo compliance-posture-workbench` |
 
 For in-depth guidance on choosing the right plugin for your operational scenario, see the **[When to Use Each Plugin Guide](docs/plugin-guide.md)**.
@@ -229,9 +230,7 @@ make check PYTHON=.venv/bin/python
 Before creating new plugins or modifying contracts, please review:
 - **[Documentation Site](https://sodejm.github.io/copilot-operation-plugin-for-security/)**: The official documentation website.
 - **[Getting Started Guide](docs/getting-started.md)**: Quickstart and command walkthroughs.
-- **[Authenticated Execution Guide](docs/AUTHENTICATED_EXECUTION.md)**: Configure verifier trust, immutable approval binding, one-time execution, migration, and key rotation.
-- **[Service Validation Playbook](docs/SERVICE_VALIDATION_PLAYBOOK.md)**: Route observed services, run the disposable loopback acceptance lab, and interpret evidence-bound validation states.
-- **[Offline Research Execution](docs/OFFLINE_RESEARCH_EXECUTION.md)**: Provision and review the opt-in Linux profile for approved local corpora.
+- **[Service Validation Playbook](docs/SERVICE_VALIDATION_PLAYBOOK.md)**: Interpret saved service observations and their evidence limits.
 - **[AI Export Privacy Boundary](docs/AI_EXPORT_PRIVACY.md)**: Versioned, field-aware policy boundary and caller-provided offline provider, telemetry, report, and diagnostic export adapters.
 - **[Adding a Plugin](docs/ADDING_A_PLUGIN.md)**: Step-by-step instructions for contributing a new security capability.
 - **[Troubleshooting Guide](docs/troubleshooting.md)**: Solutions for common setup and dependency issues.
@@ -256,7 +255,6 @@ In security engineering, confidence comes from verification:
 - **Clear Status Separation**: We clearly separate what has been **validated locally** from what remains **unverified** in a live cloud environment. A passing offline test means its assertions passed for the tested cases. It does not prove all code correct, establish real attack coverage, or confirm that a production SIEM receives alerts.
 - **Data Privacy**: Tools treat all input code and logs as sensitive data. They do not store credentials or transmit telemetry to third parties.
 - **Truth-in-Advertising**: Capabilities are audited into five operational readiness modes (`planned`, `guidance`, `import`, `laboratory`, `live-validated`). Each claim requires evidence for its stated mode.
-- **Authenticated Execution Authority**: High-consequence execution requires a signed full-plan snapshot, the expected worker identity, an active engagement, an independent verifier trust store, and an owner-provisioned worker capability inventory. See the [Authenticated Execution Guide](docs/AUTHENTICATED_EXECUTION.md).
 - **AI Component Verification**: Offline component identity, provenance and review-state reporting is documented in the [AI Component Verification Guide](docs/AI_COMPONENT_VERIFICATION.md); it never executes or fetches a component.
 
 ---
@@ -280,8 +278,7 @@ See [installation, prerequisites, security boundaries and recovery](docs/LOCAL_P
 imports clean, non-wrapped EVTX exports through a pinned Linux parser. It supports
 Sysmon event IDs 1, 3, and 10 with content-free indicators and record evidence
 references. Missing or unsupported records remain partial. See the
-[import contract](specs/evtx-import.spec.md) and
-[laboratory setup](docs/SERVICE_LABORATORY.md#fixtures-and-provenance).
+[import contract](specs/evtx-import.spec.md).
 
 ### Raw forensic image integrity
 
@@ -289,44 +286,6 @@ references. Missing or unsupported records remain partial. See the
 disk and memory copies against their supplied digest and ordered custody records.
 It leaves originals unchanged and reports integrity separately from analysis.
 See [formats, manifest fields, and limits](docs/ARTIFACT_ASSESSMENTS.md#raw-disk-and-memory-import).
-
-### Kubernetes containment playback
-
-The [isolated Kubernetes laboratory](docs/KUBERNETES_LABORATORY.md) applies a
-NetworkPolicy to disposable pods, correlates HTTP and API audit telemetry, and
-verifies restored connectivity after success, failure and cancellation. Its
-pinned, privileged node requires a dedicated Linux lab host. The required
-laboratory gate includes this case; offline policy assessment alone cannot pass it.
-
-### CVE evidence binding
-
-[CVE workflow playback](docs/INTEGRATED_WORKFLOWS.md) binds the pinned synthetic
-advisory to exact component versions and source digests. Its laboratory records
-actual vulnerable and corrected query calls. Missing or unrelated evidence remains
-insufficient; these fixtures do not establish production CVE coverage.
-
-### Consent remediation evidence
-
-[Consent workflow playback](docs/INTEGRATED_WORKFLOWS.md) joins tenant-bound
-grants through service-principal IDs to application IDs in sign-ins. Missing,
-stale or conflicting evidence cannot produce a revocation target. The isolated
-lab revokes the exact synthetic grant and verifies that unrelated access survives.
-
-### Exposure audit evidence
-
-[Exposure workflow playback](docs/INTEGRATED_WORKFLOWS.md) requires complete DNS,
-connection and authentication evidence for each scoped endpoint and collection
-window. Its isolated lab observes a fixed DNS answer and vulnerable/corrected HTTP
-responses. Missing or mismatched observations remain insufficient; external DNS
-discovery and production exposure validation require separate evidence.
-
-### Supply-chain installation evidence
-
-The [supply-chain laboratory](docs/SERVICE_LABORATORY.md#supply-chain-installation-correction-cases)
-installs hash-pinned synthetic wheels offline and exercises their vulnerable and
-corrected behavior through real HTTP requests. Tampered wheels must fail
-installation; missing dependency evidence stays unknown. Arbitrary package builds
-and production registries require separate adapters and validation.
 
 ### Contributor Squad
 

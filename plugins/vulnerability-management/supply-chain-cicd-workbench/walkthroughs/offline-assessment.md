@@ -114,8 +114,8 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 
 - The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.
 - Isolated laboratory acceptance and production integrations require separate execution evidence.
-- Unsupported formats require a registered acquisition or parsing adapter with pinned prerequisites.
+- Only documented local input formats are supported; external acquisition is not verified.
 - Offline inspection cannot establish live provider or production readiness.
 - Content hashes establish internal integrity only, not source authenticity or authorization.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

@@ -35,3 +35,11 @@ List uses `{}`, run tools require their corresponding ID and optional empty
 `inputs` object, and resume requires exactly one `run_id`. Reports expose an
 opaque run ID only when checkpointed, plus offline evidence scope, never the
 local run directory. The MCP schemas enumerate all three skills and both flows.
+
+## Installed distribution after lab-engine retirement
+
+The installed pack supports offline discovery and execution on Linux, macOS and
+Windows. Worker startup, live dispatch and lab commands are withdrawn. A request
+for a retired command must exit unsuccessfully before it allocates state or
+starts a service. The [retirement decision](../docs/decisions/0002-lab-engine-retirement.md)
+records the independent clean-install and historical reader acceptance criteria.

@@ -66,5 +66,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - Azure application IDs support only tenant service-principal lookup; this is not a threat verdict.
 - TAXII complex STIX patterns and paginated collections are reported as incomplete.
 - Standalone portable installation requires explicit packaging of the shared COPS connector SDK.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

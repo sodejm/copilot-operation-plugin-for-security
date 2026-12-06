@@ -2,39 +2,9 @@
 
 Thank you for improving this project.
 
-API import changes must preserve exact source hashes and keep report redaction
-separate from lossless approval digests. Run
-`python -m pytest tests/test_web_api_import_safety.py`, then synchronize and check
-the package runtime with `scripts/sync_web_api_runtime.py` and `--check`.
-Retain source identity, malformed-input, credential and origin regression cases.
-Transport changes also require `tests/test_web_api_replay_transport.py` and the
-package `tests/test_authorized_assessment.py`: use actual loopback services and
-signed, persisted one-use approvals. Cover DNS and redirect scope changes,
-credential/plan drift, caller-input mutation during approval, TLS trust and hostname
-verification, cross-origin bodies, deadlines, header framing, and observed HTTP
-error statuses.
-
-Run `make check-web-api-acceptance` for the complete local-service authorization
-suite; `make check` requires this gate too. Unlike the standard-library offline
-package check, this development gate uses the declared pytest dependencies and
-starts disposable loopback listeners. All required cases must execute without
-skips. An unavailable listener or prerequisite is a failed gate, not acceptance.
-Pass `PYTHON=.venv/bin/python` to select the prepared interpreter. A passing
-result proves neither OS/network isolation nor production-provider readiness.
-Response-model changes must preserve derived GraphQL access observations through
-digest-only serialization without retaining raw payloads; old digest-only records
-without those observations remain inconclusive.
-
-WebSocket transport changes also require `tests/test_web_api_websocket.py` and
-the package's `test_authorized_websocket.py`. Preserve the distinct version 1
-WebSocket operation and existing HTTP version 2 budget digest. Cover malformed
-upgrades and frames, both-direction frame/byte limits before allocation, actual
-TLS trust/hostname rejection, control floods, cancellation during DNS/TLS/reads,
-partial evidence, socket/thread cleanup and recovery with a fresh authorization.
-The mandatory local-service gate requires both vulnerable/corrected role profiles.
-Keep standard-library offline cases in the package's `test_workbench*.py` family;
-its offline validator must not import pytest-only `test_authorized*.py` modules.
-Those real-service cases remain mandatory in the separate development gate.
+For offline API imports, preserve source hashes, malformed-input rejection and
+report redaction. Run `python -m pytest tests/test_web_api_import_safety.py`
+and `python scripts/sync_web_api_runtime.py --check` after changes.
 
 1. Read `AGENTS.md`, whether contributing manually or with an AI assistant.
 2. Link the issue or repository-local ticket described in `AGENTS.md`. After each verified checkpoint commit, record its SHA, checks, and remaining work there.
@@ -125,19 +95,6 @@ pytest-bdd 9.0.0 compatible until an upstream fix is available. These constraint
 are not a lockfile. CI runs the full repository gate on Ubuntu with Python 3.14
 and focused portability checks on Linux, macOS, and Windows with Python 3.14.
 
-Native service DACL changes also require the real Windows SCM correction gate:
-
-```powershell
-python -m pytest tests/test_host_windows_service_acl.py -q
-```
-
-Run it with PowerShell 7 and service-creation permission on an authorized
-disposable Windows runner. A non-Windows skip is not native acceptance. The test
-creates only stopped, randomly named owned services and verifies cleanup after
-success, controlled failure, and injected status-query failures. Semantic cases
-cover broad owners, OWNER RIGHTS suppression, and missing owner evidence. Keep the broader Windows capability partial until
-its remaining collection and privilege-boundary evidence exists.
-
 ## Offline setup
 
 On a connected machine with the same operating system, architecture, and Python
@@ -182,52 +139,20 @@ for local execution accounting and input-based forecasts. It reuses session audi
 request normalization. Keep private ledgers outside Git, and keep development costs
 separate from plugin executions. Synthetic examples are not production benchmarks.
 
-### Agent and MCP laboratory evidence
+## Offline pack acceptance
 
-For agent/MCP laboratory changes, run `make check-agent-mcp-acceptance` and
-`python3 -m cops check foundry-agent-harness`, followed by `make check`. Keep
-data-only inventory and evaluation checks separate from approved worker execution,
-independent effects, and cleanup evidence. Cover vulnerable, negative-control,
-and remediated cases independently, and require explicit rejection for unsupported
-protocol behavior. Local disposable fixture results do not establish hosted,
-provider-backed, or production acceptance; qualify those separately on the
-delivered revision.
+Exercise the installed Codex and OpenCode skill layouts from an empty working
+directory. Each of the 38 workflows must print its help and complete its bundled
+sample. Verify that saved evidence can be read, ordinary diagnostics complete,
+and a retired worker command exits before it creates state. See the
+[offline pack guide](docs/skill-installation.md) for the client commands and
+the [retirement decision](docs/decisions/0002-lab-engine-retirement.md) for
+archive provenance.
 
-### Shared service laboratory evidence
-
-For shared laboratory HTTP changes, run
-`python -m pytest tests/test_laboratory_http_client.py tests/test_service_laboratory.py tests/test_integrated_service_laboratory.py`.
-Verify destination rejection, proxy and redirect refusal, bounded responses, and
-actual service correction outcomes before the full repository and laboratory gates.
-
-### EVTX correction evidence
-
-Run `python -m pytest tests/test_evtx_import.py tests/test_check_laboratory.py`
-after importer changes. `python scripts/build_evtx_fixtures.py` regenerates the
-three synthetic binary counterparts; update their manifest checksums only after
-reviewing the intended fixture change. Portable tests cover framing and worker
-boundaries. The required Linux laboratory gate parses every counterpart with the
-pinned parser and cannot skip a missing prerequisite. See
-[the runtime recipe](laboratories/service-runtime/README.md).
-
-### Forensic import correction evidence
-
-Run `python -m pytest tests/test_forensic_import.py tests/test_acquisition.py`
-for raw import and acquisition changes. Include source replacement during reads,
-symlink ancestors, special files, malformed custody, missing permission, bounded
-streaming, and unchanged originals. Then run `make check`, `make check-docs`, and
-`make check-laboratory` with the pinned isolated runtime. The gate imports the
-actual acquired copy and checks rejection and restoration; fabricated receipt
-records cannot replace this playback.
-
-### Credential pattern correction evidence
-
-Use only synthetic values when extending Git-history patterns. Run
-`python -m pytest tests/test_git_history_scanner.py` for historical exposure,
-corrected history, insufficient bounds, benign lookalikes, redaction and unchanged
-source bytes. Retain existing synthetic fingerprints so the actual laboratory
-revocation exercise correlates the same credential. Synchronize portable runtimes
-and run the repository, documentation and laboratory gates.
+For import changes, run the applicable EVTX and forensic reader tests under
+`tests/`. Cover malformed or incomplete input, source identity, path confinement
+and redaction. Follow the [report export guide](docs/REPORT_EXPORTS.md) when
+changing exported evidence.
 
 ### Hosted secret scanner exceptions
 
@@ -245,47 +170,3 @@ version and scan the full delivery history. Verify that a newly generated dispos
 private key in the same file, a key embedded in the overrun region, a different
 credential in each affected file, and the same fixture in another file still fail
 the gate. Never commit or print generated private key canaries.
-
-### Kubernetes correction evidence
-
-Run `python -m pytest tests/test_kubernetes_laboratory.py tests/test_check_laboratory.py`
-after changes to the cluster adapter or composite gate. Keep malformed isolation,
-missing telemetry, namespace replacement and incomplete case-list regressions.
-Then run all three repository gates with the preprovisioned image pins in
-[the Kubernetes runbook](docs/KUBERNETES_LABORATORY.md). Actual pod connectivity,
-audit records and cleanup are required; mocked policy results are insufficient.
-
-### CVE correction evidence
-
-Run `python -m pytest tests/test_cve_evidence_binding.py tests/test_integrated_workflows.py tests/test_integrated_service_laboratory.py`.
-Keep exact component and malformed inventory regressions, missing invocation
-evidence, unbound controls, and vulnerable/corrected real HTTP cases. A source
-change requires reviewing and repinning the synthetic advisory fixtures. Then
-run the portable, documentation and strict laboratory gates.
-
-### Consent correction evidence
-
-Run `python -m pytest tests/test_consent_evidence.py tests/test_integrated_workflows.py tests/test_integrated_service_laboratory.py`.
-Retain missing, stale, conflicting and cross-tenant cases, principal-specific
-correlation, corrected risk assertions, and mismatched grant rejection. Actual
-HTTP acceptance must show target access changing from 200 to 401 while unrelated
-access stays 200. Run portable, documentation and strict laboratory gates.
-
-### Exposure correction evidence
-
-Run `python -m pytest tests/test_exposure_evidence.py tests/test_exposure_dns.py tests/test_integrated_workflows.py tests/test_integrated_service_laboratory.py`.
-Retain wrong endpoint/address, stale, duplicate, incomplete and redirect cases.
-DNS tests must reject malformed responses, timeouts and address changes while
-proving early-failure cleanup. Actual laboratory evidence must show a DNS exchange
-and anonymous HTTP 200 → 401 with authorized access preserved. Run `make check`,
-`make check-docs` and `make check-laboratory` before claiming acceptance.
-
-### Supply-chain installation correction evidence
-
-Run `python -m pytest tests/test_supply_chain_laboratory.py tests/step_defs/test_supply_chain_laboratory_steps.py tests/test_service_laboratory.py`.
-Retain deterministic wheel hashes, installed-source verification, real vulnerable
-and corrected HTTP responses, hash-rejection and insufficient-evidence cases.
-Timeout, output-limit and cancellation tests must reap actual workers and remove
-partial installations. Run `make check`, `make check-docs` and the strict isolated
-`make check-laboratory` gate with the registered installer version before claiming
-laboratory acceptance.

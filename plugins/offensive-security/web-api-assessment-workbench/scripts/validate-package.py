@@ -31,8 +31,7 @@ def validate() -> int:
             print(f"FAIL: Malformed JSON in {m}: {e}", file=sys.stderr)
             return 1
 
-    # 2. Run only standard-library offline tests. Real-service pytest cases are
-    # required separately by the repository acceptance gate, never imported here.
+    # 2. Run standard-library inventory import and redaction tests only.
     test_res = subprocess.run(
         [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_workbench*.py", "-v"],
         cwd=PLUGIN_ROOT,

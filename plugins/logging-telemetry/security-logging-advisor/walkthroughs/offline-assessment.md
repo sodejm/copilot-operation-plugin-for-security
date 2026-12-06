@@ -98,5 +98,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - The scanner reports local repository signals; an analyst or agent must review them before making recommendations.
 - CVE reachability report checks validate structure and evidence integrity only; semantic reachability and agent behavior require separate repository-specific review.
 - No host installation is proven by the repository checks.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

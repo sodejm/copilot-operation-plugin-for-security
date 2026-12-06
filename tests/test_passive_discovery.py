@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
+from cops.cli import main
 from cops.discovery import (
     DiscoveredAsset,
     EvidenceProvenance,
-    command_discovery,
     merge_two_assets,
     normalize_certificate_record,
     normalize_cloud_export,
@@ -306,10 +306,14 @@ def test_reconcile_inventory_summary(sample_provenance, sample_scope):
 def test_command_discovery_cli(tmp_path, sample_scope):
     """Verify CLI discovery subcommands execution."""
     raw_dns = tmp_path / "raw_dns.json"
-    raw_dns.write_text(json.dumps([
-        {"hostname": "app.example.com", "type": "A", "value": "192.168.1.10", "owner": "secops"},
-        {"hostname": "secret.example.com", "type": "A", "value": "192.168.1.254", "owner": "secops"},
-    ]))
+    raw_dns.write_text(
+        json.dumps(
+            [
+                {"hostname": "app.example.com", "type": "A", "value": "192.168.1.10", "owner": "secops"},
+                {"hostname": "secret.example.com", "type": "A", "value": "192.168.1.254", "owner": "secops"},
+            ]
+        )
+    )
 
     scope_file = tmp_path / "scope.json"
     scope_file.write_text(json.dumps(sample_scope))
@@ -318,22 +322,12 @@ def test_command_discovery_cli(tmp_path, sample_scope):
     rec_out = tmp_path / "reconciled.json"
 
     # 1. Normalize
-    res = command_discovery(
-        subcommand="normalize",
-        file_path=str(raw_dns),
-        asset_type="dns",
-        output_path=str(norm_out),
-    )
+    res = main(["discovery", "normalize", str(raw_dns), "--type", "dns", "--output", str(norm_out)])
     assert res == 0
     assert norm_out.is_file()
 
     # 2. Reconcile
-    res = command_discovery(
-        subcommand="reconcile",
-        file_path=str(norm_out),
-        scope_path=str(scope_file),
-        output_path=str(rec_out),
-    )
+    res = main(["discovery", "reconcile", str(norm_out), "--scope", str(scope_file), "--output", str(rec_out)])
     assert res == 0
     assert rec_out.is_file()
     rec_data = json.loads(rec_out.read_text())
@@ -341,9 +335,5 @@ def test_command_discovery_cli(tmp_path, sample_scope):
     assert rec_data["summary"]["excluded"] == 1
 
     # 3. Inspect
-    res = command_discovery(
-        subcommand="inspect",
-        file_path=str(rec_out),
-        as_json=True,
-    )
+    res = main(["discovery", "inspect", str(rec_out), "--json"])
     assert res == 0

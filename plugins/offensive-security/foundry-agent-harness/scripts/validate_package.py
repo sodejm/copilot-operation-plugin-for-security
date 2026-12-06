@@ -574,7 +574,7 @@ def validate() -> int:
             raise PackageError("Normalized observation schema differs from report definition")
         for name in ("auth-authorized.json", "auth-denied.json", "auth-inconclusive.json"):
             check_schema(load_json(PLUGIN_ROOT / "examples" / name), report_schema)
-        for name in ("foundry-agent-review", "ai-agent-mcp-laboratories", "ai-provider-assessment"):
+        for name in ("foundry-agent-review", "ai-provider-assessment"):
             content = read_text(PLUGIN_ROOT / "skills" / name / "SKILL.md")
             if not content.startswith(f"---\nname: {name}\n"):
                 raise PackageError("Invalid skill frontmatter")
@@ -589,7 +589,7 @@ def validate() -> int:
         case_ids = [case["case_id"] for case in provider_cases["cases"]]
         if len(case_ids) < 14 or len(case_ids) != len(set(case_ids)):
             raise PackageError("Missing or duplicate provider fixture case")
-    except (PackageError, OSError, UnicodeError, ValueError, TypeError, KeyError, RecursionError):
+    except PackageError, OSError, UnicodeError, ValueError, TypeError, KeyError, RecursionError:
         print("FAIL: Invalid, missing, or unsupported package data; assessment code was not loaded.", file=sys.stderr)
         return 1
     print(f"  OK: Validated {len(json_files)} package configuration and schema files.")

@@ -66,5 +66,5 @@ Restore or delete only files created by the walkthrough. Do not reset unrelated 
 - Operates offline with recorded stage evidence; does not make live network calls to production Cribl Stream workers or SIEM APIs.
 - Pipeline health reflects recorded evidence logs for synthetic markers and should not be confused with broad infrastructure telemetry uptime.
 - Built-in redaction applies to Cribl metric details only; sanitize source exports and identifiers before use.
-- Isolated laboratory execution is unverified unless separate run evidence says otherwise.
+- The laboratory and execution engine are retired; these entrypoints process local evidence only.
 - These offline commands do not establish source authenticity or permission for live actions.

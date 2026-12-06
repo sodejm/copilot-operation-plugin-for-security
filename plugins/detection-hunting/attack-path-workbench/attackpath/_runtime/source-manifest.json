@@ -20,7 +20,7 @@
     },
     {
       "path": "cops/evidence/validation.py",
-      "sha256": "289643c4d0e9e1154d4579ec5dd641cae0173cb6d643750584a3b6ce2088e521"
+      "sha256": "43b31662ce7dd5cd1def10665a3a365e247311a6df94c84ec4432f2c7c9e6143"
     },
     {
       "path": "cops/evidence/assessment.py",
@@ -36,14 +36,14 @@
     },
     {
       "path": "cops/evidence/export_policy.py",
-      "sha256": "89e224865aea9bfa6493da0b89144d2fa81aa342b6375188a831af0b5c3ce965"
+      "sha256": "387a3a3b053402a58694dfd12faeb5fc0db6127bcc48be96a410612eedc98b6f"
     },
     {
       "path": "cops/evidence/langsmith_inventory.py",
       "sha256": "a29360c5fd30ca8e9657e3e6e8a0c2803ebb88a5beb30b38b2250430177c1371"
     },
     {
-      "path": "cops/execution/redaction.py",
+      "path": "cops/evidence/redaction.py",
       "sha256": "a52059bf371df8d3f60e112c5700dd3816cd776e7eb3c7c13cea112f7c3b9faf"
     },
     {
