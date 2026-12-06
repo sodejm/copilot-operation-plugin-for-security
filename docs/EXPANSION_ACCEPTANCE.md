@@ -1,5 +1,7 @@
 # Expansion acceptance record
 
+This is the historical record for the expansion release. Its lab commands and evidence paths refer to the archived source at `9193b9fd`. For current interfaces and verification, see the [retirement decision](decisions/0002-lab-engine-retirement.md) and the [offline pack guide](skill-installation.md).
+
 ## Agent/MCP execution acceptance boundary
 
 For the agent/MCP worker path, data-only inventory, evaluation, and package
@@ -62,7 +64,7 @@ Run these from the contributor environment described in
 [CONTRIBUTING.md](../CONTRIBUTING.md). The Docker context used for this acceptance
 was Colima; `TMPDIR` pointed to a disposable directory shared with its VM. Image
 prerequisites must be provisioned before the strict gate, as described in the
-[runtime instructions](../laboratories/service-runtime/README.md) and
+runtime instructions (archived `laboratories/service-runtime/README.md`) and
 [Kubernetes runbook](KUBERNETES_LABORATORY.md).
 
 ```sh
@@ -230,9 +232,9 @@ contributor instructions; it does not change production execution behavior.
 
 | Issue criterion | Source and automated coverage | Fresh acceptance evidence |
 | --- | --- | --- |
-| Pinned local corpus, provenance-bound result, no external network | [Offline profile enforcement](../cops/execution/offline_research.py), [profile and corpus tests](../tests/test_offline_research.py), and [Linux integration tests](../tests/integration/test_linux_bubblewrap_sandbox.py) | Real approved corpus read; 53 output bytes matched SHA-256 `bc32961010d54e8dbe25ca71891561dbd3b09a15205564a186e55fcc40de85c1`. Observed tool namespaces contained only loopback interfaces/routes and no socket descriptors. |
-| Reject remote URLs, DNS/proxies, inherited channels, out-of-profile actions, missing/stale observations and substituted receipts | [Linux integration tests](../tests/integration/test_linux_bubblewrap_sandbox.py), [execution-gate tests](../tests/integration/test_offline_sandbox_gate.py), [missing procfs tests](../tests/test_execution_sandbox.py), [profile tests](../tests/test_offline_research.py), [receipt substitution scenarios](../tests/step_defs/test_offline_research_execution_steps.py), and required attestation fields in the [action-plan schema](../catalog/schemas/action-plan.schema.json) | All 12 Linux integration tests passed without skips, including real network/inherited-socket rejection and gate/digest failures. All 45 approval/profile/BDD tests passed without skips on the separate authority-capable test account. |
-| A configuration flag alone cannot establish isolation | [Observed-state validation](../cops/execution/offline_research.py) and configuration-only rejection in [profile tests](../tests/test_offline_research.py) | The signed immutable plan bound the profile, corpus, worker/inventory and fresh isolation digest. Root observation outside the worker captured 12 process/namespace snapshots and six executable witnesses; the runtime's `independent_observer_attestation=false` was retained because external acceptance evidence is not an installed runtime supervisor. |
+| Pinned local corpus, provenance-bound result, no external network | Offline profile enforcement (archived `cops/execution/offline_research.py`), [profile and corpus tests](../tests/test_offline_research.py), and Linux integration tests (archived `tests/integration/test_linux_bubblewrap_sandbox.py`) | Real approved corpus read; 53 output bytes matched SHA-256 `bc32961010d54e8dbe25ca71891561dbd3b09a15205564a186e55fcc40de85c1`. Observed tool namespaces contained only loopback interfaces/routes and no socket descriptors. |
+| Reject remote URLs, DNS/proxies, inherited channels, out-of-profile actions, missing/stale observations and substituted receipts | Linux integration tests (archived `tests/integration/test_linux_bubblewrap_sandbox.py`), execution-gate tests (archived `tests/integration/test_offline_sandbox_gate.py`), missing procfs tests (archived `tests/test_execution_sandbox.py`), [profile tests](../tests/test_offline_research.py), receipt substitution scenarios (archived `tests/step_defs/test_offline_research_execution_steps.py`), and required attestation fields in the [action-plan schema](../catalog/schemas/action-plan.schema.json) | All 12 Linux integration tests passed without skips, including real network/inherited-socket rejection and gate/digest failures. All 45 approval/profile/BDD tests passed without skips on the separate authority-capable test account. |
+| A configuration flag alone cannot establish isolation | Observed-state validation (archived `cops/execution/offline_research.py`) and configuration-only rejection in [profile tests](../tests/test_offline_research.py) | The signed immutable plan bound the profile, corpus, worker/inventory and fresh isolation digest. Root observation outside the worker captured 12 process/namespace snapshots and six executable witnesses; the runtime's `independent_observer_attestation=false` was retained because external acceptance evidence is not an installed runtime supervisor. |
 | Document supported hosts, authorization, evidence, limitations and recovery, using inert local examples | [Operator and security contract](OFFLINE_RESEARCH_EXECUTION.md), [authenticated execution](AUTHENTICATED_EXECUTION.md), [security model](SECURITY_MODEL.md), and [contributor runtime](contributing.md) | Documentation validation passed for 58 pages. Linux-only scope, fail-closed behavior, independent observation, cleanup and inert examples are documented; no external assessment coverage is claimed. |
 
 Run `offline-20261024-0138` executed from `2026-10-24T01:36:33.275756Z`
@@ -484,7 +486,7 @@ ownership failure; relaxing the worker is not the correction.
 The positive SGID listener fixture now belongs to the authority test role.
 Worker protocol and negative-boundary tests retain their assertions and share
 the same signed, persisted approval setup. The
-[fixture ownership guide](../tests/authority/README.md) defines the separate
+fixture ownership guide (archived `tests/authority/README.md`) defines the separate
 provisioner, authority and worker commands. Its cross-account acceptance probe
 creates a fresh random signing key and database under authority-only ownership,
 then uses the restricted worker's actual UID/GID/PID for socket authentication.

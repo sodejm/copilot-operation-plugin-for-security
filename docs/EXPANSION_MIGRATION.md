@@ -1,5 +1,7 @@
 # Routing, capability, and workflow migration
 
+This is the historical record for the expansion release. Its lab commands and evidence paths refer to the archived source at `9193b9fd`. For current interfaces and verification, see the [retirement decision](decisions/0002-lab-engine-retirement.md) and the [offline pack guide](skill-installation.md).
+
 This expansion preserves existing plugin IDs and adds six experimental packages,
 six specialist profiles, and the existing API workbench. The catalog contains 25
 packages, 27 specialist profiles, and 37 canonical scenarios. No production
@@ -130,7 +132,7 @@ and limitations using the [acceptance report](EXPANSION_ACCEPTANCE.md).
 Existing normalized JSON playback formats remain valid. Binary EVTX now has a
 separate `cops telemetry import-evtx` command and `cops.evtx-import/v1` result.
 Install the exact optional `evtx` prerequisites on Linux or use the hash-locked
-[laboratory runtime](../laboratories/service-runtime/README.md). Other platforms
+laboratory runtime (archived `laboratories/service-runtime/README.md`). Other platforms
 return `unsupported_parser_platform`. Supply a trusted expected SHA-256; an import
 cannot authenticate its operator-supplied digest. Partial imports are indeterminate
 for detection coverage. This does not promote native Windows acquisition readiness.

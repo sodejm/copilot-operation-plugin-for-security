@@ -139,8 +139,7 @@ authentic, that an action was authorized, that a provider search was complete, o
 that a native SOC detected activity.
 The [input contract](../catalog/schemas/detection-validation-input.schema.json)
 requires an engagement, tenant, action windows, mapping/rule checks, and
-`cops.evidence/v1` envelopes. The [workflow skill](../.agents/skills/engagement-detection-validation/SKILL.md)
-describes the evidence collection and review steps.
+`cops.evidence/v1` envelopes.
 
 The [E17.02 source traceability catalog](../catalog/detection_validation_source_traceability.json)
 and its [schema](../catalog/schemas/detection-validation-source-traceability.schema.json)
@@ -195,10 +194,8 @@ need independent verification before a measured result is used operationally.
 `python3 -m cops engagement retest` compares a saved baseline assessment with a
 later assessment for the same engagement. It is an offline import: it does not
 run a target assessment, approve a changed plan, or close a finding. The
-[input contract](../catalog/schemas/retest-input.schema.json),
-[report contract](../catalog/schemas/retest-report.schema.json), and
-[workflow skill](../.agents/skills/engagement-retest-and-closure/SKILL.md)
-describe the required records and review steps. Start with the
+[input contract](../catalog/schemas/retest-input.schema.json) and
+[report contract](../catalog/schemas/retest-report.schema.json) describe the required records. Start with the
 [accepted input fixture](../cops/contracts/fixtures/valid_retest_input.json):
 
 ```bash
