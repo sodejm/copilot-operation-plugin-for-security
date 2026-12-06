@@ -20,6 +20,14 @@ _IGNORED_PARTS = {".git", "__pycache__", ".pytest_cache", "tests"}
 _IGNORED_SUFFIXES = {".pyc", ".pyo"}
 _DIAGNOSTIC_PACKAGE = Path("plugins/detection-hunting/sentinel-hunt-workbench")
 _DIAGNOSTIC_FILES = ("plugin.json", "README.md", "docs/PLAYBOOK.md", "scripts/validate_package.py")
+_DETECTION_QUALITY_PACKAGE = Path("plugins/detection-hunting/detection-quality-workbench")
+_DETECTION_QUALITY_RUNTIME = (
+    "skills/detection-quality-review/SKILL.md",
+    "schemas/report.schema.json",
+    "detectionquality",
+    "rules",
+    "fixtures",
+)
 _RUNTIME_FIXTURES = (
     "cops/contracts/fixtures/valid_assessment_input.json",
     "cops/contracts/fixtures/valid_detection_validation_outcomes.json",
@@ -83,6 +91,10 @@ def _declared_bundle_files() -> tuple[Path, ...]:
         if isinstance(fixture := mapping.get("validation_fixture"), str)
     )
     requested.extend(_DIAGNOSTIC_PACKAGE / value for value in _DIAGNOSTIC_FILES)
+    # This native command is also a copied Phase 1 skill, but keep its command
+    # runtime explicit: ``cops run detection-quality-review`` must work from an
+    # installed wheel even if the installer manifest later changes.
+    requested.extend(_DETECTION_QUALITY_PACKAGE / value for value in _DETECTION_QUALITY_RUNTIME)
     for spec in SKILLS:
         package = Path("plugins") / spec.category / spec.plugin_id
         requested.append(package / "skills" / spec.source_skill / "SKILL.md")

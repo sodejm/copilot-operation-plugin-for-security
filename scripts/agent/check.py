@@ -64,6 +64,8 @@ def main() -> int:
                     "tests/test_pack_inventory_reports.py",
                     "tests/test_pack_logging.py",
                     "tests/test_pack_soc.py",
+                    "tests/test_defensive_commands.py",
+                    "tests/test_defensive_composition.py",
                     "tests/test_skill_install.py",
                     "tests/test_retired_cli.py",
                     "tests/test_retired_discovery.py",

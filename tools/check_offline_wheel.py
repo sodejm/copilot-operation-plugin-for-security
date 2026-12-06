@@ -31,18 +31,22 @@ def _bounded_text(value: str) -> str:
     return value[-MAX_OUTPUT:]
 
 
-def _run(command: list[str], *, cwd: Path) -> subprocess.CompletedProcess[str]:
+def _run(command: list[str], *, cwd: Path, state_home: Path | None = None) -> subprocess.CompletedProcess[str]:
     """Run an explicitly owned local command with bounded diagnostic output."""
 
+    environment = {
+        key: value for key, value in os.environ.items() if key not in {"PYTHONHOME", "PYTHONPATH", "PYTHONSAFEPATH"}
+    } | {"PYTHONUTF8": "1"}
+    if state_home is not None:
+        if not state_home.is_absolute():
+            raise AcceptanceError("acceptance state directory must be absolute")
+        environment["XDG_STATE_HOME"] = str(state_home)
     result = subprocess.run(
         command,
         cwd=cwd,
         # SystemRoot is necessary for child-process startup on Windows.  Do
         # not let a contributor's checkout imports leak into this wheel test.
-        env={
-            key: value for key, value in os.environ.items() if key not in {"PYTHONHOME", "PYTHONPATH", "PYTHONSAFEPATH"}
-        }
-        | {"PYTHONUTF8": "1"},
+        env=environment,
         capture_output=True,
         text=True,
         timeout=COMMAND_TIMEOUT_SECONDS,
@@ -53,8 +57,10 @@ def _run(command: list[str], *, cwd: Path) -> subprocess.CompletedProcess[str]:
     return result
 
 
-def _require_success(command: list[str], *, cwd: Path) -> subprocess.CompletedProcess[str]:
-    result = _run(command, cwd=cwd)
+def _require_success(
+    command: list[str], *, cwd: Path, state_home: Path | None = None
+) -> subprocess.CompletedProcess[str]:
+    result = _run(command, cwd=cwd, state_home=state_home)
     if result.returncode:
         raise AcceptanceError(
             f"command failed ({result.returncode}): {' '.join(command)}\n{_bounded_text(result.stderr)}"
@@ -98,6 +104,42 @@ def _assert_retired_rejection(cops: Path, cwd: Path) -> None:
     result = _run([str(cops), "lab"], cwd=cwd)
     if result.returncode != 2 or "has been retired" not in result.stderr:
         raise AcceptanceError("retired execution command did not reject safely")
+
+
+def _assert_detection_quality_review(cops: Path, cwd: Path, state: Path) -> None:
+    """Run and resume the retained fixed review using only installed assets."""
+
+    state.mkdir(mode=0o700)
+    completed = _require_success(
+        [str(cops), "run", "detection-quality-review", "--json"],
+        cwd=cwd,
+        state_home=state,
+    )
+    try:
+        report = json.loads(completed.stdout)
+    except json.JSONDecodeError as error:
+        raise AcceptanceError("installed detection-quality review did not return JSON") from error
+    run_id = report.get("run_id") if isinstance(report, dict) else None
+    if (
+        not isinstance(run_id, str)
+        or len(run_id) != 32
+        or report.get("status") != "verified"
+        or report.get("totals", {}).get("total_cases") != 18
+        or report.get("evidence_scope") != "bundled synthetic fixtures, offline reference evaluator"
+    ):
+        raise AcceptanceError("installed detection-quality review did not verify its two fixed fixture suites")
+    resumed = _require_success([str(cops), "resume", run_id, "--json"], cwd=cwd, state_home=state)
+    try:
+        replay = json.loads(resumed.stdout)
+    except json.JSONDecodeError as error:
+        raise AcceptanceError("installed detection-quality resume did not return JSON") from error
+    if (
+        not isinstance(replay, dict)
+        or replay.get("run_id") != run_id
+        or [suite.get("disposition") for suite in replay.get("suites", [])] != ["reused", "reused"]
+        or str(state) in json.dumps(replay)
+    ):
+        raise AcceptanceError("installed detection-quality review did not safely resume saved fixture receipts")
 
 
 def _assert_skill_tree(root: Path, client: str, expected: set[str]) -> list[Path]:
@@ -216,6 +258,7 @@ def check(wheel_directory: Path) -> dict[str, object]:
             raise AcceptanceError("installed wheel console script lacks install-skills")
         _assert_diagnostic(cops, run_root)
         _assert_retired_rejection(cops, run_root)
+        _assert_detection_quality_review(cops, run_root, work / "state")
         assets = _installed_asset_root(python, run_root)
         _assert_report_exports(cops, assets, run_root)
         expected = _installed_skill_names(python, run_root)
@@ -229,6 +272,7 @@ def check(wheel_directory: Path) -> dict[str, object]:
         "wheel": wheel.name,
         "installed_console_help": True,
         "offline_diagnostics": "sentinel-hunt-workbench ready",
+        "detection_quality_review": "installed run and resume verified",
         "local_detection_review": True,
         "local_report_export": True,
         "retired_execution_rejected": True,

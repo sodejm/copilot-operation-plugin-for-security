@@ -178,11 +178,12 @@ writes by the same user or authenticate canonical source content.
 The required Linux, macOS and Windows smoke checks each build a wheel and install
 it in a fresh temporary virtual environment. From outside the checkout, the check
 invokes the installed `cops` console script to verify help, offline diagnostics,
-retired-command rejection, and local detection validation and report exports.
-It then installs all 38 skills into separate Codex and OpenCode project layouts,
-verifies the exact manifest paths, and runs every copied launcher with isolated
-Python, `--help` and the offline `demo` from outside those projects: 152 launcher
-commands per platform.
+retired-command rejection, local detection validation and report exports. It
+also runs the bundled detection-quality review and resumes it from its saved
+checkpoint. Each platform then installs all 38 skills into separate Codex and
+OpenCode project layouts, verifies their manifest paths, and runs each copied
+launcher with isolated Python from its project directory. The `--help` and
+offline `demo` calls total 152 launcher commands per platform.
 
 These checks cover the installed wheel and copied launcher behavior in both
 layouts. Native client discovery and execution use the separate qualification

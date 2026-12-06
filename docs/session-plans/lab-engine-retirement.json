@@ -315,11 +315,13 @@
       }
     },
     {
-      "action": "Keep passive discovery data and API inventory readable using local input and explicit output paths.",
+      "action": "Keep passive discovery data and API inventory readable and preserve the bundled detection review and its checkpoint resume.",
       "paths": [
         "cops/discovery/__init__.py",
         "cops/discovery/active_models.py",
-        "cops/web_api/__init__.py"
+        "cops/web_api/__init__.py",
+        "cops/workflows/detection_quality.py",
+        "tests/test_defensive_commands.py"
       ],
       "verify": {
         "command": "python -m pytest -q tests/test_retired_cli.py::test_passive_discovery_normalize_reconcile_merge_and_inspect",
@@ -694,7 +696,7 @@
       ],
       "verify": {
         "command": "make check-offline-wheel",
-        "expected": "The wheel runs outside the checkout, rejects the retired lab command and discovers exactly 38 skills per client in fresh Codex and OpenCode layouts. All 152 launcher help and synthetic demo invocations complete. Saved detection review and assessment report export resolve the contract schemas, pinned ATT&CK reference and coverage data, and synthetic fixtures inside the wheel and write nonempty JSON and Markdown files."
+        "expected": "The wheel runs outside the checkout, rejects the retired lab command and discovers exactly 38 skills per client in fresh Codex and OpenCode layouts. All 152 launcher help and synthetic demo invocations complete. Saved detection review and assessment report export resolve the contract schemas, pinned ATT&CK reference and coverage data, and synthetic fixtures inside the wheel and write nonempty JSON and Markdown files. The installed detection-quality review verifies 18 cases in two bundled synthetic suites. Its resume command reuses both saved receipts without disclosing the isolated state directory."
       }
     }
   ],
@@ -1125,10 +1127,38 @@
       "paths": [
         "cops/discovery/__init__.py",
         "cops/discovery/active_models.py",
-        "cops/web_api/__init__.py"
+        "cops/web_api/__init__.py",
+        "cops/workflows/detection_quality.py",
+        "tests/test_defensive_commands.py"
       ],
       "runner": "pytest",
       "test": "tests/test_retired_cli.py::test_passive_discovery_normalize_reconcile_merge_and_inspect"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "cops run detection-quality-review and MCP cops.resume",
+      "given": "Bundled synthetic detection cases and a temporary local checkpoint directory.",
+      "when": "Run the fixed offline review from the CLI, then resume it through MCP.",
+      "then": "The review verifies all 18 fixture cases. MCP reuses both completed suites and leaves the local checkpoint path out of its output.",
+      "paths": [
+        "cops/workflows/detection_quality.py",
+        "tests/test_defensive_commands.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_defensive_commands.py::DefensiveCommandTests::test_cli_run_and_mcp_resume"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "cops run detection-quality-review and MCP cops.run_skill",
+      "given": "The retained specialist registry profile with an obsolete command or changed permission requirement.",
+      "when": "Run the bounded offline review through both public entrypoints using each modified profile.",
+      "then": "Both entrypoints reject each profile before writing a checkpoint or disclosing its local path.",
+      "paths": [
+        "cops/workflows/detection_quality.py",
+        "tests/test_defensive_commands.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_defensive_commands.py::DefensiveCommandTests::test_changed_registry_prerequisites_reject_cli_and_mcp_without_state"
     },
     {
       "kind": "success",

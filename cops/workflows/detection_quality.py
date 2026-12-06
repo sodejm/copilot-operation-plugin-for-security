@@ -237,8 +237,8 @@ def review_package(root: Path, query: str | None) -> Path | None:
         profile.primary_plugin != WORKBENCH
         or SKILL not in profile.skills
         or SKILL not in profile.capabilities
-        or "detectionquality" not in profile.tools
-        or set(profile.required_permissions) != {"read_supplied_artifacts"}
+        or f"python3 -m cops run {SKILL}" not in profile.tools
+        or set(profile.required_permissions) != {"read_supplied_local_evidence"}
         or profile.criticality != "normal"
         or profile.interactive_authorization_required
     ):
