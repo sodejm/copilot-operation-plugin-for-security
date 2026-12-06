@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from cops.diagnostics import (
     DiagnosticReport,
     detect_system_platform,
@@ -58,13 +60,13 @@ def test_diagnose_tool():
 
 
 def test_diagnose_host_tools():
-    """Verify host tools diagnosis inspects standard security toolset."""
+    """Verify offline host diagnostics require only the local interpreter."""
     tools = diagnose_host_tools()
-    assert len(tools) >= 5
+    assert len(tools) == 1
     tool_map = {t.tool: t for t in tools}
     assert "python3" in tool_map
     assert tool_map["python3"].minimum_version == "3.14.0"
-    assert "nmap" in tool_map
+    assert "nmap" not in tool_map
 
 
 def test_diagnose_plugin_package():
@@ -88,6 +90,8 @@ def test_diagnose_packages_all():
     pkg_ids = [p.package_id for p in packages]
     assert "offensive-engagement-workbench" in pkg_ids
     assert "security-logging-advisor" in pkg_ids
+    assert "artifact-security-workbench" not in pkg_ids
+    assert "governance-evidence-workbench" not in pkg_ids
 
 
 def test_run_diagnostics_report():
@@ -130,7 +134,7 @@ def test_run_diagnostics_tools_only():
     """Verify running diagnostics in tools_only mode skips packages."""
     report = run_diagnostics(ROOT, tools_only=True)
     assert len(report.packages) == 0
-    assert len(report.tools) >= 5
+    assert [tool.tool for tool in report.tools] == ["python3"]
 
 
 def test_command_diagnostics_cli(capsys):
@@ -158,3 +162,51 @@ def test_command_diagnostics_cli(capsys):
     assert code_pkg == 0
     captured_pkg = capsys.readouterr().out
     assert "offensive-engagement-workbench" in captured_pkg
+
+
+def test_package_diagnostics_exclude_shared_skill_assets(tmp_path):
+    plugins = tmp_path / "plugins"
+    asset_group = plugins / "category" / "shared-assets"
+    (asset_group / "skills" / "local-review").mkdir(parents=True)
+    (asset_group / "skills" / "local-review" / "SKILL.md").write_text(
+        "---\nname: local-review\ndescription: Inspect local evidence.\n---\n"
+    )
+    package = plugins / "category" / "product"
+    package.mkdir()
+    (package / "plugin.json").write_text(
+        json.dumps({"name": "product", "version": "1.0.0", "description": "Local review package"})
+    )
+
+    diagnostics = diagnose_packages(plugins)
+    assert [item.package_id for item in diagnostics] == ["product"]
+    assert diagnostics[0].manifest_valid is True
+    # Explicit diagnosis of an undeclared asset group still reports the absence.
+    assert diagnose_plugin_package(asset_group).status == "unready"
+
+
+@pytest.mark.parametrize("declaration", ["package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"])
+def test_package_diagnostics_report_missing_portable_manifest(tmp_path, declaration):
+    plugins = tmp_path / "plugins"
+    package = plugins / "category" / "broken-product"
+    declaration_path = package / declaration
+    declaration_path.parent.mkdir(parents=True)
+    declaration_path.write_text("{}")
+
+    diagnostics = diagnose_packages(plugins)
+    assert len(diagnostics) == 1
+    assert diagnostics[0].status == "unready"
+    assert diagnostics[0].manifest_valid is False
+    assert any(item.name == "manifest" and item.status == "failed" for item in diagnostics[0].checks)
+
+
+@pytest.mark.parametrize("manifest", ["{", "[]", "null", "{}"])
+def test_package_diagnostics_report_invalid_manifest(tmp_path, manifest):
+    plugins = tmp_path / "plugins"
+    package = plugins / "category" / "broken-product"
+    package.mkdir(parents=True)
+    (package / "plugin.json").write_text(manifest)
+
+    diagnostics = diagnose_packages(plugins)
+    assert len(diagnostics) == 1
+    assert diagnostics[0].status == "unready"
+    assert diagnostics[0].manifest_valid is False

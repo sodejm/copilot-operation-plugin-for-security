@@ -18,7 +18,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
-    from ..execution.redaction import StreamRedactor
+    from .redaction import StreamRedactor
 
 POLICY_SCHEMA_VERSION = "cops.export-policy/v1"
 DETECTOR_VERSION = "cops-export-detectors/v1"
@@ -232,7 +232,7 @@ class ExportPolicy:
                 destinations=destinations,
                 **parsed_limits,
             )
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             raise ValueError("invalid export policy") from None
 
     def destination_rule(self, descriptor: SinkDescriptor) -> DestinationRule:
@@ -336,11 +336,7 @@ class ExportBoundary:
         self.policy = policy
         self._pseudonym_key = pseudonym_key
         if redactor is None:
-            # ``cops.execution`` imports contract models, which in turn import
-            # evidence. Delay this optional runtime dependency until a caller
-            # constructs the boundary so evidence remains safe to import from
-            # the contracts layer.
-            from ..execution.redaction import StreamRedactor
+            from .redaction import StreamRedactor
 
             redactor = StreamRedactor()
         self._redactor = redactor
@@ -495,7 +491,7 @@ class ExportBoundary:
     def _charge_input_value(self, value: Any, state: _TransformState) -> None:
         try:
             encoded = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        except (TypeError, ValueError, UnicodeError, OverflowError):
+        except TypeError, ValueError, UnicodeError, OverflowError:
             raise ExportRefused("structured_payload_invalid") from None
         self._charge_input_bytes(len(encoded), state)
 
@@ -611,7 +607,7 @@ def evaluate_privacy_corpus(
     for case in corpus:
         try:
             export = boundary.export(sink, case["payload"], pseudonym_scope="synthetic-corpus")
-        except (ExportRefused, KeyError, TypeError):
+        except ExportRefused, KeyError, TypeError:
             unsupported += 1
             continue
         sensitive_paths = tuple(str(item) for item in case.get("sensitive_paths", ()))

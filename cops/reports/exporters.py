@@ -15,7 +15,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 from cops.contracts.validation import validate_contract
-from cops.execution.redaction import StreamRedactor
+from cops.evidence.redaction import StreamRedactor
 
 SARIF_SCHEMA = "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json"
 _FORMATS = frozenset({"sarif", "junit", "pr-markdown"})

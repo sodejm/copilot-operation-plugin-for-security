@@ -1,11 +1,4 @@
-Feature: Web API inventory and approved request replay
-  Scenario: Approved bounded WebSocket text replay
-    Given a disposable WebSocket service and explicitly scoped text messages
-    When the messages are replayed with a signed one-use approval
-    Then only approved text messages reach the isolated session
-    And WebSocket reply evidence contains only digests and bounded counters
-    And the owned WebSocket connection completes close and is cleaned up
-
+Feature: Offline web API inventory and saved evidence
   Scenario Outline: Preserve supported API inventory formats
     Given an API definition in <format>
     When the definition is imported
@@ -19,12 +12,6 @@ Feature: Web API inventory and approved request replay
       | Swagger 2    |
       | Postman      |
       | raw HTTP     |
-
-  Scenario: Preview is side effect free
-    Given a replay request for an explicitly allowed destination
-    When the operator previews the replay
-    Then no request reaches the destination
-    And the preview reports zero dispatched requests
 
   Scenario: Import input is bounded before parsing
     Given exact-limit and oversized API import sources
@@ -60,20 +47,20 @@ Feature: Web API inventory and approved request replay
     Then every unsafe authentication mechanism is rejected without disclosure
     And declaration-only and digest authentication identities round trip
 
-  Scenario: HAR standard authorization survives merge and preview
+  Scenario: HAR standard authorization survives inventory merge and round trip
     Given separate HAR sources for one Bearer and one Basic route
-    When the HAR inventories are merged and prepared for preview
+    When the HAR inventories are merged serialized and restored
     Then both mechanisms retain the Authorization header name
     And each authorization alternative has a distinct endpoint and matching session binding
-    And preview uses scheme-prefixed redacted Authorization values
-    And no plaintext credential enters inventory or preview evidence
+    And inventory retains only redacted authentication identities
+    And no plaintext credential enters saved inventory evidence
 
   Scenario: Authenticated imports keep explicit session identity end to end
     Given authenticated HAR OpenAPI Postman and raw HTTP sources
-    When the sources are imported serialized merged previewed and replayed offline
+    When the sources are imported serialized merged and restored offline
     Then every authenticated endpoint keeps its explicit matching session
-    And Bearer Basic and API-key requests use only redacted placeholders
-    And no plaintext credential enters persisted or replay evidence
+    And Bearer Basic and API-key identities retain only credential-free metadata
+    And no plaintext credential enters persisted inventory evidence
 
   Scenario: Same-scheme sources remain distinct through merge
     Given duplicate and distinct sources using the same authentication scheme
@@ -83,32 +70,8 @@ Feature: Web API inventory and approved request replay
 
   Scenario: Invalid endpoint session references fail closed
     Given inventories with missing malformed or conflicting endpoint session references
-    When serialization request synthesis and deserialization are attempted
+    When serialization and deserialization are attempted
     Then each invalid association fails without disclosing source content
-
-  Scenario: Live replay consumes exact approval
-    Given an action plan bound to the exact request digests and destination
-    And an approval authority receipt for that plan and worker identity
-    And every request and redirect remains within engagement scope
-    When the isolated worker executes the replay
-    Then the approval is consumed once
-    And the destination receives only the approved requests
-    And the report redacts session credentials
-
-  Scenario: Object authorization distinguishes owner, other user, and anonymous
-    Given a vulnerable or corrected disposable API service
-    When owner, other-user, and anonymous cases access the same object through REST and GraphQL
-    Then owner access is allowed
-    And anonymous access is denied
-    And other-user access is a failure for the vulnerable service
-    And other-user access is denied by the corrected service
-
-  Scenario: Rate limit evidence is conclusive only after the configured threshold
-    Given repeated requests from one bounded session
-    When enough requests are observed
-    Then missing throttling is a failure
-    And an HTTP 429 response with retry guidance is a fix
-    But too few observations are insufficient evidence
 
   Scenario: GraphQL observations survive opaque response redaction
     Given GraphQL object access denial and indeterminate response bodies

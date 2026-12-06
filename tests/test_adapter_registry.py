@@ -1,96 +1,81 @@
-"""Unit tests for declarative tool adapter registry."""
+"""Validate retained local Git metadata templates without executing commands."""
 
 import pytest
 
-from cops.adapters import (
-    AdapterError,
-    AdapterInjectionError,
-    AdapterParameterError,
-    ToolAdapterRegistry,
-)
+from cops.adapters import AdapterError, AdapterInjectionError, AdapterParameterError, ToolAdapterRegistry
 
 
-@pytest.fixture(autouse=True)
-def _linux_adapter_environment(monkeypatch):
-    """Exercise built-in definitions in their declared execution environment."""
-    monkeypatch.setattr("cops.adapters.registry.sys.platform", "linux")
+def test_registry_lists_only_retained_local_tool():
+    assert ToolAdapterRegistry().list_tools() == ["git"]
 
 
-def test_registry_lists_default_tools():
-    registry = ToolAdapterRegistry()
-    tools = registry.list_tools()
-    assert "echo" in tools
-    assert "nmap" in tools
+def test_git_adapter_reads_local_metadata():
+    git = ToolAdapterRegistry().get_adapter("git")
+    assert git.assemble_command("head") == ["git", "rev-parse", "--verify", "HEAD^{commit}"]
+    assert git.assemble_command("revisions", {"max_count": 25, "head": "HEAD"}) == [
+        "git",
+        "rev-list",
+        "--all",
+        "--max-count",
+        "25",
+        "HEAD",
+    ]
+    commit = "a" * 40
+    assert git.assemble_command("tree", {"commit": commit}) == ["git", "ls-tree", "-rz", "--full-tree", commit]
 
 
-def test_echo_adapter_valid_command():
-    registry = ToolAdapterRegistry()
-    echo = registry.get_adapter("echo")
-    cmd = echo.assemble_command("print_status", {"message": "hello world"})
-    assert cmd == ["echo", "hello world"]
-
-
-def test_echo_adapter_rejects_injection():
-    registry = ToolAdapterRegistry()
-    echo = registry.get_adapter("echo")
+def test_git_adapter_rejects_injection():
+    git = ToolAdapterRegistry().get_adapter("git")
     with pytest.raises(AdapterInjectionError, match="Shell metacharacters detected"):
-        echo.assemble_command("print_status", {"message": "hello; rm -rf /"})
+        git.assemble_command("tree", {"commit": "hello; rm -rf /"})
 
 
-def test_echo_adapter_rejects_path_traversal():
-    registry = ToolAdapterRegistry()
-    echo = registry.get_adapter("echo")
+def test_git_adapter_rejects_path_traversal():
+    git = ToolAdapterRegistry().get_adapter("git")
     with pytest.raises(AdapterInjectionError, match="Directory climbing or path traversal"):
-        echo.assemble_command("print_status", {"message": "../etc/passwd"})
+        git.assemble_command("blob", {"object_id": "../etc/passwd"})
 
 
-def test_nmap_adapter_assembly():
-    registry = ToolAdapterRegistry()
-    nmap = registry.get_adapter("nmap")
-    cmd = nmap.assemble_command("port_scan", {
-        "target": "192.168.1.1",
-        "ports": "80,443",
-        "timing": 3,
-    })
-    assert cmd == ["nmap", "-sT", "-Pn", "--max-retries", "1", "-p", "80,443", "-T", "3", "192.168.1.1"]
-
-
-def test_nmap_adapter_rejects_invalid_port_syntax():
-    registry = ToolAdapterRegistry()
-    nmap = registry.get_adapter("nmap")
+@pytest.mark.parametrize("value", ["not-an-object", "--help", "a" * 39])
+def test_git_adapter_rejects_invalid_object_identity(value):
+    git = ToolAdapterRegistry().get_adapter("git")
     with pytest.raises(AdapterParameterError, match="does not match regex pattern"):
-        nmap.assemble_command("port_scan", {
-            "target": "10.0.0.1",
-            "ports": "80abc",
-        })
+        git.assemble_command("tree", {"commit": value})
 
 
-def test_nmap_adapter_rejects_invalid_timing():
-    registry = ToolAdapterRegistry()
-    nmap = registry.get_adapter("nmap")
+@pytest.mark.parametrize("value", [0, -1, 100000])
+def test_git_adapter_rejects_unbounded_revision_count(value):
+    git = ToolAdapterRegistry().get_adapter("git")
+    with pytest.raises(AdapterParameterError, match="does not match regex pattern"):
+        git.assemble_command("revisions", {"max_count": value})
+
+
+@pytest.mark.parametrize("value", ["invalid", True])
+def test_git_adapter_rejects_noninteger_revision_count(value):
+    git = ToolAdapterRegistry().get_adapter("git")
     with pytest.raises(AdapterParameterError, match="must be an integer"):
-        nmap.assemble_command("port_scan", {
-            "target": "10.0.0.1",
-            "timing": "invalid",
-        })
+        git.assemble_command("revisions", {"max_count": value})
 
 
-def test_nmap_adapter_missing_required():
-    registry = ToolAdapterRegistry()
-    nmap = registry.get_adapter("nmap")
-    with pytest.raises(AdapterParameterError, match="Missing required parameter 'target'"):
-        nmap.assemble_command("port_scan", {})
+def test_git_adapter_missing_required():
+    git = ToolAdapterRegistry().get_adapter("git")
+    with pytest.raises(AdapterParameterError, match="Missing required parameter 'max_count'"):
+        git.assemble_command("revisions", {})
 
 
 def test_adapter_unknown_action():
-    registry = ToolAdapterRegistry()
-    echo = registry.get_adapter("echo")
+    git = ToolAdapterRegistry().get_adapter("git")
     with pytest.raises(AdapterError, match="Action 'unknown' is not supported"):
-        echo.assemble_command("unknown", {})
+        git.assemble_command("unknown", {})
 
 
 def test_adapter_unknown_parameter():
-    registry = ToolAdapterRegistry()
-    echo = registry.get_adapter("echo")
+    git = ToolAdapterRegistry().get_adapter("git")
     with pytest.raises(AdapterParameterError, match="Unknown parameters"):
-        echo.assemble_command("print_status", {"message": "hi", "extra": "forbidden"})
+        git.assemble_command("head", {"extra": "forbidden"})
+
+
+def test_adapter_rejects_nonlocal_revision_source():
+    git = ToolAdapterRegistry().get_adapter("git")
+    with pytest.raises(AdapterParameterError, match="not in allowed values"):
+        git.assemble_command("revisions", {"max_count": 1, "head": "https://example.invalid/repository"})

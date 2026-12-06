@@ -8,12 +8,10 @@ import json
 import platform
 import shlex
 import shutil
-import signal
 import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
-from threading import Event
 from typing import Any
 
 from .catalog import ROOT, CatalogError, PluginRecord, find_plugin, plugin_records, validate_declared_command
@@ -462,116 +460,6 @@ def command_capabilities_matrix(output: Path | None = None, root: Path = ROOT) -
     return 0
 
 
-def command_worker_status(args: argparse.Namespace) -> int:
-    from .execution import WorkerCapabilityInventory, WorkerConfig
-
-    try:
-        inventory = WorkerCapabilityInventory.from_file(
-            args.worker_inventory,
-            expected_worker_identity=getattr(args, "worker_id", None),
-        )
-        config = WorkerConfig.from_inventory(inventory)
-        info = {
-            "worker_id": config.worker_id,
-            "status": "inventory_loaded",
-            "enforce_unprivileged": config.enforce_unprivileged,
-            "allowed_tools": list(config.allowed_tools),
-            "tool_versions": dict(config.tool_versions),
-            "platform_capabilities": list(config.platform_capabilities),
-            "measured_at": inventory.measured_at,
-            "measurement_source": inventory.measurement_source,
-            "max_wall_time_seconds": config.max_wall_time_seconds,
-            "max_output_bytes": config.max_output_bytes,
-        }
-        if getattr(args, "json", False):
-            print(json.dumps(info, indent=2))
-        else:
-            print(f"Worker Identity: {info['worker_id']}")
-            print(f"Status         : {info['status']}")
-            print(f"Allowed Tools  : {', '.join(info['allowed_tools'])}")
-            print(f"Max Wall Time  : {info['max_wall_time_seconds']}s")
-            print(f"Max Output     : {info['max_output_bytes']} bytes")
-        return 0
-    except Exception as err:
-        print(f"error: {err}", file=sys.stderr)
-        return 1
-
-
-def command_worker_store_list(args: argparse.Namespace) -> int:
-    from .execution import ApprovalStore
-
-    db_path = getattr(args, "db", None) or (Path.home() / ".cops" / "approvals.sqlite3")
-    try:
-        store = ApprovalStore(db_path)
-        approvals = store.list_approvals(status=getattr(args, "status", None))
-        if getattr(args, "json", False):
-            print(json.dumps([a.to_dict() for a in approvals], indent=2))
-        else:
-            print(f"Approvals Store ({len(approvals)} records at {db_path}):")
-            for a in approvals:
-                print(
-                    f"  {a.authorization_id:<28} | plan: {a.action_plan_id:<20} | [{a.status:<8}] operator: {a.operator}"
-                )
-        return 0
-    except Exception as err:
-        print(f"error: {err}", file=sys.stderr)
-        return 1
-
-
-def command_worker_execute(args: argparse.Namespace) -> int:
-    from .contracts import ActionPlan
-    from .expansion_cli import load_bounded_json
-
-    plan_path = Path(args.plan)
-    if not plan_path.is_file():
-        print(f"error: plan file not found: {plan_path}", file=sys.stderr)
-        return 1
-
-    try:
-        plan = ActionPlan.from_dict(load_bounded_json(plan_path))
-        if getattr(args, "explain", False):
-            from .preview import preview_action_plan, render_preview
-
-            preview = preview_action_plan(plan)
-            print(json.dumps(preview, indent=2) if args.json else render_preview(preview))
-            return 0
-        if not all((args.authorization, args.worker_id, args.ssh_endpoint_inventory)):
-            raise ValueError("execution requires --authorization, --worker-id and --ssh-endpoint-inventory")
-        from .execution import SSHExecutionDispatcher, SSHRemoteEndpointInventory
-
-        endpoint_inventory = SSHRemoteEndpointInventory.from_file(args.ssh_endpoint_inventory)
-        dispatcher = SSHExecutionDispatcher(endpoint_inventory)
-        cancellation_event = Event() if getattr(args, "cancel_on_interrupt", False) else None
-        previous_handler = None
-        if cancellation_event is not None:
-            previous_handler = signal.signal(signal.SIGINT, lambda _signum, _frame: cancellation_event.set())
-        try:
-            authorized_run = dispatcher.execute(
-                approved_worker_identity=args.worker_id,
-                authorization_id=args.authorization,
-                action_plan=plan,
-                timeout_seconds=float(plan.limits["max_duration_seconds"]),
-                max_output_bytes=int(plan.limits["max_output_bytes"]),
-                **({"cancellation_event": cancellation_event} if cancellation_event is not None else {}),
-            )
-        finally:
-            if previous_handler is not None:
-                signal.signal(signal.SIGINT, previous_handler)
-        result = authorized_run.result
-        if getattr(args, "json", False):
-            print(json.dumps(result.to_dict(), indent=2))
-        else:
-            print(f"Execution complete: {result.result_id} ({result.status})")
-            if result.status != "success":
-                print(f"Reason: {result.status_details.get('reason')}")
-        if cancellation_event is not None and result.status == "cancelled":
-            return 130
-        return 0 if result.is_successful() else 1
-    except Exception as err:
-        print(f"error: {err}", file=sys.stderr)
-        return 1
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python3 -m cops",
@@ -647,9 +535,6 @@ def build_parser() -> argparse.ArgumentParser:
     route_p = subparsers.add_parser("route", help="route a security task to the optimal specialist profile")
     route_p.add_argument("query", help="natural language task description or request")
     route_p.add_argument("--critical", action="store_true", help="force critical classification (triad)")
-    route_p.add_argument("--authorize", action="store_true", help="trigger authorization gate if required")
-    route_p.add_argument("--scope", nargs="+", help="target scope identifiers for authorization")
-    route_p.add_argument("--action", help="action name for authorization")
     route_p.add_argument("--json", action="store_true", help="output structured JSON")
     from cops.routing.cli import add_input_kind_arguments, add_model_arguments
 
@@ -741,43 +626,6 @@ def build_parser() -> argparse.ArgumentParser:
     cap_m = cap_sub.add_parser("matrix", help="render the Markdown capability matrix")
     cap_m.add_argument("--output", type=Path, help="write capability matrix to file")
 
-    worker_p = subparsers.add_parser("worker", help="isolated execution worker and approval store operations")
-    worker_sub = worker_p.add_subparsers(dest="worker_command", required=True)
-    w_status = worker_sub.add_parser("status", help="display worker readiness and configuration")
-    w_status.add_argument(
-        "--worker-inventory",
-        type=Path,
-        required=True,
-        help="owner-only independently provisioned worker capability inventory",
-    )
-    w_status.add_argument("--worker-id", help="assert the expected inventory worker identity")
-    w_status.add_argument("--json", action="store_true", help="output structured JSON")
-
-    w_store = worker_sub.add_parser("store", help="inspect approvals in the approval store")
-    w_store.add_argument("--db", type=Path, help="path to sqlite approval store")
-    w_store.add_argument("--status", choices=["approved", "consumed", "revoked", "expired"], help="filter by status")
-    w_store.add_argument("--json", action="store_true", help="output structured JSON")
-
-    w_exec = worker_sub.add_parser("execute", help="dispatch an authorized action plan to a remote worker")
-    w_exec.add_argument("plan", type=Path, help="path to ActionPlan JSON file")
-    w_exec.add_argument("--authorization", help="opaque authorization ID registered with the remote approval authority")
-    w_exec.add_argument(
-        "--worker-id",
-        help="approved worker identity resolved through the trusted SSH endpoint inventory",
-    )
-    w_exec.add_argument("--ssh-endpoint-inventory", type=Path, help="owner-only SSH endpoint inventory")
-    w_exec.add_argument(
-        "--explain",
-        "--dry-run",
-        dest="explain",
-        action="store_true",
-        help="preview without execution or approval consumption",
-    )
-    w_exec.add_argument(
-        "--cancel-on-interrupt", action="store_true", help="request cancellation and await offline worker cleanup"
-    )
-    w_exec.add_argument("--json", action="store_true", help="output structured JSON")
-
     eng_p = subparsers.add_parser(
         "engagement", help="authorized engagement intake, scope validation, and action planning"
     )
@@ -857,8 +705,18 @@ def build_parser() -> argparse.ArgumentParser:
     e_retest.add_argument("--json-output", required=True, type=Path, help="new private retest report JSON file")
     e_retest.add_argument("--markdown-output", required=True, type=Path, help="new private Markdown report file")
 
+    handoff = subparsers.add_parser("handoff", help="inspect saved specialist handoffs offline")
+    handoff_sub = handoff.add_subparsers(dest="handoff_command", required=True)
+    h_inspect = handoff_sub.add_parser("inspect", help="inspect a saved handoff without state changes")
+    h_inspect.add_argument("--handoff", required=True, help="path to saved handoff JSON")
+    h_inspect.add_argument("--json", action="store_true")
+
     e_handoff = eng_sub.add_parser("handoff", help="specialist routing and bounded workflow handoffs")
     e_h_sub = e_handoff.add_subparsers(dest="handoff_command", required=True)
+
+    h_inspect = e_h_sub.add_parser("inspect", help="inspect a saved handoff without state changes")
+    h_inspect.add_argument("--handoff", required=True, help="path to saved handoff JSON")
+    h_inspect.add_argument("--json", action="store_true")
 
     h_propose = e_h_sub.add_parser("propose", help="propose specialist handoff from planner")
     h_propose.add_argument("--engagement", required=True, type=Path, help="path to engagement contract")
@@ -903,114 +761,9 @@ def build_parser() -> argparse.ArgumentParser:
     h_workflow.add_argument("--output", help="output path for completed handoff JSON")
     h_workflow.add_argument("--json", action="store_true", help="output JSON")
 
-    lab_p = subparsers.add_parser("lab", help="manage scenario laboratory environments and harness execution")
-    lab_sub = lab_p.add_subparsers(dest="lab_command", required=True)
-
-    l_reg = lab_sub.add_parser("register", help="register a laboratory environment contract")
-    l_reg.add_argument("environment", help="path to laboratory environment JSON or inline JSON")
-    l_reg.add_argument("--output", help="output path for registered environment JSON")
-
-    l_ver = lab_sub.add_parser("verify", help="verify laboratory environment isolation, prerequisites, and canary")
-    l_ver.add_argument("environment", help="path to laboratory environment JSON")
-    l_ver.add_argument("--tools", help="comma-separated list of required tools")
-    l_ver.add_argument("--mock", action="store_true", help="validate configuration without runtime observations")
-    l_ver.add_argument("--output", help="output path for verified environment JSON")
-
-    l_res = lab_sub.add_parser("reset", help="reproducible reset of laboratory environment")
-    l_res.add_argument("environment", help="path to laboratory environment JSON")
-    l_res.add_argument("--mock", action="store_true", help="validate reset configuration without performing a reset")
-    l_res.add_argument("--output", help="output path for reset environment JSON")
-
-    l_mat = lab_sub.add_parser("matrix", help="display tested platform and tool matrix")
-    l_mat.add_argument("--output", help="output path for matrix JSON")
-
-    l_run = lab_sub.add_parser("run", help="execute a laboratory test case")
-    l_run.add_argument("--environment", help="path to laboratory environment JSON")
-    l_run.add_argument(
-        "--evidence-dir",
-        type=Path,
-        help="absolute owner-only directory for durable evidence outside the disposable workspace",
-    )
-    l_run.add_argument("--plan", required=True, help="path to action plan JSON")
-    l_run.add_argument("--authorization", help="path to execution authorization JSON")
-    l_run.add_argument(
-        "--worker-inventory",
-        type=Path,
-        help="owner-only independently provisioned worker capability inventory",
-    )
-    l_run.add_argument("--worker-id", help="assert the expected inventory worker identity")
-    l_run.add_argument("--authorization-trust-store", type=Path, help="verifier-owned authorization key configuration")
-    l_run.add_argument(
-        "--engagement",
-        type=Path,
-        help="path to active engagement JSON for authorization and scope enforcement",
-    )
-    l_run.add_argument(
-        "--case-type", choices=["positive", "negative", "remediated"], default="positive", help="case type"
-    )
-    l_run.add_argument("--store", help="path to sqlite3 approval store")
-    l_run.add_argument("--allowed-cidr", help="allowed network CIDR for scope guard")
-    l_run.add_argument("--output", help="output path for case result JSON")
-    l_run.add_argument(
-        "--explain",
-        "--dry-run",
-        dest="explain",
-        action="store_true",
-        help="preview without execution or evidence writes",
-    )
-    l_run.add_argument("--json", action="store_true")
-
     from .diagnostics.cli import build_diagnostics_parser
 
     build_diagnostics_parser(subparsers)
-
-    from .discovery.cli import (
-        build_active_parser,
-        build_data_parser,
-        build_developer_parser,
-        build_discovery_parser,
-        build_infra_parser,
-        build_legacy_parser,
-        build_messaging_parser,
-        build_remote_parser,
-    )
-
-    build_discovery_parser(subparsers)
-    active_parser = subparsers.add_parser(
-        "active-discovery",
-        help="Bounded active network discovery and service identification.",
-    )
-    build_active_parser(active_parser)
-    infra_parser = subparsers.add_parser(
-        "infrastructure-services",
-        help="Assess infrastructure and identity-facing services.",
-    )
-    build_infra_parser(infra_parser)
-    remote_parser = subparsers.add_parser(
-        "remote-services",
-        help="Assess remote administration, file sharing, and printing services.",
-    )
-    build_remote_parser(remote_parser)
-    data_parser = subparsers.add_parser(
-        "data-services",
-        help="Assess databases, caches, and search/analytics services.",
-    )
-    build_data_parser(data_parser)
-    messaging_parser = subparsers.add_parser(
-        "messaging-services",
-        help="Assess mail, messaging, and message broker services.",
-    )
-    build_messaging_parser(messaging_parser)
-    developer_parser = subparsers.add_parser(
-        "developer-services",
-        help="Assess developer and runtime interface services.",
-    )
-    build_developer_parser(developer_parser)
-    legacy_parser = subparsers.add_parser(
-        "legacy-services",
-        help="Assess legacy enterprise, management, and proxy services.",
-    )
-    build_legacy_parser(legacy_parser)
 
     from .expansion_cli import register_expansion_commands
 
@@ -1018,7 +771,43 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+RETIRED_COMMANDS = frozenset(
+    {
+        "worker",
+        "lab",
+        "active-discovery",
+        "infrastructure-services",
+        "remote-services",
+        "data-services",
+        "messaging-services",
+        "developer-services",
+        "legacy-services",
+        "authorize",
+    }
+)
+
+
+def _retired_request(argv: list[str]) -> bool:
+    """Reject retired entry points before parser imports, file reads, or writes."""
+    if not argv:
+        return False
+    if argv[0] in RETIRED_COMMANDS:
+        return True
+    if argv[0] == "discovery" and len(argv) > 1:
+        return argv[1] not in {"normalize", "reconcile", "merge", "inspect", "-h", "--help"}
+    if argv[:2] == ["web-api", "replay"]:
+        return True
+    return argv[0] == "route" and any(arg.split("=", 1)[0] == "--authorize" for arg in argv[1:])
+
+
 def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if _retired_request(argv):
+        print(
+            "error: this execution command has been retired; use offline inventory, review, or diagnostics",
+            file=sys.stderr,
+        )
+        return 2
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "mcp":
@@ -1047,12 +836,8 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
                 f"{len(result['installed'])} skills installed, {len(result['unchanged'])} unchanged for {args.client}."
             )
         return 0
-    if args.command == "worker" and args.worker_command == "execute" and not args.explain:
-        for flag in ("authorization", "worker_id", "ssh_endpoint_inventory"):
-            if not getattr(args, flag):
-                parser.error(f"worker execute requires --{flag.replace('_', '-')} unless --explain is selected")
     try:
-        if args.command in {"explain", "assess", "report", "workflow", "web-api", "telemetry", "forensic"}:
+        if args.command in {"explain", "assess", "report", "workflow", "web-api", "telemetry", "forensic", "discovery"}:
             from .expansion_cli import dispatch_expansion_command
 
             return dispatch_expansion_command(args, root)
@@ -1125,13 +910,10 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
                 return command_capabilities_audit(check=args.check, root=root)
             if args.capabilities_command == "matrix":
                 return command_capabilities_matrix(output=args.output, root=root)
-        if args.command == "worker":
-            if args.worker_command == "status":
-                return command_worker_status(args)
-            if args.worker_command == "store":
-                return command_worker_store_list(args)
-            if args.worker_command == "execute":
-                return command_worker_execute(args)
+        if args.command == "handoff":
+            from .engagement.cli import command_engagement_handoff
+
+            return command_engagement_handoff(args)
         if args.command == "engagement":
             from .engagement.cli import (
                 command_engagement_create,
@@ -1166,46 +948,10 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
                 from .reporting.cli import command_engagement_retest
 
                 return command_engagement_retest(args)
-        if args.command == "lab":
-            from .laboratory.cli import command_laboratory
-
-            return command_laboratory(args, root=root)
         if args.command == "diagnostics":
             from .diagnostics.cli import command_diagnostics
 
             return command_diagnostics(args, root=root)
-        if args.command == "discovery":
-            from .discovery.cli import command_discovery
-
-            return command_discovery(args, root=root)
-        if args.command == "active-discovery":
-            from .discovery.cli import command_active_discovery
-
-            return command_active_discovery(args, root=root)
-        if args.command == "infrastructure-services":
-            from .discovery.cli import command_infra_discovery
-
-            return command_infra_discovery(args, root=root)
-        if args.command == "remote-services":
-            from .discovery.cli import command_remote_discovery
-
-            return command_remote_discovery(args, root=root)
-        if args.command == "data-services":
-            from .discovery.cli import command_data_discovery
-
-            return command_data_discovery(args, root=root)
-        if args.command == "messaging-services":
-            from .discovery.cli import command_messaging_discovery
-
-            return command_messaging_discovery(args, root=root)
-        if args.command == "developer-services":
-            from .discovery.cli import command_developer_discovery
-
-            return command_developer_discovery(args, root=root)
-        if args.command == "legacy-services":
-            from .discovery.cli import command_legacy_discovery
-
-            return command_legacy_discovery(args, root=root)
     except (CatalogError, ValidationError, CoverageError, ReportError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import copy
 import json
+from pathlib import Path
 
 import pytest
 
-from cops.laboratory.service_lab import FIXTURE_DIRECTORY
 from cops.workflows.consent_evidence import assess_consent
 
 FIXTURE_EVIDENCE_REFS = [
@@ -19,10 +19,10 @@ FIXTURE_EVIDENCE_REFS = [
 
 
 def evidence():
-    context = json.loads((FIXTURE_DIRECTORY / "consent-context.json").read_text())
-    for key, name in (("grants", "entra-grants.jsonl"), ("signins", "entra-signins.jsonl")):
-        context[key] = [json.loads(line) for line in (FIXTURE_DIRECTORY / name).read_text().splitlines()]
-    return context
+    fixture = (
+        Path(__file__).resolve().parents[1] / "catalog/workflows/fixtures/illicit-consent-remediation.vulnerable.json"
+    )
+    return {"schema_version": "cops.consent-evidence/v1", **json.loads(fixture.read_text(encoding="utf-8"))["inputs"]}
 
 
 def test_exact_grant_service_principal_application_and_signin_join():

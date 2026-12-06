@@ -11,14 +11,14 @@ from pathlib import Path
 
 import pytest
 
-from cops.laboratory.agent_mcp import SOURCE_FILES
+SOURCE_FILES = ("bounded_json.py", "gate.py", "mock_sandbox.py", "models.py", "simulator.py")
 from cops.portable import export_portable_package
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins/offensive-security/foundry-agent-harness"
 
 
-def test_exported_harness_keeps_offline_commands_and_explains_auth_dependency(tmp_path):
+def test_exported_harness_keeps_offline_commands_and_rejects_retired_auth(tmp_path):
     exported = tmp_path / "portable" / "foundry-agent-harness"
     export_portable_package(PLUGIN, exported)
     demo = subprocess.run(
@@ -50,7 +50,7 @@ def test_exported_harness_keeps_offline_commands_and_explains_auth_dependency(tm
         timeout=10,
     )
     assert result.returncode == 2
-    assert "require the COPS source runtime" in result.stderr
+    assert "invalid choice" in result.stderr
     assert "Traceback" not in result.stderr
     assert not result.stdout
 
@@ -206,7 +206,7 @@ def test_normal_cops_check_keeps_package_sources_inert(tmp_path, capsys):
             shutil.copy2(source, destination)
     runtime = copied / PLUGIN.relative_to(ROOT) / "foundryharness"
     markers = []
-    for name in (*SOURCE_FILES, "mcp_fixture_server.py", "provider_assessment.py"):
+    for name in (*SOURCE_FILES, "provider_assessment.py"):
         marker = tmp_path / (name + ".executed")
         inject_execution_marker(runtime / name, marker)
         markers.append(marker)

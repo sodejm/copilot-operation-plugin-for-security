@@ -2,32 +2,14 @@
 
 from __future__ import annotations
 
-import ast
 import hashlib
 import json
 import unittest
 from collections import Counter
 from pathlib import Path
 
-from cops.discovery import (
-    DataServiceType,
-    DeveloperServiceType,
-    InfraServiceType,
-    LegacyServiceType,
-    MessagingServiceType,
-    RemoteServiceType,
-)
-
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "catalog" / "protocol-topics.json"
-COLLECTOR_TYPES = {
-    "data": DataServiceType,
-    "developer": DeveloperServiceType,
-    "infra": InfraServiceType,
-    "legacy": LegacyServiceType,
-    "messaging": MessagingServiceType,
-    "remote": RemoteServiceType,
-}
 
 
 class TestProtocolTopicReconciliation(unittest.TestCase):
@@ -60,24 +42,3 @@ class TestProtocolTopicReconciliation(unittest.TestCase):
                     self.assertNotIn("evidence_test", topic)
                 elif "limitation" in topic:
                     self.assertTrue(topic["limitation"])
-
-    def test_offline_mappings_point_to_service_types_and_existing_tests(self) -> None:
-        for topic in self.manifest["topics"]:
-            if topic["coverage_status"] != "offline_model":
-                continue
-            with self.subTest(topic=topic["source_path"]):
-                enum_type = COLLECTOR_TYPES[topic["collector"]]
-                self.assertIn(topic["service_type"], {item.value for item in enum_type})
-                file_name, class_name, method_name = topic["evidence_test"].split("::")
-                test_path = (ROOT / file_name).resolve()
-                self.assertTrue(test_path.is_relative_to(ROOT / "tests"))
-                tree = ast.parse(test_path.read_text(encoding="utf-8"))
-                classes = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == class_name]
-                self.assertEqual(len(classes), 1)
-                self.assertTrue(
-                    any(isinstance(node, ast.FunctionDef) and node.name == method_name for node in classes[0].body)
-                )
-
-
-if __name__ == "__main__":
-    unittest.main()

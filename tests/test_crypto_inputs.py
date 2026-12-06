@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import ipaddress
 import json
 from datetime import UTC, datetime, timedelta
 
@@ -15,16 +16,72 @@ from cops.evidence.canonical import utc_now
 
 pytest.importorskip("cryptography")
 from cryptography import x509
-from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
-
-from cops.laboratory.service_tls import _certificate_material
+from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 
 @pytest.fixture(scope="module")
-def material(tmp_path_factory):
-    paths = _certificate_material(tmp_path_factory.mktemp("crypto"))
-    return {name: path.read_text() for name, path in paths.items() if "key" not in name}
+def material():
+    """Generate disposable signed certificates entirely in memory; no TLS service."""
+    now = datetime.now(UTC)
+
+    def certificate(name, key, *, issuer_key=None, issuer=None, usage=None):
+        subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)])
+        ca = issuer is None
+        builder = (
+            x509.CertificateBuilder()
+            .subject_name(subject)
+            .issuer_name(subject if ca else issuer.subject)
+            .public_key(key.public_key())
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(now - timedelta(minutes=1))
+            .not_valid_after(now + timedelta(hours=1))
+            .add_extension(x509.BasicConstraints(ca=ca, path_length=0 if ca else None), critical=True)
+            .add_extension(
+                x509.KeyUsage(
+                    digital_signature=True,
+                    content_commitment=False,
+                    key_encipherment=not ca,
+                    data_encipherment=False,
+                    key_agreement=False,
+                    key_cert_sign=ca,
+                    crl_sign=ca,
+                    encipher_only=None,
+                    decipher_only=None,
+                ),
+                critical=True,
+            )
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
+            .add_extension(
+                x509.AuthorityKeyIdentifier.from_issuer_public_key((key if ca else issuer_key).public_key()),
+                critical=False,
+            )
+        )
+        if usage is not None:
+            builder = builder.add_extension(x509.ExtendedKeyUsage([usage]), critical=False)
+            builder = builder.add_extension(
+                x509.SubjectAlternativeName(
+                    [x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
+                    if usage == ExtendedKeyUsageOID.SERVER_AUTH
+                    else [x509.DNSName("client.example.invalid")]
+                ),
+                critical=False,
+            )
+        return builder.sign(key if ca else issuer_key, hashes.SHA256())
+
+    def key():
+        return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    trusted_key, untrusted_key = key(), key()
+    trusted = certificate("trusted-ca", trusted_key)
+    certificates = {"ca": trusted, "untrusted_ca": certificate("untrusted-ca", untrusted_key)}
+    for name, usage in (
+        ("server_cert", ExtendedKeyUsageOID.SERVER_AUTH),
+        ("client_cert", ExtendedKeyUsageOID.CLIENT_AUTH),
+    ):
+        certificates[name] = certificate(name, key(), issuer_key=trusted_key, issuer=trusted, usage=usage)
+    return {name: cert.public_bytes(serialization.Encoding.PEM).decode() for name, cert in certificates.items()}
 
 
 def server(material):

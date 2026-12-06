@@ -1,18 +1,6 @@
 # Integrated workflows
 
-The integrated workflow catalog contains six versioned, executable examples that
-connect COPS assessment results without weakening the existing ActionPlan
-authorization boundary. Catalog fixture profiles pin their inputs by digest;
-ad hoc inputs must satisfy the selected definition's declared types. Offline
-playback uses exact `fixture://<workflow-id>` targets, denies egress, and permits no side
-effects. Every stage still compiles to `cops.action-plan/v1`, including its bound
-target, action, arguments, limits, and expected evidence.
-
-The bundled definitions do not opt in to action retries. Their compiled actions
-therefore carry `idempotent: false`, the workflow default. A future catalog action
-may set `idempotent: true` only when repeating that exact operation is known to be
-safe; a retry still requires a fresh approval and remains bounded by
-`max_attempts`.
+The six offline workflows evaluate saved evidence or bundled fixture profiles. Each stage produces a typed output and a portable ActionPlan snapshot.
 
 | Workflow ID | Typed stage chain | Fixture profiles |
 | --- | --- | --- |
@@ -125,11 +113,7 @@ completed success.
 
 ## Authorization and evidence boundaries
 
-The catalog fixture definitions are limited to offline evidence transformation.
-A live target, a different action, or an action with side effects requires a new
-workflow definition and a newly authorized ActionPlan through the existing worker
-authorization flow. The workflow layer does not create another approval system
-and does not expand targets from discovered data.
+Catalog fixtures transform offline evidence. The [retirement decision](decisions/0002-lab-engine-retirement.md) records the status of the former worker and service chains.
 
 Fixture reports state their evidence limits directly:
 
@@ -179,70 +163,3 @@ Fixture reports state their evidence limits directly:
   Authorized status 200 and anonymous status 401/403 support only
   `no_exposure_observed` for those endpoints. Anonymous status 200 requires action;
   redirects and failed authorized requests cannot establish coverage.
-
-The laboratory report integration maps the `telemetry_events` and
-`alert_events` arrays returned by `ServiceLaboratoryReport.to_dict()` to the
-workflow inputs `telemetry` and `alerts`, respectively. Events must
-carry RFC 3339 `timestamp` and `correlation_id` values; alerts also carry
-`alert: true`. Passing those arrays into the detection workflow evaluates the
-same purple-team handoff rules used by offline playback.
-
-## Active service chains
-
-`cops.laboratory.integrated_lab.run_integrated_service_laboratory` executes five
-additional chains against disposable services: leaked-credential blast radius,
-CVE reachability, illicit consent, detection CI, and pre-release exposure. Pass
-the workflow ID and a new private state directory. Set `require_isolation=True`
-for acceptance; the strict Docker gate runs all five chains automatically.
-
-Each stage receives typed configuration and the preceding stage's observations.
-The laboratory approval adapter reconstructs the expected ActionPlan from those
-exact inputs, the next stage, run identity, worker, and service URLs before issuing
-and consuming a one-use execution authorization. Changed destinations, actions,
-prior outputs, workers, or authorization IDs fail before consumption. Persisted
-results retain plan and output digests. The service-issued credential remains in
-memory and is excluded from results and state.
-
-The credential chain creates a disposable Git repository, commits and then deletes
-a synthetic credential, and scans reachable history through the pinned Git
-adapter. It verifies unchanged repository bytes and identifies the same credential
-used by the service. The credential and consent chains prove authenticated access,
-revocation, and subsequent HTTP 401. Consent uses the exact tenant/grant/client/app
-tuple derived from imported evidence; unrelated grant access remains HTTP 200.
-Missing evidence makes no change and a mismatched grant is rejected. Session
-revocation and follow-up hunting remain proposals. The credential chain signs its redacted evidence bundle with
-an ephemeral Ed25519 key and verifies the signature. Detection CI measures actual
-captured attack and benign events. It evaluates all four purple-team states using
-explicitly labeled complete, withheld-log, withheld-alert, and unavailable-alert
-views of that captured evidence. Both generated rule subsets match one attack
-event and zero benign events; the source and handoff digests bind those results.
-Exposure checks query a fixed loopback DNS responder, then make authenticated and
-anonymous requests to the exact scoped host and route. Vulnerable and corrected
-profiles must return anonymous statuses 200 and 401; a withheld DNS view remains
-insufficient. Malformed DNS, timeout or address changes stop dispatch and verify
-cleanup. CVE triage sends the injection fixture to vulnerable
-and corrected servers, records actual query calls with exact source identity,
-and preserves missing or unrelated reachability as unknown. Every chain
-collects correlated telemetry and verifies baseline restoration and stopped services.
-
-These cases have explicit coverage limits. Git scanning recognizes the documented
-bounded credential patterns and requires a reviewed executable pin; CVE triage
-uses exact source identities and a pinned synthetic injection advisory, with no
-version-range resolver or production advisory coverage; consent uses an application-grant emulator rather than Entra;
-active detection uses registered laboratory event rules rather than a production
-Sigma/KQL engine; exposure DNS serves one fixed A record without forwarding or
-external discovery. The separate [Kubernetes laboratory](KUBERNETES_LABORATORY.md)
-executes the sixth workflow against pinned, isolated K3s pods, verifies actual
-NetworkPolicy enforcement and audit evidence, and restores all three lifecycle
-cases. Production cluster enforcement remains unvalidated. An ephemeral
-signing key proves bundle integrity, not external source authenticity. These
-laboratory cases do not establish the production worker's distinct-user boundary.
-
-Run the focused validation with the repository environment:
-
-```console
-python -m pytest -q tests/test_integrated_workflows.py tests/test_cve_evidence_binding.py tests/test_consent_evidence.py tests/test_exposure_evidence.py tests/test_exposure_dns.py
-python -m pytest -q tests/test_integrated_service_laboratory.py
-```
-
-The identity distinction follows the Microsoft Graph [oauth2PermissionGrant](https://learn.microsoft.com/en-us/graph/api/resources/oauth2permissiongrant?view=graph-rest-1.0) and [signIn](https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-1.0) contracts.

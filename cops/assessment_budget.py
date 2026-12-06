@@ -19,7 +19,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import quote
 
-from cops.execution.filesystem import open_directory_no_symlinks, same_directory_identity
+from cops.evidence.filesystem import open_directory_no_symlinks, same_directory_identity
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 _ACTIVE = frozenset({"reserved", "dispatched", "uncertain"})

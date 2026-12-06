@@ -6,24 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from cops.laboratory.service_boundaries import query_component
-from cops.laboratory.service_lab import FIXTURE_DIRECTORY
 from cops.workflows.playback import _cve_controls, _cve_ingest, _cve_reachability, _cve_remediate
 
 FIXTURES = Path(__file__).resolve().parents[1] / "catalog/workflows/fixtures"
-
-
-@pytest.mark.parametrize("profile,affected", [("vulnerable", True), ("corrected", False)])
-def test_laboratory_advisory_pins_the_reviewed_service_component(profile: str, affected: bool) -> None:
-    advisory = json.loads((FIXTURE_DIRECTORY / "cve-advisory.json").read_text())
-    component = query_component(profile)
-    assert component["name"] == advisory["package"]
-    assert component["ecosystem"] == advisory["ecosystem"]
-    assert {
-        "version": component["version"],
-        "source_sha256": component["source_sha256"],
-        "affected": affected,
-    } in advisory["components"]
 
 
 def evaluate(inputs: dict) -> dict:
@@ -150,17 +135,7 @@ def test_only_component_and_advisory_bound_controls_are_counted() -> None:
     assert evaluate(values)["control_assessment"]["count"] == 0
 
 
-def test_pinned_advisory_matches_reviewed_service_source() -> None:
-    from cops.laboratory.service_boundaries import query_component
-
-    values = inputs()
-    for profile in ("vulnerable", "corrected"):
-        values["dependency_inventory"] = {"complete": True, "packages": [query_component(profile)]}
-        assert evaluate(values)["dependency_match"]["resolved"] is True
-
-
-def test_laboratory_advisory_matches_offline_fixture_and_manifest() -> None:
-    from cops.laboratory.service_lab import FIXTURE_DIRECTORY, verify_fixture_manifest
-
-    verify_fixture_manifest()
-    assert json.loads((FIXTURE_DIRECTORY / "cve-advisory.json").read_text()) == inputs()["advisory"]
+@pytest.mark.parametrize("profile", ["vulnerable", "corrected"])
+def test_pinned_advisory_matches_profile_inventory(profile: str) -> None:
+    document = json.loads((FIXTURES / f"cve-reachability-triage.{profile}.json").read_text())
+    assert evaluate(document["inputs"])["dependency_match"]["resolved"] is True

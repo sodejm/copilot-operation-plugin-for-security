@@ -8,7 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
+_SOURCE_ROOT = Path(__file__).resolve().parents[1]
+_BUNDLED_ROOT = Path(__file__).resolve().parent / "_bundle"
+# Wheels carry the immutable pack inputs used by ``install-skills``.  A source
+# checkout deliberately remains its own authority, so contributor tooling and
+# local edits keep their established repository-relative behavior.
+ROOT = _BUNDLED_ROOT if (_BUNDLED_ROOT / "catalog" / "plugins.json").is_file() else _SOURCE_ROOT
 
 
 class CatalogError(ValueError):

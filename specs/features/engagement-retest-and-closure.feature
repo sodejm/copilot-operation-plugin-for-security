@@ -20,11 +20,11 @@ Feature: Offline engagement retest and closure review
     Then it still requires verification of the run authority and cleanup binding
 
   Scenario: Verified laboratory execution evidence
-    Given a disposable laboratory case with a signed authorization, attested worker result, observation, cleanup receipt, and exact journal record
+    Given a saved historical receipt with a signed authorization, attested worker result, observation, cleanup receipt, and exact journal record
     When the content-addressed bundle is verified against the exact baseline finding and asset
     Then it yields a candidate retest input and closure remains blocked pending independent review
 
-  Scenario: Changed or replayed laboratory execution evidence
+  Scenario: Changed historical action plan binding
     Given a persisted laboratory retest evidence bundle
-    When its plan, identity, authorization consumption, supervisor attestation, observation, cleanup, or journal binding differs
+    When its saved action plan differs from the trusted action plan
     Then verification fails closed and no retest review input is produced
