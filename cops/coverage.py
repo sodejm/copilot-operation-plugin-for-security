@@ -44,6 +44,15 @@ class CoverageError(ValueError):
     """Raised when coverage data, schema validation, or Attack Flow generation fails."""
 
 
+def _catalog_root(root: Path) -> Path:
+    """Use private wheel catalog assets when callers rely on the default root."""
+
+    bundled = Path(__file__).resolve().parent / "_bundle"
+    if root == ROOT and (bundled / "catalog").is_dir():
+        return bundled
+    return root
+
+
 @dataclass(frozen=True)
 class Technique:
     """One ATT&CK technique or sub-technique in the pinned reference catalog."""
@@ -123,6 +132,7 @@ def deterministic_uuid(name: str) -> str:
 
 def load_attack_reference(path: Path | None = None, root: Path = ROOT) -> AttackReference:
     """Load and validate the pinned MITRE ATT&CK reference catalog."""
+    root = _catalog_root(root)
     if path is None:
         path = root / "catalog" / "attack_reference.json"
 
@@ -317,15 +327,11 @@ def validate_coverage_catalog(
         fixture = item.get("validation_fixture")
         if validation_state == "validated":
             if not fixture or not isinstance(fixture, str):
-                errors.append(
-                    f"{context} marked as 'validated' but lacks required 'validation_fixture'"
-                )
+                errors.append(f"{context} marked as 'validated' but lacks required 'validation_fixture'")
             elif root:
                 fixture_path = root / fixture
                 if not fixture_path.exists():
-                    errors.append(
-                        f"{context} validation_fixture path does not exist: {fixture}"
-                    )
+                    errors.append(f"{context} validation_fixture path does not exist: {fixture}")
 
         limitations = item.get("known_limitations")
         if not isinstance(limitations, list) or not limitations:
@@ -342,6 +348,7 @@ def load_attack_coverage(
     strict: bool = True,
 ) -> list[CoverageMapping]:
     """Load, validate, and parse coverage mappings into typed records."""
+    root = _catalog_root(root)
     if reference is None:
         reference = load_attack_reference(root=root)
     if path is None:
@@ -428,25 +435,27 @@ def generate_coverage_matrix(
     for m in mappings:
         role_counts[m.coverage_role] = role_counts.get(m.coverage_role, 0) + 1
 
-    lines.extend([
-        "## Summary Metrics",
-        "",
-        "| Metric | Count | Description |",
-        "| :--- | :--- | :--- |",
-        f"| **Total Mappings** | {total_mappings} | Total capability-to-technique associations |",
-        f"| **Distinct Techniques** | {unique_techniques} | Unique ATT&CK techniques and sub-techniques |",
-        f"| **Validated Analytics** | {validated_count} | Backed by automated deterministic offline test fixtures |",
-        f"| **Unverified / Experimental** | {unverified_count} | Draft analytics without automated test verification |",
-        f"| **Detective Coverage** | {role_counts.get('detection', 0)} | Threat hunting and detection engineering queries |",
-        f"| **Investigative Coverage** | {role_counts.get('investigation', 0)} | Deep-dive triage, entity tracing, and path analysis |",
-        f"| **Preventive Coverage** | {role_counts.get('prevention', 0)} | Telemetry posture and configuration recommendations |",
-        f"| **Response Coverage** | {role_counts.get('response', 0)} | Incident timeline and case handoff workflows |",
-        "",
-        "## Capabilities and Techniques",
-        "",
-        "| Technique ID | Technique Name | Tactic | Capability | Evidence Source | Role | Validation | Key Limitations |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
-    ])
+    lines.extend(
+        [
+            "## Summary Metrics",
+            "",
+            "| Metric | Count | Description |",
+            "| :--- | :--- | :--- |",
+            f"| **Total Mappings** | {total_mappings} | Total capability-to-technique associations |",
+            f"| **Distinct Techniques** | {unique_techniques} | Unique ATT&CK techniques and sub-techniques |",
+            f"| **Validated Analytics** | {validated_count} | Backed by automated deterministic offline test fixtures |",
+            f"| **Unverified / Experimental** | {unverified_count} | Draft analytics without automated test verification |",
+            f"| **Detective Coverage** | {role_counts.get('detection', 0)} | Threat hunting and detection engineering queries |",
+            f"| **Investigative Coverage** | {role_counts.get('investigation', 0)} | Deep-dive triage, entity tracing, and path analysis |",
+            f"| **Preventive Coverage** | {role_counts.get('prevention', 0)} | Telemetry posture and configuration recommendations |",
+            f"| **Response Coverage** | {role_counts.get('response', 0)} | Incident timeline and case handoff workflows |",
+            "",
+            "## Capabilities and Techniques",
+            "",
+            "| Technique ID | Technique Name | Tactic | Capability | Evidence Source | Role | Validation | Key Limitations |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        ]
+    )
 
     for m in sorted(mappings, key=lambda x: (x.tactic, x.technique_id, x.capability.component_id)):
         sources_str = "<br>".join(f"{s.product}: `{s.table_or_log}`" for s in m.evidence_sources)
@@ -468,15 +477,17 @@ def generate_coverage_matrix(
         )
         lines.append(row)
 
-    lines.extend([
-        "",
-        "## Review Workflow & Maintenance",
-        "",
-        "1. **Updating Mappings**: Modify `catalog/attack_coverage.json` and validate with `python3 -m cops coverage --check`.",
-        "2. **Evidence Boundaries**: Do not promote an analytic from `unverified` to `validated` without specifying a reproducible test fixture in `validation_fixture`.",
-        "3. **Version Synchronization**: Mappings target the pinned ATT&CK version (Enterprise v18.0). Deprecated or revoked objects are rejected by the validation gate.",
-        "",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Review Workflow & Maintenance",
+            "",
+            "1. **Updating Mappings**: Modify `catalog/attack_coverage.json` and validate with `python3 -m cops coverage --check`.",
+            "2. **Evidence Boundaries**: Do not promote an analytic from `unverified` to `validated` without specifying a reproducible test fixture in `validation_fixture`.",
+            "3. **Version Synchronization**: Mappings target the pinned ATT&CK version (Enterprise v18.0). Deprecated or revoked objects are rejected by the validation gate.",
+            "",
+        ]
+    )
 
     return "\n".join(lines)
 
@@ -565,13 +576,15 @@ def evaluate_coverage_gaps(
 
         if not relevant_mappings:
             # No analytic exists in COPS for this technique
-            analytics_gaps.append({
-                "technique_id": tech_id,
-                "technique_name": tech.name,
-                "tactics": tech.tactics,
-                "category": "analytic_absent",
-                "details": f"No COPS hunting, logging, or investigation analytic covers {tech_id}",
-            })
+            analytics_gaps.append(
+                {
+                    "technique_id": tech_id,
+                    "technique_name": tech.name,
+                    "tactics": tech.tactics,
+                    "category": "analytic_absent",
+                    "details": f"No COPS hunting, logging, or investigation analytic covers {tech_id}",
+                }
+            )
             continue
 
         for m in relevant_mappings:
@@ -605,35 +618,41 @@ def evaluate_coverage_gaps(
                         break
 
             if not is_telemetry_satisfied:
-                telemetry_gaps.append({
-                    "technique_id": tech_id,
-                    "technique_name": tech.name,
-                    "mapping_id": m.mapping_id,
-                    "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
-                    "category": telemetry_failure_category,
-                    "details": telemetry_failure_details,
-                })
+                telemetry_gaps.append(
+                    {
+                        "technique_id": tech_id,
+                        "technique_name": tech.name,
+                        "mapping_id": m.mapping_id,
+                        "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
+                        "category": telemetry_failure_category,
+                        "details": telemetry_failure_details,
+                    }
+                )
             else:
                 # Telemetry is satisfied, evaluate analytic maturity
                 if m.validation_state == "validated":
-                    validated_coverage.append({
-                        "technique_id": tech_id,
-                        "technique_name": tech.name,
-                        "mapping_id": m.mapping_id,
-                        "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
-                        "coverage_role": m.coverage_role,
-                        "validation_fixture": m.validation_fixture,
-                        "category": "validated_coverage",
-                    })
+                    validated_coverage.append(
+                        {
+                            "technique_id": tech_id,
+                            "technique_name": tech.name,
+                            "mapping_id": m.mapping_id,
+                            "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
+                            "coverage_role": m.coverage_role,
+                            "validation_fixture": m.validation_fixture,
+                            "category": "validated_coverage",
+                        }
+                    )
                 else:
-                    analytics_gaps.append({
-                        "technique_id": tech_id,
-                        "technique_name": tech.name,
-                        "mapping_id": m.mapping_id,
-                        "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
-                        "category": "analytic_present_unvalidated",
-                        "details": f"Analytic {m.capability.component_id} is present but unvalidated (untested against fixtures)",
-                    })
+                    analytics_gaps.append(
+                        {
+                            "technique_id": tech_id,
+                            "technique_name": tech.name,
+                            "mapping_id": m.mapping_id,
+                            "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
+                            "category": "analytic_present_unvalidated",
+                            "details": f"Analytic {m.capability.component_id} is present but unvalidated (untested against fixtures)",
+                        }
+                    )
 
     return {
         "summary": {
@@ -673,10 +692,12 @@ def render_gap_report_markdown(gap_data: dict[str, Any]) -> str:
     if not gap_data["telemetry_gaps"]:
         lines.append("No telemetry gaps identified in current scope.\n")
     else:
-        lines.extend([
-            "| Technique | Mapping | Capability | Gap Category | Details |",
-            "| :--- | :--- | :--- | :--- | :--- |",
-        ])
+        lines.extend(
+            [
+                "| Technique | Mapping | Capability | Gap Category | Details |",
+                "| :--- | :--- | :--- | :--- | :--- |",
+            ]
+        )
         for g in gap_data["telemetry_gaps"]:
             lines.append(
                 f"| `{g['technique_id']}` ({g['technique_name']}) | `{g['mapping_id']}` | "
@@ -684,40 +705,48 @@ def render_gap_report_markdown(gap_data: dict[str, Any]) -> str:
             )
         lines.append("")
 
-    lines.extend([
-        "## Analytics Gaps",
-        "",
-        "Analytics gaps represent situations where required telemetry may exist, but detection/hunting "
-        "rules are absent or have not been validated against deterministic test fixtures.",
-        "",
-    ])
+    lines.extend(
+        [
+            "## Analytics Gaps",
+            "",
+            "Analytics gaps represent situations where required telemetry may exist, but detection/hunting "
+            "rules are absent or have not been validated against deterministic test fixtures.",
+            "",
+        ]
+    )
 
     if not gap_data["analytics_gaps"]:
         lines.append("No analytics gaps identified in current scope.\n")
     else:
-        lines.extend([
-            "| Technique | Gap Category | Details |",
-            "| :--- | :--- | :--- |",
-        ])
+        lines.extend(
+            [
+                "| Technique | Gap Category | Details |",
+                "| :--- | :--- | :--- |",
+            ]
+        )
         for a in gap_data["analytics_gaps"]:
             tech_label = f"`{a['technique_id']}` ({a['technique_name']})"
             lines.append(f"| {tech_label} | `{a['category']}` | {a['details']} |")
         lines.append("")
 
-    lines.extend([
-        "## Validated Coverage",
-        "",
-        "Techniques with satisfied telemetry dependencies and automated test verification.",
-        "",
-    ])
+    lines.extend(
+        [
+            "## Validated Coverage",
+            "",
+            "Techniques with satisfied telemetry dependencies and automated test verification.",
+            "",
+        ]
+    )
 
     if not gap_data["validated_coverage"]:
         lines.append("No validated coverage in current scope.\n")
     else:
-        lines.extend([
-            "| Technique | Mapping | Capability | Role | Fixture |",
-            "| :--- | :--- | :--- | :--- | :--- |",
-        ])
+        lines.extend(
+            [
+                "| Technique | Mapping | Capability | Role | Fixture |",
+                "| :--- | :--- | :--- | :--- | :--- |",
+            ]
+        )
         for v in gap_data["validated_coverage"]:
             lines.append(
                 f"| `{v['technique_id']}` ({v['technique_name']}) | `{v['mapping_id']}` | "
@@ -1083,24 +1112,30 @@ def review_coverage_freshness(
         if tech is None:
             continue
         if tech.revoked:
-            revoked_findings.append({
-                "mapping_id": m.mapping_id,
-                "technique_id": m.technique_id,
-                "revoked_by": tech.revoked_by,
-                "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
-            })
+            revoked_findings.append(
+                {
+                    "mapping_id": m.mapping_id,
+                    "technique_id": m.technique_id,
+                    "revoked_by": tech.revoked_by,
+                    "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
+                }
+            )
         if tech.deprecated:
-            deprecated_findings.append({
-                "mapping_id": m.mapping_id,
-                "technique_id": m.technique_id,
-                "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
-            })
+            deprecated_findings.append(
+                {
+                    "mapping_id": m.mapping_id,
+                    "technique_id": m.technique_id,
+                    "capability": f"{m.capability.plugin_id}:{m.capability.component_id}",
+                }
+            )
         if m.attck_version != reference.attck_version:
-            version_drift_findings.append({
-                "mapping_id": m.mapping_id,
-                "mapping_version": m.attck_version,
-                "reference_version": reference.attck_version,
-            })
+            version_drift_findings.append(
+                {
+                    "mapping_id": m.mapping_id,
+                    "mapping_version": m.attck_version,
+                    "reference_version": reference.attck_version,
+                }
+            )
 
     is_fresh = not (revoked_findings or deprecated_findings or version_drift_findings)
     return {

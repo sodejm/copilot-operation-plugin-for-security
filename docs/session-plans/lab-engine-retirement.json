@@ -683,6 +683,8 @@
       "paths": [
         ".github/workflows/repository-contract.yml",
         "Makefile",
+        "cops/contracts/validation.py",
+        "cops/coverage.py",
         "cops/evidence/validation.py",
         "pyproject.toml",
         "requirements.txt",
@@ -692,7 +694,7 @@
       ],
       "verify": {
         "command": "make check-offline-wheel",
-        "expected": "The wheel runs outside the checkout, rejects the retired lab command and discovers exactly 38 skills per client in fresh Codex and OpenCode layouts. All 152 launcher help and synthetic demo invocations complete. Bundled schemas and synthetic contracts support saved detection review and assessment report export to nonempty JSON and Markdown files."
+        "expected": "The wheel runs outside the checkout, rejects the retired lab command and discovers exactly 38 skills per client in fresh Codex and OpenCode layouts. All 152 launcher help and synthetic demo invocations complete. Saved detection review and assessment report export resolve the contract schemas, pinned ATT&CK reference and coverage data, and synthetic fixtures inside the wheel and write nonempty JSON and Markdown files."
       }
     }
   ],
@@ -1696,6 +1698,8 @@
       "paths": [
         ".github/workflows/repository-contract.yml",
         "Makefile",
+        "cops/contracts/validation.py",
+        "cops/coverage.py",
         "cops/evidence/validation.py",
         "pyproject.toml",
         "requirements.txt",
@@ -1713,6 +1717,8 @@
       "when": "Run each workbench's demo and assess and report operations from outside the checkout.",
       "then": "All six workbenches preserve their expected conclusions and coverage. Reports bind the same supplied evidence digests and mark coverage imported and partial.",
       "paths": [
+        "cops/contracts/validation.py",
+        "cops/coverage.py",
         "cops/evidence/validation.py",
         "scripts/agent/check.py",
         "setup.py",
@@ -1729,6 +1735,8 @@
       "when": "Attempt the configured installation.",
       "then": "Failed publication preserves files created and changed by the concurrent writer.",
       "paths": [
+        "cops/contracts/validation.py",
+        "cops/coverage.py",
         "cops/evidence/validation.py",
         "scripts/agent/check.py",
         "setup.py",

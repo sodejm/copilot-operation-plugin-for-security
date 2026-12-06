@@ -12,7 +12,17 @@ from cops.evidence.validation import _check
 
 from .lifecycle import RUN_RESULT_STATUSES, ContractError
 
-SCHEMAS: Path = Path(__file__).resolve().parents[2] / "catalog" / "schemas"
+
+def _schema_root() -> Path:
+    """Locate schemas in the private wheel bundle or repository checkout."""
+    package_root = Path(__file__).resolve().parents[1]
+    installed_bundle = package_root / "_bundle" / "catalog" / "schemas"
+    if installed_bundle.is_dir():
+        return installed_bundle
+    return Path(__file__).resolve().parents[2] / "catalog" / "schemas"
+
+
+SCHEMAS = _schema_root()
 
 IDENTIFIER_PATTERNS: dict[str, re.Pattern[str]] = {
     "engagement": re.compile(r"^eng-[a-z0-9_-]{4,64}$"),

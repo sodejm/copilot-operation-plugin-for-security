@@ -49,7 +49,7 @@
     "cops/contracts/__init__.py": "cb9cc33ee56dcfdb95d6e02b50ef59218393b798c8dad3414e2b8640bccaae28",
     "cops/contracts/lifecycle.py": "4e5df48f9a97f8ef8ca406682708ccf2ff1e2213f014f9ad3afbeb4632da43d4",
     "cops/contracts/models.py": "1b53f7af98ec5f59714f024832c34a0d44bac40999b648c198caff6976bee9b4",
-    "cops/contracts/validation.py": "6ce1683540a3d945f6c67da2edf24cd1403fefd4a28f5d28cf12ca037a5d745d",
+    "cops/contracts/validation.py": "2ccf1dd2a4ee5784931ff64cbddad74fce620be1fd306bb95333fd134d0bd623",
     "cops/evidence/__init__.py": "cb9cc33ee56dcfdb95d6e02b50ef59218393b798c8dad3414e2b8640bccaae28",
     "cops/evidence/canonical.py": "2402cbead6db83bec2b302e20b1fa0ea61d38b2254f03484623b3b58f37fe070",
     "cops/evidence/files.py": "d2f92c1acf8148e6e362a9416a4d08f55e22b9e1f410d61694028d6f25eb9c29",

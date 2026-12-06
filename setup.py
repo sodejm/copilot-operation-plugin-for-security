@@ -27,6 +27,7 @@ _RUNTIME_FIXTURES = (
 _AUDIT_FILES = (
     "catalog/plugins.json",
     "catalog/scenarios.json",
+    "catalog/attack_reference.json",
     "catalog/attack_coverage.json",
     "catalog/schemas",
     "agents/registry.json",
@@ -54,7 +55,9 @@ def _regular_files(path: Path, tracked: set[Path] | None) -> Iterable[Path]:
         relative = candidate.relative_to(ROOT)
         if candidate.is_symlink():
             raise RuntimeError(f"declared pack input is linked: {relative}")
-        if _IGNORED_PARTS.intersection(relative.parts) or candidate.suffix in _IGNORED_SUFFIXES:
+        if (
+            _IGNORED_PARTS.intersection(relative.parts) and not path.is_file()
+        ) or candidate.suffix in _IGNORED_SUFFIXES:
             continue
         if not candidate.is_file() or (tracked is not None and relative not in tracked):
             continue
@@ -72,7 +75,13 @@ def _declared_bundle_files() -> tuple[Path, ...]:
     tracked = _tracked_files()
     requested = [Path(value) for value in (*_AUDIT_FILES, *_RUNTIME_FIXTURES)]
     index = json.loads((ROOT / "catalog/plugins.json").read_text(encoding="utf-8"))
+    coverage = json.loads((ROOT / "catalog/attack_coverage.json").read_text(encoding="utf-8"))
     requested.extend(Path(plugin["path"]) / "package.json" for plugin in index["plugins"])
+    requested.extend(
+        Path(fixture)
+        for mapping in coverage["mappings"]
+        if isinstance(fixture := mapping.get("validation_fixture"), str)
+    )
     requested.extend(_DIAGNOSTIC_PACKAGE / value for value in _DIAGNOSTIC_FILES)
     for spec in SKILLS:
         package = Path("plugins") / spec.category / spec.plugin_id
