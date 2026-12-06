@@ -64,15 +64,18 @@ def detect_system_platform(matrix: TestedMatrix | None = None) -> SystemDiagnost
         )
         is_supported = False
 
-    # Architecture check
-    if arch in mat.supported_architectures:
+    # Windows offline qualification is bounded to x64, independently of Unix hosts.
+    supported_architectures = (
+        mat.supported_windows_architectures if os_name == "windows" else mat.supported_architectures
+    )
+    if arch in supported_architectures:
         checks.append(DiagnosticCheck("architecture", "passed", f"Supported architecture: {arch}"))
     else:
         checks.append(
             DiagnosticCheck(
                 "architecture",
                 "failed",
-                f"Unsupported architecture: {arch}; supported: {', '.join(mat.supported_architectures)}",
+                f"Unsupported architecture: {arch}; supported: {', '.join(supported_architectures)}",
             )
         )
         is_supported = False

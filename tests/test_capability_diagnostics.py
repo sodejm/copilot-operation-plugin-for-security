@@ -19,6 +19,7 @@ from cops.diagnostics import (
     run_diagnostics,
 )
 from cops.diagnostics.cli import command_diagnostics
+from cops.diagnostics.models import ToolDiagnostic
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -210,3 +211,64 @@ def test_package_diagnostics_report_invalid_manifest(tmp_path, manifest):
     assert len(diagnostics) == 1
     assert diagnostics[0].status == "unready"
     assert diagnostics[0].manifest_valid is False
+
+
+@pytest.mark.parametrize("machine", ["AMD64", "x86_64"])
+def test_windows_x64_offline_package_diagnostics(monkeypatch, capsys, machine):
+    """Windows x64 offline readiness does not require optional PATH tools."""
+    monkeypatch.setattr("cops.diagnostics.system.platform.system", lambda: "Windows")
+    monkeypatch.setattr("cops.diagnostics.system.platform.machine", lambda: machine)
+    monkeypatch.setattr(
+        "cops.diagnostics.runner.diagnose_host_tools",
+        lambda: [ToolDiagnostic("python3", "missing", None, "3.14.0")],
+    )
+
+    code = command_diagnostics(root=ROOT, package="sentinel-hunt-workbench", as_json=True)
+    captured = capsys.readouterr()
+    data = json.loads(captured.out)
+    assert code == 0, data
+    assert captured.err == ""
+    assert data["system"]["os"] == "windows"
+    assert data["system"]["architecture"] == machine.lower()
+    assert data["system"]["is_supported"] is True
+    assert data["packages"][0]["status"] == "ready"
+    assert data["capability_truth_passed"] is True
+    assert data["tools"][0]["status"] == "missing"
+
+    # Strict mode still rejects the explicitly missing optional executable.
+    assert command_diagnostics(root=ROOT, package="sentinel-hunt-workbench", as_json=True, strict=True) == 1
+    assert json.loads(capsys.readouterr().out)["all_ready"] is False
+
+
+@pytest.mark.parametrize("machine", ["ARM64", "x86", "unknown"])
+def test_windows_unqualified_architectures_fail_closed(monkeypatch, machine):
+    """The Windows support boundary is x64, not every Python architecture."""
+    monkeypatch.setattr("cops.diagnostics.system.platform.system", lambda: "Windows")
+    monkeypatch.setattr("cops.diagnostics.system.platform.machine", lambda: machine)
+    diagnostic = detect_system_platform()
+    assert diagnostic.is_supported is False
+    assert any(check.name == "architecture" and check.status == "failed" for check in diagnostic.checks)
+
+
+def test_windows_x64_diagnostics_still_rejects_unknown_package(monkeypatch, capsys):
+    monkeypatch.setattr("cops.diagnostics.system.platform.system", lambda: "Windows")
+    monkeypatch.setattr("cops.diagnostics.system.platform.machine", lambda: "AMD64")
+    assert command_diagnostics(root=ROOT, package="unknown-fake-package", as_json=True) == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["system"]["is_supported"] is True
+    assert data["packages"][0]["status"] == "unready"
+
+
+def test_windows_x64_diagnostics_still_rejects_catalog_failure(monkeypatch, capsys):
+    monkeypatch.setattr("cops.diagnostics.system.platform.system", lambda: "Windows")
+    monkeypatch.setattr("cops.diagnostics.system.platform.machine", lambda: "AMD64")
+
+    def invalid_catalog(*, root):
+        raise ValueError("invalid capability catalog")
+
+    monkeypatch.setattr("cops.diagnostics.runner.audit_capabilities", invalid_catalog)
+    assert command_diagnostics(root=ROOT, package="sentinel-hunt-workbench", as_json=True) == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["system"]["is_supported"] is True
+    assert data["packages"][0]["status"] == "ready"
+    assert data["capability_truth_passed"] is False

@@ -71,3 +71,24 @@ python3 scripts/generate_plugin_playbooks.py --check
 ```
 
 Portable exports include approved, Git-tracked package assets under `examples/`, `playbooks/`, `walkthroughs/`, `datasets/`, `provenance/`, and `signatures/`. Their presence proves packaging completeness only; it does not prove execution, isolation, restoration, or live integration.
+
+
+## Offline Host Diagnostics
+
+`cops diagnostics --package sentinel-hunt-workbench --json` inspects local
+package assets and capability claims. The host matrix covers the retained offline
+interfaces on Linux and macOS, plus Windows x64 (`AMD64` or `x86_64`) with Python
+3.14 or newer. Windows ARM64 and 32-bit architectures remain unqualified and fail
+the architecture check. This matrix makes no laboratory, service, network-tool,
+or live-provider readiness claim.
+
+Ordinary diagnostics report optional executable availability without requiring
+it for package readiness. `--strict` still rejects missing optional executables
+and degraded packages. An unsupported host, missing or invalid package manifest,
+or failed capability audit remains a failure. JSON mode writes the complete
+report to stdout and returns exit status 1 when `all_ready` is false; an empty
+stderr does not imply success.
+
+The installed-wheel matrix verifies the public command on native Linux, macOS,
+and Windows runners. Platform-mocked regression tests establish diagnostic
+policy only; they do not substitute for that installed-wheel verification.

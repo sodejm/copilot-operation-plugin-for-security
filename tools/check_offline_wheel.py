@@ -48,7 +48,7 @@ def _run(command: list[str], *, cwd: Path, state_home: Path | None = None) -> su
         # not let a contributor's checkout imports leak into this wheel test.
         env=environment,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=COMMAND_TIMEOUT_SECONDS,
         check=False,
     )
@@ -62,9 +62,8 @@ def _require_success(
 ) -> subprocess.CompletedProcess[str]:
     result = _run(command, cwd=cwd, state_home=state_home)
     if result.returncode:
-        raise AcceptanceError(
-            f"command failed ({result.returncode}): {' '.join(command)}\n{_bounded_text(result.stderr)}"
-        )
+        detail = result.stderr.strip() or result.stdout.strip()
+        raise AcceptanceError(f"command failed ({result.returncode}): {' '.join(command)}\n{_bounded_text(detail)}")
     return result
 
 
@@ -137,7 +136,7 @@ def _assert_detection_quality_review(cops: Path, cwd: Path, state: Path) -> None
         not isinstance(replay, dict)
         or replay.get("run_id") != run_id
         or [suite.get("disposition") for suite in replay.get("suites", [])] != ["reused", "reused"]
-        or str(state) in json.dumps(replay)
+        or json.dumps(str(state))[1:-1] in json.dumps(replay)
     ):
         raise AcceptanceError("installed detection-quality review did not safely resume saved fixture receipts")
 

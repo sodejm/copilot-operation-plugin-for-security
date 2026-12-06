@@ -20,8 +20,6 @@
         "cops/assessment_budget.py",
         "cops/cli.py",
         "cops/diagnostics/packages.py",
-        "cops/diagnostics/prerequisites.py",
-        "cops/diagnostics/system.py",
         "cops/discovery/active_scanner.py",
         "cops/discovery/cli.py",
         "cops/discovery/data_collector.py",
@@ -198,7 +196,6 @@
         "tests/test_authenticated_plan_security.py",
         "tests/test_authorization_store_binding.py",
         "tests/test_boundary_query_safety.py",
-        "tests/test_capability_diagnostics.py",
         "tests/test_capability_truth.py",
         "tests/test_check_laboratory.py",
         "tests/test_cleanup_recovery.py",
@@ -681,6 +678,19 @@
       }
     },
     {
+      "action": "Qualify Windows x64 in the retained offline host diagnostics and preserve strict-mode, unsupported-architecture, package and catalog failures.",
+      "paths": [
+        "cops/diagnostics/prerequisites.py",
+        "cops/diagnostics/system.py",
+        "specs/capability-reconciliation.spec.md",
+        "tests/test_capability_diagnostics.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_capability_diagnostics.py",
+        "expected": "The diagnostic suite covers supported simulated Windows x64, unsupported Windows architectures, ordinary and strict readiness, missing packages and failed capability audits. Native installed-wheel qualification runs separately."
+      }
+    },
+    {
       "action": "Keep retained defensive skills installable and independently runnable against offline fixtures.",
       "paths": [
         ".github/workflows/repository-contract.yml",
@@ -696,7 +706,7 @@
       ],
       "verify": {
         "command": "make check-offline-wheel",
-        "expected": "The wheel runs outside the checkout, rejects the retired lab command and discovers exactly 38 skills per client in fresh Codex and OpenCode layouts. All 152 launcher help and synthetic demo invocations complete. Saved detection review and assessment report export resolve the contract schemas, pinned ATT&CK reference and coverage data, and synthetic fixtures inside the wheel and write nonempty JSON and Markdown files. The installed detection-quality review verifies 18 cases in two bundled synthetic suites. Its resume command reuses both saved receipts without disclosing the isolated state directory."
+        "expected": "The wheel runs outside the checkout, rejects the retired lab command and discovers exactly 38 skills per client in fresh Codex and OpenCode layouts. All 152 launcher help and synthetic demo invocations complete. Saved detection review and assessment report export resolve the contract schemas, pinned ATT&CK reference and coverage data, and synthetic fixtures inside the wheel and write nonempty JSON and Markdown files. The installed detection-quality review verifies 18 cases in two bundled synthetic suites. Its resume command reuses both saved receipts and checks the public response for disclosure of the isolated state directory, including its JSON-escaped Windows spelling. The checker decodes subprocess output as UTF-8 and includes the exit code and bounded stderr, or stdout when stderr is empty, in failure diagnostics."
       }
     }
   ],
@@ -720,8 +730,6 @@
         "cops/assessment_budget.py",
         "cops/cli.py",
         "cops/diagnostics/packages.py",
-        "cops/diagnostics/prerequisites.py",
-        "cops/diagnostics/system.py",
         "cops/discovery/active_scanner.py",
         "cops/discovery/cli.py",
         "cops/discovery/data_collector.py",
@@ -898,7 +906,6 @@
         "tests/test_authenticated_plan_security.py",
         "tests/test_authorization_store_binding.py",
         "tests/test_boundary_query_safety.py",
-        "tests/test_capability_diagnostics.py",
         "tests/test_capability_truth.py",
         "tests/test_check_laboratory.py",
         "tests/test_cleanup_recovery.py",
@@ -1718,6 +1725,66 @@
       ],
       "runner": "pytest",
       "test": "tests/test_native_skill_qualification.py::test_rejects_discovery_mismatches"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "cops diagnostics --package sentinel-hunt-workbench --json",
+      "given": "Simulated Windows AMD64 and x86_64 hosts, the on-disk Sentinel package and catalog, and an optional executable absent from PATH.",
+      "when": "Request the JSON package report and repeat with strict mode enabled.",
+      "then": "On both x64 aliases, ordinary diagnostics report supported host, ready package, passed capability audit, and the missing optional tool on stdout with exit 0. Strict mode reports all_ready false and exits 1.",
+      "paths": [
+        "cops/diagnostics/prerequisites.py",
+        "cops/diagnostics/system.py",
+        "specs/capability-reconciliation.spec.md",
+        "tests/test_capability_diagnostics.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_capability_diagnostics.py::test_windows_x64_offline_package_diagnostics"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "offline system platform diagnostics",
+      "given": "Simulated Windows ARM64, x86 and unknown machine architectures.",
+      "when": "Inspect the tested host matrix for each architecture.",
+      "then": "All three are reported unsupported with a failed architecture check.",
+      "paths": [
+        "cops/diagnostics/prerequisites.py",
+        "cops/diagnostics/system.py",
+        "specs/capability-reconciliation.spec.md",
+        "tests/test_capability_diagnostics.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_capability_diagnostics.py::test_windows_unqualified_architectures_fail_closed"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "cops diagnostics --package NAME --json",
+      "given": "A simulated supported Windows x64 host and a nonexistent package.",
+      "when": "Request the JSON package report.",
+      "then": "The host remains supported, the requested package is unready, and diagnostics exit 1.",
+      "paths": [
+        "cops/diagnostics/prerequisites.py",
+        "cops/diagnostics/system.py",
+        "specs/capability-reconciliation.spec.md",
+        "tests/test_capability_diagnostics.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_capability_diagnostics.py::test_windows_x64_diagnostics_still_rejects_unknown_package"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "cops diagnostics --package sentinel-hunt-workbench --json",
+      "given": "A simulated supported Windows x64 host, a valid Sentinel package, and an injected capability catalog failure.",
+      "when": "Request the JSON package report.",
+      "then": "The host and the package pass their checks. The report records the failed capability audit and diagnostics exit 1.",
+      "paths": [
+        "cops/diagnostics/prerequisites.py",
+        "cops/diagnostics/system.py",
+        "specs/capability-reconciliation.spec.md",
+        "tests/test_capability_diagnostics.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_capability_diagnostics.py::test_windows_x64_diagnostics_still_rejects_catalog_failure"
     },
     {
       "kind": "success",

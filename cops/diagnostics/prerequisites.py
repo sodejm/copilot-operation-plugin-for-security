@@ -10,11 +10,13 @@ VERSION_PATTERN = re.compile(r"^(\d+)(?:\.(\d+))?(?:\.(\d+))?")
 
 @dataclass(frozen=True)
 class TestedMatrix:
-    """Supported offline host platforms and local interpreter requirement."""
+    """Retained offline host prerequisites; no laboratory or live-tool readiness."""
 
-    supported_os: tuple[str, ...] = ("linux", "darwin")
-    supported_distributions: tuple[str, ...] = ("ubuntu", "debian", "alpine", "darwin", "macos")
+    supported_os: tuple[str, ...] = ("linux", "darwin", "windows")
+    supported_distributions: tuple[str, ...] = ("ubuntu", "debian", "alpine", "darwin", "macos", "windows")
     supported_architectures: tuple[str, ...] = ("x86_64", "aarch64", "arm64")
+    # Windows qualification covers x64; ARM64/32-bit Windows remain unqualified.
+    supported_windows_architectures: tuple[str, ...] = ("amd64", "x86_64")
     tool_minimum_versions: dict[str, str] = field(default_factory=lambda: {"python3": "3.14.0"})
 
 
