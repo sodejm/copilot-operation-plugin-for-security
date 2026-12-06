@@ -22,11 +22,12 @@
         "plugins/vulnerability-management/exposure-triage-workbench/README.md",
         "plugins/vulnerability-management/exposure-triage-workbench/docs/PLAYBOOK.md",
         "plugins/vulnerability-management/exposure-triage-workbench/docs/VERIFICATION.md",
-        "plugins/vulnerability-management/exposure-triage-workbench/skills/exposure-triage/SKILL.md"
+        "plugins/vulnerability-management/exposure-triage-workbench/skills/exposure-triage/SKILL.md",
+        "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py"
       ],
       "verify": {
         "command": "python3.14 -m pytest -q plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py",
-        "expected": "The synthetic bundle renders and the CLI rejects an existing destination."
+        "expected": "The synthetic bundle renders, the CLI rejects an existing destination, and the two partial bundles exercise the documented empty-queue behavior."
       }
     }
   ],
@@ -56,6 +57,19 @@
       ],
       "runner": "pytest",
       "test": "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py::test_cli_private_output_refuses_existing_file_and_symlink"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "python -m exposuretriage.cli",
+      "given": "A synthetic bundle with either advisories or components omitted.",
+      "when": "The operator runs intake validation and writes a fresh JSON triage report.",
+      "then": "Intake validation completes and the report has an empty queue, illustrating the evidence gap.",
+      "paths": [
+        "plugins/vulnerability-management/exposure-triage-workbench/README.md",
+        "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py"
+      ],
+      "runner": "pytest",
+      "test": "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py::test_cli_partial_bundle_can_produce_empty_queue"
     }
   ],
   "pending": []
