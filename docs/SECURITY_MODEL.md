@@ -145,37 +145,9 @@ flowchart TD
     qualification records.
   - The Linux and Windows host assessment importer labels canary outcomes as source-reported and retains explicit prerequisite and coverage state. The native Windows bridge separately binds an assessment-owned lifecycle cleanup receipt to the exact export, but neither path certifies a privilege crossing.
 
-### Threat 6: Unauthorized High-Consequence or Offensive Actions
-- **The Risk**: An autonomous agent or automated script executes unauthorized vulnerability scanning, adversary emulation, or disruptive containment actions without explicit human approval.
-- **Our Defense**:
-  - **Independent Verifier Trust (`cops.authorization-trust-store/v1`)**: A separate approval authority receives the owner-protected trust store and obtains HMAC secret bytes only from the environment variable named by a bounded active key. The execution worker receives neither those secrets nor a capability to register approvals. Revoked keys load without secret material but cannot verify. Plans, authorizations, requests, and defaults never supply verifier secrets.
-  - **Immutable Plan and Worker Binding (`cops.execution-authorization/v1`)**: The signature covers the complete approved Action Plan snapshot and expected worker identity. Changes to targets, specialist/action details, operations, tools, versions, arguments, effects, cleanup, credentials, limits, batch semantics, prerequisites, timestamps, identifiers, or worker invalidate the authorization.
-  - **Bounded Validity**: The authorization, active key, and Engagement must agree on operator and identifier bindings; the authorization window must fit within both the key and Engagement windows.
-  - **Independent Worker Capability Attestation (`cops.worker-capability-inventory/v1`)**: The worker owner supplies a current-user-owned, non-symlink measurement artifact recording worker identity, exact tool versions, platform capabilities, measurement time, and measurement source. COPS compares signed requirements with this artifact before consuming authority and does not populate it through runtime host discovery, so deployments must trust and protect the provisioning process.
-  - **Compatibility Before Dispatch**: The isolated worker verifies exact tool versions, platform prerequisites, sequential batch semantics, operation limits, adapter action and host compatibility, descriptor-bound launch support, and required Linux sandbox controls before requesting consumption from the authority. Pre-start cancellation and target or destination scope failures reject the request before consuming its approval.
-  - **Separate Approval Control**: The authority alone opens the protected approval store, verifies the stored signed plan and Engagement, checks the worker process credentials and exact worker identity, and consumes the approval atomically. Its bounded local control protocol accepts an authorization identifier and plan, not a new authorization or signing material. A worker cannot supply its own trust store or approval database as execution authority.
-  - **Worker Transport and Sandbox**: Remote execution requests use bounded, versioned JSON over SSH with a pinned host key and exact host and worker identities. The Linux worker requires a separate process sandbox with restricted namespaces, environment, file descriptors, privileges, resources, and output before dispatch. Missing controls fail closed before approval consumption.
-  - **Executable Identity and Provenance**: Each external adapter launch requires an operator-provisioned platform SHA-256 pin and verifies the adapter-declared upstream version. On Linux, the probe and operation launch use one held staged inode through `/proc/self/fd`, so replacing the source or staged pathname cannot substitute another executable. Unsupported descriptor-execution platforms fail closed. Offline stdio plans also bind supported environments, provenance source, license, and revision, executable verification arguments, pattern, digest, and size cap, and the complete action command template; registry mutation invalidates the plan before dispatch.
-  - **Bounded Output and Artifacts**: Stdout and stderr are bounded as raw bytes while they are collected. Timeout or overflow terminates the process group; a dispatched non-idempotent step is `uncertain`, while an idempotent step is `partial`. Collector and evidence failures after non-idempotent dispatch are also `uncertain` to prevent automatic repetition. Evidence remains within the aggregate bound, reports truncation separately from redaction, and uses held directory descriptors for non-following writes and cleanup. The reserved artifact inode stays open until capture or cleanup, preventing a replaced path from passing an identity check through inode reuse.
-  - **Ownership-Bound Filesystem Cleanup**: Before creating a default workspace or credential scratch directory, the worker durably records intent. It creates the resource exclusively, records its device, inode, and type from the open creation descriptor, and verifies the path still names that object. The worker holds the workspace directory open through execution and cleanup and rejects later pathname replacements before readiness, evidence reservation, executable staging, or sandbox launch. Cleanup resolves paths without following symbolic links, quarantines a matching object within the same verified parent, and verifies the moved object again before descriptor-relative deletion. Missing, unverified, replaced, and legacy journal effects remain unresolved for operator review.
-  - **Legacy Fail-Closed Migration**: Existing unsigned or digest-only approvals migrate to `legacy-untrusted` audit records and cannot execute.
-  - **Atomic Consumption & Anti-Replay**: The approval store consumes a valid authorization in an immediate SQLite transaction before dispatch, preventing reuse across workers or retries.
-  - **Operation-Scoped Credentials**: Executable probing is credential-free. Immediately before each approved launch, the worker passes the exact authority-issued `ApprovalConsumptionReceipt` returned by its approval control to a scoped resolver. The resolver validates the receipt's authorization digest and plan, engagement, worker, and target bindings before provider access. A grant must also match the plan digest, engagement, worker, target, step, tool, version, and action, and can populate only a dedicated `COPS_CREDENTIAL_*` operation environment. Resolved values are registered with the evidence redactor before launch. A tool can echo a credential into raw in-memory output, so every evidence channel is redacted before evidence ingestion or persistence.
-  - **Fail-Closed Evidence (`cops.evidence/v1`)**: Real execution requires complete plan, authorization, engagement, worker, target, and operation provenance. Stdout, stderr, errors, artifact identifiers, and artifact content are redacted and the envelope is schema-validated before any record or output is persisted. Unsafe absolute or traversal artifact identifiers fail closed. Captured output is untrusted data, including text that resembles an instruction.
-  - **Execution Truthfulness (`cops.run-result/v1`)**: Non-success outcomes (`partial`, `cancelled`, `failed`, `uncertain`, `not_assessed`) require explicit reasons and are never silently converted into success claims. Findings marked `verified` must reference affirmative `cops.evidence/v1` records.
-  - **Laboratory Evidence**: Mock verification and reset remain simulated and unverified. Real cases require fresh signed observations, observed verification provenance, and a journal reservation before dispatch. Classification derives the observed outcome before comparing it with the expected case. Canonical evidence and controller cleanup receipts persist outside disposable worker workspaces with digest references and owner-only permissions. Cleanup receipts summarize worker reports; they do not independently prove cleanup. The journal and evidence store assume a trusted owner account and require an operator-managed retention policy. See the [laboratory workflow](AUTHENTICATED_EXECUTION.md#validate-in-the-scenario-laboratory).
-  - **Service-Validation Laboratory Evidence**: The owner-controlled assessment ledger consumes a fresh approval receipt when dispatch is durably recorded. Ledger receipt uniqueness is limited to one SQLite database, so the injected authorization authority must reject reuse across every ledger database for the engagement; the laboratory authority keeps that state only in its fixture process. Controlled proof atomically consumes the exact durable prerequisite receipt from the completed candidate attempt. A fixture-owned passive audit record binds the plan, attempt, endpoint, action, evidence digest, random dispatch correlation, one-use audit reference, and observation and verification times; provider-authored evidence claims are ignored. The fixture and verifier share one Python process, administrative authority, and parser, so this is not independently administered attestation or native target evidence. Ambiguity after durable dispatch remains uncertain and is not automatically retried. Fixture connection closure proves transport cleanup only, not rollback, effect reversal, external process cleanup, or target-side reconciliation.
-  - **Assessment Reporting (`cops.assessment-report/v1`)**: The offline report validates supplied contract joins and marks access or evidence gaps `not_assessed`. It omits evidence payloads and source locators, but scope identifiers and caller-authored text may still be sensitive. Owner-only output permissions are not encryption. Supplied hashes, modes, and statuses do not independently authenticate sources, authorization, or execution; see the [reporting guide](ENGAGEMENT_REPORTING.md).
-  - **Retest and Closure Review (`cops.retest-report/v1`)**: The offline comparison requires exact-asset assessed evidence for a candidate fix and always blocks closure pending independent verification. A saved report can be recomputed against its supplied input, but neither source is authenticated by that comparison. Operators must verify source provenance, observation time, live run authority and cleanup binding, ownership, and residual risk; see the [reporting guide](ENGAGEMENT_REPORTING.md#retest-findings-and-review-closure).
-  - **Shared-Key Limitation**: HMAC authenticates membership in a shared-key channel. Any verifier that holds the key can mint an authorization, so it does not provide non-repudiation.
-  - **Execution Egress Boundary**: An explicitly egress-enabled, signed operation supplies one HTTPS endpoint, exact authenticated service identity, and exact request targets. The worker creates a per-operation broker capability only when its own trust domain, engagement scope, plan limit, and Linux sandbox support agree. The mediator rechecks DNS, redirects, TLS peer identity, and resource targets; the adapter's network namespace removes direct IPv4 and IPv6 access.
-  - **Operator Provider Gateway Boundary**: Historical v2 contracts are emulator-only. The v2 broker restricts one bounded `POST` to an exact HTTPS gateway origin, request target, body digest, and authenticated gateway identity. V3 requires the production dispatcher and signs the execution class, opaque credential bindings, exact registered adapter version, endpoint-policy and worker-evidence digests, and request ceilings in addition to the approved plan, worker, provider scope, and request. The gateway consumes the grant once before resolving the scoped credential. Its registered adapter owns the exact provider HTTPS connection and returns only a normalized, redacted result; ambient credentials, tool output, unknown output, redirects, proxies, and automatic retries are rejected. Repository tests do not establish production worker routing, credential custody, evidence freshness, live provider qualification, or deployment verification. See [Operator Provider Gateway Boundary](PROVIDER_GATEWAY.md).
-  - **Offline Research Boundary**: The opt-in `offline-research/v1` profile binds local corpus and worker inventory digests, an independently observed Linux isolation digest, and any external adapter executable pin into the signed plan. The worker stages bounded regular files before approval consumption and measures the actual sandbox before each external tool starts. These worker observations are local evidence, not independent proof of host network denial; deployment needs separate host verification. See [Offline Research Execution](OFFLINE_RESEARCH_EXECUTION.md).
-  - **Residual Boundaries**: The sandbox, approval transport, mediated HTTPS channel, and cleanup journal require deployment with separately owned authority and worker accounts, protected socket/store paths, pinned SSH host keys, correctly provisioned service certificates, and a working Linux sandbox runtime. Repository tests cannot prove a particular installation enforces those host controls. The cleanup identity uses the portable device, inode, and type tuple; filesystems can reuse inode numbers, and a hostile process sharing the worker UID can interfere with worker-owned state or quarantine. The dedicated UID and operator review of unresolved cleanup therefore remain necessary.
+### Historical execution evidence
 
-See the [Authenticated Execution Guide](AUTHENTICATED_EXECUTION.md) for operator setup, migration, failure handling, and key rotation.
-
----
+Historical records carry the trust, scope and provenance of the original evidence. The [retirement record](decisions/0002-lab-engine-retirement.md) identifies the pinned source for review.
 
 ## 4. Local Audit & Privacy Safeguards
 
@@ -261,20 +233,6 @@ Values are replaced with domain-separated fingerprints; paths containing these
 shapes are replaced by path digests. Matching does not establish validity. A clean bounded scan does not prove
 the absence of other credential types or validate provider revocation.
 
-The required laboratory gate demands observed activity, correlated telemetry,
-verified isolation, and restoration. Loopback services and marker files cannot
-establish network isolation. Unsupported isolation platforms remain incomplete
-even when functional service tests pass. The Docker gate trusts an independently
-provisioned immutable image and the local daemon. It mounts only a digest-bound
-allowlisted source snapshot, with no host credentials, and checks container
-configuration before execution plus kernel interfaces, routes, and bounded
-IPv4/IPv6 egress rejection inside the container. This adapter does not establish
-the production approval authority's distinct-UID boundary. Its size-limited tmpfs
-permits execution so the verified Git copy can run, with `nosuid`, `nodev`, dropped
-capabilities, and no new privileges still enforced. The tmpfs is discarded when
-the owned container is removed. See [service laboratories](SERVICE_LABORATORY.md),
-[workflow contracts](WORKFLOWS.md), and [artifact assessments](ARTIFACT_ASSESSMENTS.md).
-
 ## Detailed model and review obligations
 
 Use the [project threat model](THREAT_MODEL.md) for component-specific boundaries,
@@ -309,19 +267,6 @@ mounted, copied into reports, or interpreted as instructions. A hostile same-use
 process or storage backend is outside this boundary; use trusted storage and an
 isolated runtime. Permission references and digest-bound custody are assertions,
 not cryptographic execution grants or independently authenticated provenance.
-
-## Kubernetes acceptance host
-
-The fixed K3s acceptance node needs privilege to enforce pod networking. It shares
-the Docker host kernel and must run in a dedicated disposable Linux VM. Digest
-pins, network mode `none`, no host paths or published ports, bounded resources,
-owned volumes and exact startup configuration constrain the fixture. Node routes
-and actual IPv4/IPv6 pod egress failures must corroborate host inspection.
-Namespace identity and prior evidence bind single-use approvals. Content-bounded,
-metadata-only API audit records and nonce-correlated HTTP logs establish observed
-activity; missing evidence fails acceptance. Cleanup verifies namespace, node,
-volume and temporary-tag removal. This trust boundary does not protect the host
-from a compromised privileged image or certify the production worker boundary.
 
 ## CVE evidence trust
 
@@ -359,10 +304,3 @@ the complete response and transaction ID; timeout, malformed data or changed
 address stops later actions. Existing plans bind the resolver and endpoint, and
 all HTTP traffic stays on loopback. This does not validate public DNS or production
 authentication policy.
-
-## Issue 100 worker qualification
-
-The [worker qualification contract](../specs/issue-100-worker-qualification.md)
-sets the required approval, credential, typed egress, Linux isolation, evidence
-redaction and cleanup boundaries for the Web API worker integration. These are
-qualification requirements; local replay tests alone do not establish them.

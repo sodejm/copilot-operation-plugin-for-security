@@ -63,16 +63,10 @@ For a complete investigation, follow [Investigate possible malicious access](inv
 | Discuss or draft | A goal and any context you have | Record unknowns; do not invent scope, evidence, or approval. |
 | Inspect local evidence | Permission to process the supplied files | Use the relevant parser, protect secrets, and report missing evidence. Listed hosts are not authorized targets. |
 | Validate a contract | Required fields for that contract | Run its validator. Incomplete draft notes are not a valid Engagement or ActionPlan. |
-| Run a laboratory | The documented fixture and isolation prerequisites | Follow the lab’s readiness and approval requirements; do not substitute a live target. |
-| Execute against a live system | Supported capability, approved scope and exact plan, valid authorization, ready worker, budgets and stop/cleanup controls | Fail closed when any required check is missing. Drafting or routing never bypasses these checks. |
 
-Some capabilities only support offline evidence or local fixtures. For example,
-the API CLI inventories local files and supports synthetic replay; it rejects
-live replay until the shared CLI integrates approval, worker, and scope
-dependencies. The separate approved Python integration supports only the
-[documented bounded WebSocket text subset](BOUNDED_WEBSOCKET_REPLAY.md), not arbitrary
-protocols or a production-qualified deployment. Check each capability’s
-[playback and limitations](plugin-playbacks.md) before choosing an execution path.
+For locally installable skills and their exact evidence boundaries, see the
+[offline pack guide](skill-installation.md). The former worker and provider
+interfaces are covered by the [retirement record](decisions/0002-lab-engine-retirement.md).
 
 ## Continue when needed
 
@@ -83,7 +77,4 @@ protocols or a production-qualified deployment. Check each capability’s
 - [Troubleshooting](troubleshooting.md): environment and offline installation help.
 - [Contributor guide](contributing.md): development setup and full repository tests.
 
-Core CLI commands use the Python standard library. Contributor test dependencies
-are listed in `requirements.txt`; signed laboratory receipt verification requires
-the optional `laboratory` extra. Install these only when the chosen workflow needs
-them, using network access or prepared local packages.
+Core CLI commands use the Python standard library. Contributor dependencies are listed in `requirements.txt`.

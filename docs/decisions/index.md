@@ -10,3 +10,5 @@ Use short architecture decision records for durable choices that affect interfac
 
 - [0000: Architecture Decision Record Template](0000-template.md)
 - [0001: PARK Framework Adoption and Attribution](0001-park-adoption.md)
+
+- [0002. Lab-engine retirement and archive custody](0002-lab-engine-retirement.md)
