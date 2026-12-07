@@ -38,6 +38,16 @@
         "command": "python -m pytest -q tests/step_defs/test_portable_operator_workflow.py",
         "expected": "Playback checks pass and reject missing, unsafe, or inconsistent demo output."
       }
+    },
+    {
+      "action": "Keep aggregate-gate failure propagation coverage aligned with the retained coverage check.",
+      "paths": [
+        "tests/step_defs/test_repository_conformance.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/step_defs/test_repository_conformance.py",
+        "expected": "The aggregate gate propagates a failing retained check and still runs tests."
+      }
     }
   ],
   "acceptance": [
@@ -148,6 +158,18 @@
       ],
       "runner": "pytest",
       "test": "tests/step_defs/test_portable_operator_workflow.py::test_playback_acceptance_rejects_exit_zero_noop_runner"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Aggregate repository gate",
+      "given": "The retained coverage check fails.",
+      "when": "The aggregate gate runs.",
+      "then": "The gate fails and still runs its scenario suite.",
+      "paths": [
+        "tests/step_defs/test_repository_conformance.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_repository_conformance.py::test_propagate_a_failed_aggregate_check"
     }
   ],
   "pending": [
