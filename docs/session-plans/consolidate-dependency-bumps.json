@@ -91,7 +91,9 @@
       "when": "The prerequisite preflight runs.",
       "then": "It accepts and imports the declared dependencies; the existing test exercises a fixture and make check exercises the actual environment.",
       "paths": [
-        "requirements.txt"
+        "requirements.txt",
+        "scripts/agent/check_prerequisites.py",
+        "tests/test_check_prerequisites.py"
       ],
       "runner": "unittest",
       "test": "tests/test_check_prerequisites.py::PrerequisiteTests::test_prepared_environment_imports_every_declared_dependency"
@@ -99,14 +101,16 @@
     {
       "kind": "boundary",
       "entrypoint": "Contributor prerequisite preflight",
-      "given": "An installed pytest version reaches the exclusive upper bound.",
+      "given": "A cryptography version differs from the exact declared version.",
       "when": "The prerequisite preflight checks the declaration.",
-      "then": "The out-of-range version is rejected.",
+      "then": "The incompatible version is rejected.",
       "paths": [
-        "requirements.txt"
+        "requirements.txt",
+        "scripts/agent/check_prerequisites.py",
+        "tests/test_check_prerequisites.py"
       ],
       "runner": "unittest",
-      "test": "tests/test_check_prerequisites.py::PrerequisiteTests::test_exclusive_upper_bound_is_enforced"
+      "test": "tests/test_check_prerequisites.py::PrerequisiteTests::test_exact_version_is_enforced"
     },
     {
       "kind": "success",
