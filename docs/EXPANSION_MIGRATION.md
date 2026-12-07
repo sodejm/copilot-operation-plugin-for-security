@@ -114,6 +114,14 @@ unsupported formats return limitations rather than successful assessments.
 
 ## Reports and readiness
 
+Use `python3 -m cops report artifact` with a capability selector to create a
+`cops.assessment-report/v1` from supplied offline artifacts. Pass the local JSON
+file with `--input` or use `--input -` for standard input. Provide `--as-of`,
+`--report-id`, `--engagement-id`, `--scenario-id`, `--result-id`, and
+`--target` to record the source context and scope. Use `--exclude-target`
+once per excluded target. The command reads only the supplied data and records
+its coverage as imported evidence.
+
 `python -m cops report export --format sarif|junit|pr-markdown` exports review
 artifacts. The portable gate now requires offline conformance to the bundled,
 hash-pinned official SARIF 2.1.0 schema and the GitHub-supported subset checks;

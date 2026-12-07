@@ -131,6 +131,34 @@ def test_installed_artifact_workflows(
     assert set(coverage["evidence_records"]) == {item["sha256"] for item in assessed["evidence"]}
 
 
+@pytest.mark.parametrize(
+    ("skill_name", "capability", "filename"),
+    [
+        ("cloud-posture-workbench", "cloud_configuration", "cloud-configuration.json"),
+        ("supply-chain-cicd-workbench", "supply_chain", "supply-chain.json"),
+        ("tls-crypto-workbench", "transport_identity", "transport-identity.json"),
+    ],
+)
+def test_repository_artifact_report_matches_installed_report(
+    installed, tmp_path, skill_name, capability, filename
+):
+    skill = installed / f"cops-{skill_name}"
+    path = tmp_path / "supplied input.json"
+    path.write_bytes((skill / "assets" / "examples" / filename).read_bytes())
+    args = (capability, "--input", str(path), "--as-of", AS_OF, *REPORT_ARGS)
+    expected = _run(skill, tmp_path, "report", *args).stdout
+    command = [sys.executable, "-m", "cops", "report", "artifact", *args]
+    result = subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True, timeout=10)
+    assert result.stdout == expected
+    assert not result.stderr
+
+    path.write_text("{", encoding="utf-8")
+    result = subprocess.run(command, cwd=ROOT, check=False, capture_output=True, text=True, timeout=10)
+    assert result.returncode == 2
+    assert not result.stdout
+    assert json.loads(result.stderr) == {"error": "invalid_input_json"}
+
+
 def test_credential_history_never_echoes_values(installed, tmp_path):
     skill = installed / "cops-secrets-remediation-workbench"
     example = (skill / "assets" / "examples" / "credential-history.json").read_text()

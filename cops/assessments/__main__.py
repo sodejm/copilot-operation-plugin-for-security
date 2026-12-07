@@ -37,6 +37,19 @@ def add_assessment_arguments(command: argparse.ArgumentParser) -> None:
     command.add_argument("--max-total-bytes", type=int, default=4_194_304)
 
 
+def add_report_arguments(command: argparse.ArgumentParser) -> None:
+    """Require explicit provenance and scope for an offline report."""
+    command.add_argument("capability", choices=sorted(CAPABILITIES))
+    command.add_argument("--input", required=True, help="JSON file, or - for standard input")
+    command.add_argument("--as-of", required=True, help="canonical RFC 3339 assessment timestamp")
+    command.add_argument("--report-id", required=True)
+    command.add_argument("--engagement-id", required=True)
+    command.add_argument("--scenario-id", required=True)
+    command.add_argument("--result-id", required=True)
+    command.add_argument("--target", required=True)
+    command.add_argument("--exclude-target", action="append", default=[])
+
+
 def _read_bounded(path: str) -> bytes:
     if path == "-":
         raw = sys.stdin.buffer.read(CLI_MAX_INPUT_BYTES + 1)
@@ -89,6 +102,37 @@ def command_assess(args: argparse.Namespace) -> int:
             max_artifacts=args.max_artifacts,
             max_artifact_bytes=args.max_artifact_bytes,
             max_total_bytes=args.max_total_bytes,
+        )
+    except ArtifactAssessmentError as exc:
+        print(json.dumps({"error": exc.code}, sort_keys=True), file=sys.stderr)
+        return 2
+    except OSError:
+        print(json.dumps({"error": "input_read_error"}, sort_keys=True), file=sys.stderr)
+        return 2
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0
+
+
+def command_report(args: argparse.Namespace) -> int:
+    from .reporting import to_assessment_report
+
+    try:
+        assessment = assess(
+            args.capability,
+            _load_artifacts(args.input),
+            as_of=args.as_of,
+            engagement_id=args.engagement_id,
+            scenario_id=args.scenario_id,
+            result_id=args.result_id,
+        )
+        report = to_assessment_report(
+            assessment,
+            report_id=args.report_id,
+            engagement_id=args.engagement_id,
+            scenario_id=args.scenario_id,
+            result_id=args.result_id,
+            target=args.target,
+            excluded_targets=args.exclude_target,
         )
     except ArtifactAssessmentError as exc:
         print(json.dumps({"error": exc.code}, sort_keys=True), file=sys.stderr)
