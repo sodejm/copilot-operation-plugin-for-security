@@ -63,9 +63,13 @@ class PolicyTests(unittest.TestCase):
                         json.dumps(rules).encode(),
                         json.dumps(detail).encode(),
                     ],
-                ):
+                ) as api:
                     if allowed:
                         GATE.require_draft_protection(ROOT, url, config)
+                        self.assertEqual(
+                            api.call_args_list[0].args[0][-1],
+                            "repos/sodejm/cops/rules/branches/main",
+                        )
                     else:
                         with self.assertRaises(GATE.GateError):
                             GATE.require_draft_protection(ROOT, url, config)
