@@ -277,7 +277,5 @@
       "test": "tests/step_defs/test_specialist_workflow_handoff_steps.py::test_orchestrating_a_successful_triad_specialist_handoff_workflow"
     }
   ],
-  "pending": [
-    "Complete repository validation and hosted checks, then merge and close superseded dependency PRs."
-  ]
+  "pending": []
 }
