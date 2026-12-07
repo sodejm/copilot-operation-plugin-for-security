@@ -61,10 +61,18 @@ def test_installed_web_api_does_not_ship_live_replay(tmp_path: Path) -> None:
     installed = tmp_path / "installed/vendor"
     shutil.copytree(WEB_API_VENDOR, installed, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     result = subprocess.run(
-        [sys.executable, "-I", "-c",
-         "import importlib.util, sys; sys.path.insert(0, sys.argv[1]); "
-         "assert importlib.util.find_spec('cops.web_api.replay') is None", str(installed)],
-        cwd=tmp_path, check=True, capture_output=True, text=True,
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            "import importlib.util, sys; sys.path.insert(0, sys.argv[1]); "
+            "assert importlib.util.find_spec('cops.web_api.replay') is None",
+            str(installed),
+        ],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
     )
     assert result.stdout == result.stderr == ""
 
