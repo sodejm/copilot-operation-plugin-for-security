@@ -12,7 +12,8 @@
         "scripts/agent/check.py",
         ".github/workflows/repository-contract.yml",
         "tests/test_check_offline_pack.py",
-        "docs/contributing.md"
+        "docs/contributing.md",
+        "tests/test_local_push_gate.py"
       ],
       "verify": {
         "command": "python -m pytest -q tests/test_check_offline_pack.py",
@@ -52,6 +53,19 @@
       ],
       "runner": "pytest",
       "test": "tests/test_check_offline_pack.py::test_main_fails_when_either_group_fails"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "repository contract workflow",
+      "given": "The shared offline test runner and three-platform smoke matrix are configured",
+      "when": "The required workflow evaluates each combination of prerequisite outcomes",
+      "then": "The gate passes only when the offline runner and all portability jobs succeed.",
+      "paths": [
+        ".github/workflows/repository-contract.yml",
+        "tests/test_local_push_gate.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_review_workflow_requires_the_offline_pack_on_every_platform"
     }
   ],
   "pending": []

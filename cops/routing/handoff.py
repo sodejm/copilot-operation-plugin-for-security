@@ -49,6 +49,22 @@ class MaterialPlanModifiedError(AuthorizationExpansionError):
 _SKILL_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
+_PACKAGE_SKILLS = {
+    ("cops-compliance-auditor", "governance-evidence-workbench", "compliance-posture-workbench"): (
+        "governance-compliance"
+    ),
+    ("cops-cloud-posture-specialist", "artifact-security-workbench", "cloud-posture-workbench"): (
+        "vulnerability-management"
+    ),
+    ("cops-supply-chain-specialist", "artifact-security-workbench", "supply-chain-cicd-workbench"): (
+        "vulnerability-management"
+    ),
+    ("cops-tls-crypto-specialist", "artifact-security-workbench", "tls-crypto-workbench"): (
+        "vulnerability-management"
+    ),
+}
+
+
 def _resolve_workflow_target(
     target: Any,
     specialist_id: str,
@@ -87,12 +103,9 @@ def _resolve_workflow_target(
 
     skills_root = root / ".agents" / "skills"
     skills_boundary = skills_root.resolve()
-    if (
-        specialist_id == "cops-compliance-auditor"
-        and profile.primary_plugin == "governance-evidence-workbench"
-        and skill_id == "compliance-posture-workbench"
-    ):
-        skills_root = root / "plugins" / "governance-compliance" / profile.primary_plugin / "skills"
+    category = _PACKAGE_SKILLS.get((specialist_id, profile.primary_plugin, skill_id))
+    if category is not None:
+        skills_root = root / "plugins" / category / profile.primary_plugin / "skills"
         skills_boundary = skills_root
     skill_file = skills_root / skill_id / "SKILL.md"
     if not skill_file.resolve().is_relative_to(skills_boundary) or not skill_file.is_file():

@@ -177,11 +177,9 @@ EXPECTED_PLAYBACK_FIELDS: dict[str, dict[tuple[str, ...], object]] = {
 
 CORRECTION_PACKAGES = {
     "governance-evidence-workbench",
-    "cloud-posture-workbench",
-    "supply-chain-cicd-workbench",
+    "artifact-security-workbench",
     "secrets-remediation-workbench",
     "network-segmentation-workbench",
-    "tls-crypto-workbench",
 }
 for _package in CORRECTION_PACKAGES:
     EXPECTED_PLAYBACK_FIELDS[_package] = {

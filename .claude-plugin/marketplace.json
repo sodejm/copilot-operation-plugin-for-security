@@ -120,16 +120,10 @@
       "source": "./plugins/governance-compliance/governance-evidence-workbench"
     },
     {
-      "name": "cloud-posture-workbench",
-      "description": "Review exported cloud configuration and rendered workloads for IAM, storage, RBAC and workload policy weaknesses.",
+      "name": "artifact-security-workbench",
+      "description": "Assess supplied cloud configuration, software supply-chain and CI/CD records, and transport identity evidence offline.",
       "version": "0.1.0",
-      "source": "./plugins/vulnerability-management/cloud-posture-workbench"
-    },
-    {
-      "name": "supply-chain-cicd-workbench",
-      "description": "Inspect dependency, SBOM and CI evidence for vulnerable packages, unsafe permissions and registry resolution risks.",
-      "version": "0.1.0",
-      "source": "./plugins/vulnerability-management/supply-chain-cicd-workbench"
+      "source": "./plugins/vulnerability-management/artifact-security-workbench"
     },
     {
       "name": "secrets-remediation-workbench",
@@ -142,12 +136,6 @@
       "description": "Compare firewall and workload policy intent with supplied local flow, DNS and reachability evidence.",
       "version": "0.1.0",
       "source": "./plugins/vulnerability-management/network-segmentation-workbench"
-    },
-    {
-      "name": "tls-crypto-workbench",
-      "description": "Review supplied local TLS, mTLS and JWT/JWKS evidence without network requests or credential use.",
-      "version": "0.1.0",
-      "source": "./plugins/vulnerability-management/tls-crypto-workbench"
     },
     {
       "name": "web-api-assessment-workbench",

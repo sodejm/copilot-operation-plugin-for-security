@@ -104,16 +104,22 @@ def plugin_records(root: Path = ROOT) -> list[PluginRecord]:
     return records
 
 
+_RETIRED_ARTIFACT_PACKAGES = {
+    "cloud-posture-workbench": ("artifact-security-workbench", "cloud_configuration"),
+    "supply-chain-cicd-workbench": ("artifact-security-workbench", "supply_chain"),
+    "tls-crypto-workbench": ("artifact-security-workbench", "transport_identity"),
+    "compliance-posture-workbench": ("governance-evidence-workbench", "compliance_evidence"),
+}
+
+
 def find_plugin(plugin_id: str, root: Path = ROOT) -> PluginRecord:
     records = plugin_records(root)
     for record in records:
         if record.id == plugin_id:
             return record
-    if plugin_id == "compliance-posture-workbench":
-        raise CatalogError(
-            "plugin 'compliance-posture-workbench' moved to 'governance-evidence-workbench'; "
-            "the compliance_evidence selector is unchanged"
-        )
+    if plugin_id in _RETIRED_ARTIFACT_PACKAGES:
+        replacement, selector = _RETIRED_ARTIFACT_PACKAGES[plugin_id]
+        raise CatalogError(f"plugin {plugin_id!r} moved to {replacement!r}; the {selector} selector is unchanged")
     choices = ", ".join(record.id for record in records)
     raise CatalogError(f"unknown plugin {plugin_id!r}; choose one of: {choices}")
 

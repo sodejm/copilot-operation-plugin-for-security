@@ -2,9 +2,10 @@
 
 This is the historical record for the expansion release. Its lab commands and evidence paths refer to the archived source at `9193b9fd`. For current interfaces and verification, see the [retirement decision](decisions/0002-lab-engine-retirement.md) and the [offline pack guide](skill-installation.md).
 
-This expansion preserves existing plugin IDs and adds six experimental packages,
-six specialist profiles, and the existing API workbench. The catalog contains 25
-packages, 27 specialist profiles, and 37 canonical scenarios. No production
+The expansion preserved existing plugin IDs and added six experimental packages,
+six specialist profiles, and the existing API workbench. After the Phase 1
+consolidations, the current catalog contains 23 packages, 27 specialist
+profiles, and 37 canonical scenarios. No production
 integration receives `live-validated` status from fixture or laboratory results.
 
 ## Routing clients
@@ -170,7 +171,7 @@ New `certificate_chain` and `jwt_verification` artifacts use the optional pinned
 `crypto` extra and explicit local trust. Reports add `verification_results` with
 accepted, rejected or unknown outcomes. A rejection is a local observation,
 not a remote vulnerability. Missing dependencies or trust remain unknown.
-See the [typed contract](../plugins/vulnerability-management/tls-crypto-workbench/docs/CRYPTO_INPUTS.md).
+See the [typed contract](../plugins/vulnerability-management/artifact-security-workbench/docs/CRYPTO_INPUTS.md).
 
 ## Credential pattern coverage
 
@@ -253,3 +254,16 @@ skill root. To upgrade in place, back up and move the existing managed skill
 before reinstalling. The installer refuses to overwrite conflicting content.
 
 Existing handoff records retain their original implementation paths and digests. For a handoff accepted before consolidation whose review is still pending, create and accept a new proposal to bind the review to the current skill bytes.
+
+## Phase 1 Artifact Security Workbench
+
+Use `artifact-security-workbench` in package references and marketplace installs
+that previously named the standalone Cloud Posture, Supply Chain or TLS
+workbench. The package retains the `cloud_configuration`, `supply_chain` and
+`transport_identity` assessment selectors. Codex and OpenCode retain their
+existing skill IDs. Assessments and reports continue to consume local evidence
+and preserve their existing schemas.
+
+Run `python3 -m cops demo artifact-security-workbench` for the combined offline
+correction cases. For specialist reviews accepted before consolidation, start a
+new handoff to bind the review to the current implementation and digest.

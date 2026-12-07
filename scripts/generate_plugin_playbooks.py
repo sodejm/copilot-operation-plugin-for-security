@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 SCHEMA_VERSION = "cops.plugin-playbook/v1"
-EXPECTED_PLUGIN_COUNT = 25
+EXPECTED_PLUGIN_COUNT = 23
 PLAYBOOK_RELATIVE = PurePosixPath("playbooks/offline-assessment.json")
 WALKTHROUGH_RELATIVE = PurePosixPath("walkthroughs/offline-assessment.md")
 DOC_BLOCK_START = "<!-- BEGIN COPS GENERATED OFFLINE ASSESSMENT LINKS -->"

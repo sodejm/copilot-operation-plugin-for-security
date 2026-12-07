@@ -71,7 +71,7 @@ def test_historical_engagement_demo_is_inert_repeatable_json(tmp_path):
 def test_capability_matrix_keeps_manifest_maturity_without_schema_changes():
     registry = build_capability_registry(ROOT)
     matrix = generate_capability_matrix_markdown(registry, ROOT)
-    assert registry["summary"]["by_mode"] == {"planned": 66, "import": 23, "laboratory": 0, "live-validated": 0}
+    assert registry["summary"]["by_mode"] == {"planned": 66, "import": 21, "laboratory": 0, "live-validated": 0}
     plugins = json.loads((ROOT / "catalog/plugins.json").read_text())["plugins"]
     for plugin in plugins:
         package = json.loads((ROOT / plugin["path"] / "package.json").read_text())
