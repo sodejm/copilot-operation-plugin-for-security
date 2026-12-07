@@ -72,9 +72,7 @@ def sentinel_package(context):
 
 @when("I classify a reference URL that embeds an authoritative hostname")
 def classify_embedded_authoritative_hostname(context):
-    context["reference"] = _reference_record(
-        "https://untrusted.example/path?next=learn.microsoft.com"
-    )
+    context["reference"] = _reference_record("https://untrusted.example/path?next=learn.microsoft.com")
 
 
 @then("the reference is classified as a vendor framework")
@@ -111,9 +109,7 @@ def render_injection(context, hunt_id, tmp_path):
     parameters["workspace_id"] = "00000000-0000-4000-8000-000000000001 | take 1"
     path = tmp_path / "unsafe-parameters.json"
     path.write_text(json.dumps(parameters), encoding="utf-8")
-    context["result"] = cli(
-        "render", hunt_id, "--surface", "sentinel_analytics", "--params", path
-    )
+    context["result"] = cli("render", hunt_id, "--surface", "sentinel_analytics", "--params", path)
 
 
 @then("rendering fails closed as a content validation error")

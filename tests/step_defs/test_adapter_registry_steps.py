@@ -32,11 +32,7 @@ def then_check_assembled_cmd(context, datatable):
     assert context["cmd"] == datatable[0]
 
 
-@when(
-    parsers.parse(
-        'attempting to assemble tool "{tool}" and action "{action}" with parameter "{param}" as "{value}"'
-    )
-)
+@when(parsers.parse('attempting to assemble tool "{tool}" and action "{action}" with parameter "{param}" as "{value}"'))
 def when_attempt_assemble_invalid(context, tool, action, param, value):
     adapter = context["registry"].get_adapter(tool)
     try:
@@ -51,11 +47,7 @@ def then_check_injection_error(context):
     assert isinstance(context["error"], AdapterInjectionError)
 
 
-@when(
-    parsers.parse(
-        'assembling the Git revisions command with maximum count "{max_count:d}" and head "{head}"'
-    )
-)
+@when(parsers.parse('assembling the Git revisions command with maximum count "{max_count:d}" and head "{head}"'))
 def when_assemble_git_revisions(context, max_count, head):
     adapter = context["registry"].get_adapter("git")
     context["cmd"] = adapter.assemble_command("revisions", {"max_count": max_count, "head": head})

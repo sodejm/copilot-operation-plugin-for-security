@@ -90,8 +90,7 @@ def write_qualification_docs(tmp_path, monkeypatch):
         "## Record and promote\n"
     )
     (tmp_path / "docs/plugin-verification.md").write_text(
-        "[Verify](https://github.com/sodejm/cops/"
-        "blob/main/plugins/testing/one-plugin/docs/VERIFICATION.md)\n"
+        "[Verify](https://github.com/sodejm/cops/blob/main/plugins/testing/one-plugin/docs/VERIFICATION.md)\n"
     )
     badge = '<span class="badge badge-experimental">Experimental</span>'
     table = f"| `one-plugin` | {badge} |\n"
