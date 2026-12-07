@@ -57,7 +57,7 @@ def test_web_api_vendored_runtime_manifest_matches_files() -> None:
     _runtime_manifest(WEB_API_VENDOR)
 
 
-def test_installed_web_api_live_replay_fails_before_approval(tmp_path: Path) -> None:
+def test_installed_web_api_omits_retired_replay(tmp_path: Path) -> None:
     installed = tmp_path / "installed/vendor"
     shutil.copytree(WEB_API_VENDOR, installed, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     subprocess.run(
@@ -66,25 +66,15 @@ def test_installed_web_api_live_replay_fails_before_approval(tmp_path: Path) -> 
             "-I",
             "-c",
             """
+from importlib.util import find_spec
+from pathlib import Path
 import sys
+
 sys.path.insert(0, sys.argv[1])
-from cops.web_api.replay import execute_authorized_replay_session
+from cops.web_api import importer
 
-class ApprovalTrap:
-    def __getattr__(self, name):
-        raise AssertionError("approval was accessed: " + name)
-
-for plan in (object(), {"operations": [{"action": "legacy-live-replay"}]}):
-    try:
-        execute_authorized_replay_session(
-            requests=[], sessions=[], allowed_destinations=[], scope_guard=None,
-            budget=None, action_plan=plan, authorization_id="approval",
-            approval_control=ApprovalTrap(), worker_identity="unavailable",
-        )
-    except ImportError as error:
-        assert "qualified isolated worker" in str(error)
-    else:
-        raise AssertionError("live replay did not fail closed")
+assert Path(importer.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve())
+assert find_spec("cops.web_api.replay") is None
 """,
             str(installed),
         ],
@@ -130,7 +120,16 @@ def test_portable_export_preserves_expansion_assets_and_runs_installed_demo(
     dataset = b'{"cases":[{"id":"offline-preview"}]}\n'
     dataset_digest = hashlib.sha256(dataset).hexdigest()
     assets: dict[str, str | bytes] = {
-        "examples/openapi.json": '{"openapi":"3.0.0","paths":{}}\n',
+        "examples/openapi.json": json.dumps(
+            {
+                "openapi": "3.0.0",
+                "info": {"title": "Installed fixture", "version": "1"},
+                "servers": [{"url": "https://api.example.test"}],
+                "paths": {"/health": {"get": {"responses": {"200": {"description": "ok"}}}}},
+            },
+            sort_keys=True,
+        )
+        + "\n",
         "playbooks/offline-preview.md": "# Offline preview\n\nRun the package demo.\n",
         "walkthroughs/installed-package.md": "# Installed package\n\nNo source checkout is required.\n",
         "datasets/cases.json": dataset,
@@ -154,75 +153,26 @@ def test_portable_export_preserves_expansion_assets_and_runs_installed_demo(
     _write(
         package / "scripts/demo.py",
         '''#!/usr/bin/env python3
-"""Run an offline replay using only this installed package."""
+"""Import a saved API inventory using only this installed package."""
 
 import json
 from pathlib import Path
 import sys
 
-
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT / "vendor"))
 
-import cops
-from cops.web_api.importer import import_openapi
-from cops.web_api.models import ReplayBudget, ReplayRequest
-from cops.web_api.replay import (
-    OfflineSyntheticReplayer, build_replay_action_plan,
-    execute_authorized_replay_session, execute_replay_session,
-)
+from cops.web_api import importer
 
-
-inventory = import_openapi(
-    {
-        "openapi": "3.0.0",
-        "info": {"title": "Installed fixture", "version": "1"},
-        "servers": [{"url": "https://api.example.test"}],
-        "paths": {"/health": {"get": {"responses": {"200": {"description": "ok"}}}}},
-    }
-)
-replayer = OfflineSyntheticReplayer()
-report = execute_replay_session(
-    [ReplayRequest("request-1", inventory.endpoints[0].endpoint_id, "GET", "https://api.example.test/health")],
-    ["api.example.test"],
-    budget=ReplayBudget(max_requests=1),
-    replayer=replayer,
-    session_id="installed-demo",
-)
-request = ReplayRequest("request-1", inventory.endpoints[0].endpoint_id, "GET", "https://api.example.test/health")
-plan = build_replay_action_plan(
-    plan_id="plan-installed", engagement_id="eng-installed", scenario_id="scen-installed",
-    specialist_id="web-api-assessment-workbench", requests=[request],
-    allowed_destinations=["api.example.test"], created_at="2026-10-27T00:00:00Z",
-)
-assert "envelope" in plan.approved_snapshot()["operations"][0]["arguments"]
-
-class ApprovalTrap:
-    def __getattr__(self, name):
-        raise AssertionError("approval control was accessed: " + name)
-
-for candidate in (plan, {"operations": [{"action": "legacy-live-replay"}]}):
-    try:
-        execute_authorized_replay_session(
-            requests=[request], sessions=[], allowed_destinations=["api.example.test"],
-            scope_guard=None, budget=ReplayBudget(), action_plan=candidate,
-            authorization_id="legacy-or-current", approval_control=ApprovalTrap(),
-            worker_identity="unavailable",
-        )
-    except ImportError as error:
-        assert "qualified isolated worker" in str(error)
-    else:
-        raise AssertionError("installed live replay did not fail closed")
+inventory = importer.import_openapi(PACKAGE_ROOT / "examples/openapi.json")
 print(
     json.dumps(
         {
             "status": "passed",
-            "runtime_root": str(Path(cops.__file__).resolve()),
-            "endpoint_count": len(inventory.endpoints),
-            "total_successful": report.total_successful,
-            "synthetic_requests": len(replayer.requests_sent),
-            "network_requests": 0,
-            "live_worker_unavailable": True,
+            "importer": str(Path(importer.__file__).resolve()),
+            "operations": [[entry.method, entry.path] for entry in inventory.endpoints],
+            "target_hosts": inventory.target_hosts,
+            "credentials_redacted": inventory.credentials_redacted,
         },
         sort_keys=True,
     )
@@ -269,11 +219,9 @@ print(
     )
     result = json.loads(completed.stdout)
     assert result == {
-        "endpoint_count": 1,
-        "network_requests": 0,
-        "live_worker_unavailable": True,
-        "runtime_root": str((destination / "vendor/cops/__init__.py").resolve()),
+        "credentials_redacted": True,
+        "importer": str((destination / "vendor/cops/web_api/importer.py").resolve()),
+        "operations": [["GET", "/health"]],
         "status": "passed",
-        "synthetic_requests": 1,
-        "total_successful": 1,
+        "target_hosts": ["api.example.test"],
     }

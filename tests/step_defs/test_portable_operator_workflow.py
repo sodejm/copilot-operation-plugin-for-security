@@ -168,14 +168,10 @@ EXPECTED_PLAYBACK_FIELDS: dict[str, dict[tuple[str, ...], object]] = {
     },
     "web-api-assessment-workbench": {
         ("status",): "passed",
-        ("mode",): "offline",
+        ("mode",): "offline-inventory",
         ("network_requests",): 0,
         ("inventory", "credentials_redacted"): True,
         ("inventory", "endpoints_count"): 4,
-        ("replay_summary", "total_dispatched"): 4,
-        ("replay_summary", "total_successful"): 4,
-        ("replay_summary", "total_failed"): 0,
-        ("replay_summary", "destination_violations"): 0,
     },
 }
 
@@ -273,6 +269,8 @@ def _assert_playback_semantics(plugin_id: str, result: subprocess.CompletedProce
     elif plugin_id == "patch-security-review":
         candidate_id = payload["malicious"]["candidates"][0]["id"]
         assert payload["malicious"]["validated_findings"][0]["candidate_id"] == candidate_id
+    elif plugin_id == "web-api-assessment-workbench":
+        assert "replay_summary" not in payload
     elif plugin_id == "telemetry-proof-pack":
         assert {item["scenario"]: item["actual_health"] for item in payload["scenarios"]} == {
             "cribl-splunk-route": "healthy",
@@ -414,6 +412,30 @@ def exported_demos_succeed(context):
         expected_plugin_ids={record.id for record in context["records"]},
         require_public_command=False,
     )
+
+
+def test_exported_web_api_demo_reports_offline_inventory(tmp_path):
+    plugin_id = "web-api-assessment-workbench"
+    record = next(record for record in plugin_records(ROOT) if record.id == plugin_id)
+    destination = tmp_path / record.path
+    export_portable_package(ROOT / record.path, destination)
+    command, timeout = validate_declared_command(record.package["demo"], record, tmp_path)
+    results = [
+        subprocess.run(
+            [command[0], "-I", *command[1:]],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=timeout + 5,
+        )
+        for _ in range(2)
+    ]
+    _assert_all_playback_results(
+        {plugin_id: results},
+        expected_plugin_ids={plugin_id},
+        require_public_command=False,
+    )
+    assert _json_documents(results[0].stdout) == _json_documents(results[1].stdout)
 
 
 @pytest.mark.parametrize("stdout", ["", "playback passed\n"])
