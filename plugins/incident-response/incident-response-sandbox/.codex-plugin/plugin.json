@@ -13,8 +13,8 @@
     "capabilities": ["Read", "Write"],
     "defaultPrompt": ["Plan and rehearse an incident action against my synthetic local sandbox fixture."]
   },
-  "repository": "https://github.com/sodejm/copilot-operation-plugin-for-security",
-  "homepage": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "repository": "https://github.com/sodejm/cops",
+  "homepage": "https://github.com/sodejm/cops",
   "license": "PolyForm-Noncommercial-1.0.0",
   "keywords": ["cybersecurity", "incident-response", "sandbox", "offline"]
 }

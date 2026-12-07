@@ -25,8 +25,8 @@ The core CLI requires Python 3.14 or newer. Use an existing checkout, or clone
 with Git and network access:
 
 ```bash
-git clone https://github.com/sodejm/copilot-operation-plugin-for-security.git
-cd copilot-operation-plugin-for-security
+git clone https://github.com/sodejm/cops.git
+cd cops
 ```
 
 Route a goal, then inspect the recommended plugin:

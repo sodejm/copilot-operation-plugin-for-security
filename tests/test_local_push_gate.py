@@ -43,10 +43,12 @@ class PolicyTests(unittest.TestCase):
         config = json.loads((ROOT / "tools/push_gate/draft-ruleset.json").read_text())
         rule = config["rules"][0]
         effective = [dict(rule, ruleset_id=42), {"type": "pull_request"}]
-        remote = "git@github.com:sodejm/copilot-operation-plugin-for-security.git"
+        remote = "git@github.com:sodejm/cops.git"
         ruleset = dict(config, bypass_actors=[])
         for url, rules, detail, allowed in (
             (remote, effective, ruleset, True),
+            ("git@github.com:sodejm/cops", effective, ruleset, True),
+            ("https://github.com/sodejm/cops", effective, ruleset, True),
             (remote, [effective[0]], ruleset, False),
             (remote, effective, dict(ruleset, bypass_actors=[{"actor_id": 1}]), False),
             (remote, effective, dict(ruleset, enforcement="evaluate"), False),

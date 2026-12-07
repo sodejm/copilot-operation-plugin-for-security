@@ -4,10 +4,10 @@
 
 This local completion unit addresses the preserved E05.01 draft and a reproduced
 authorization-assessment regression. It does **not** close issue
-[#100](https://github.com/sodejm/copilot-operation-plugin-for-security/issues/100),
+[#100](https://github.com/sodejm/cops/issues/100),
 implement live WebSocket replay, qualify isolation or change production providers.
 The parent remains
-[#66](https://github.com/sodejm/copilot-operation-plugin-for-security/issues/66).
+[#66](https://github.com/sodejm/cops/issues/66).
 
 Fresh implementation base: `6848fd97a7620fae74566c0afb3d50ff35fb911d`.
 The original draft remains on `codex/e05-01-web-api-inventory-request-replay` at

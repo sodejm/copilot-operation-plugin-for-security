@@ -42,4 +42,4 @@ is no automatic registration or publication step in this repository.
 For working on COPS itself, root `AGENTS.md`, `CLAUDE.md`, and
 `.github/copilot-instructions.md` provide contributor guidance. Generated
 `.claude/skills/` entries are contributor workflows, separate from product skills.
-See [compatibility](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/docs/COMPATIBILITY.md).
+See [compatibility](https://github.com/sodejm/cops/blob/main/docs/COMPATIBILITY.md).

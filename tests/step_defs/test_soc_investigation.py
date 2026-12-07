@@ -100,7 +100,7 @@ def fake_vendor(path, support="supported"):
                 "skills": ["skills/canonical/SKILL.md"],
                 "source_state": "committed",
                 "base_commit": "a" * 40,
-                "upstream": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+                "upstream": "https://github.com/sodejm/cops",
                 "source_subdirectory": "sentinel-hunt-workbench",
                 "policy": "Exact upstream bytes. Update from source; never patch vendored flows.",
             }
@@ -620,14 +620,21 @@ def test_vendor_rejects_noncanonical_origin_without_replacing_snapshot(tmp_path,
 @pytest.mark.parametrize(
     "origin",
     [
-        "https://github.com/sodejm/copilot-operation-plugin-for-security",
-        "https://github.com/sodejm/copilot-operation-plugin-for-security.git",
-        "git@github.com:sodejm/copilot-operation-plugin-for-security.git",
-        "ssh://git@github.com/sodejm/copilot-operation-plugin-for-security.git",
-        "https://github.com/sodejm/copilot-operations-plugin-for-security",
-        "https://github.com/sodejm/copilot-operations-plugin-for-security.git",
-        "git@github.com:sodejm/copilot-operations-plugin-for-security.git",
-        "ssh://git@github.com/sodejm/copilot-operations-plugin-for-security.git",
+        'https://github.com/sodejm/cops',
+        'https://github.com/sodejm/cops.git',
+        'git@github.com:sodejm/cops',
+        'git@github.com:sodejm/cops.git',
+        'ssh://git@github.com/sodejm/cops.git',
+        'https://github.com/sodejm/copilot-operation-plugin-for-security',
+        'https://github.com/sodejm/copilot-operation-plugin-for-security.git',
+        'git@github.com:sodejm/copilot-operation-plugin-for-security',
+        'git@github.com:sodejm/copilot-operation-plugin-for-security.git',
+        'ssh://git@github.com/sodejm/copilot-operation-plugin-for-security.git',
+        'https://github.com/sodejm/copilot-operations-plugin-for-security',
+        'https://github.com/sodejm/copilot-operations-plugin-for-security.git',
+        'git@github.com:sodejm/copilot-operations-plugin-for-security',
+        'git@github.com:sodejm/copilot-operations-plugin-for-security.git',
+        'ssh://git@github.com/sodejm/copilot-operations-plugin-for-security.git',
     ],
 )
 def test_vendor_accepts_documented_canonical_origin_forms(tmp_path, origin):
@@ -637,7 +644,7 @@ def test_vendor_accepts_documented_canonical_origin_forms(tmp_path, origin):
     )
     assert sync(source, package)["status"] == "verified"
     lock = json.loads((package / "vendor-lock.json").read_text())
-    assert lock["upstream"] == "https://github.com/sodejm/copilot-operation-plugin-for-security"
+    assert lock["upstream"] == "https://github.com/sodejm/cops"
 
 
 def test_vendor_accepts_canonical_package_below_repository_root(tmp_path):

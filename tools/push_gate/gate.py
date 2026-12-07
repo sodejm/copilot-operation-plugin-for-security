@@ -257,9 +257,11 @@ def push_profiles(updates):
 
 def require_draft_protection(root, remote_url, config):
     """Verify effective, app-bound merge checks before deferring local suites."""
-    repo = "sodejm/copilot-operation-plugin-for-security"
+    repo = "sodejm/cops"
     if remote_url not in {
+        f"git@github.com:{repo}",
         f"git@github.com:{repo}.git",
+        f"https://github.com/{repo}",
         f"https://github.com/{repo}.git",
     }:
         raise GateError("Draft publication requires the canonical COPS remote")

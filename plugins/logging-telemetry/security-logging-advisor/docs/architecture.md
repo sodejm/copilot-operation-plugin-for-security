@@ -45,8 +45,8 @@ graph TD
 ### Manifests & Discovery Metadata
 
 - **[plugin.json](../plugin.json)**: The core manifest defining the plugin identity, associated agents, capabilities, modular skills mapping, and file paths to executable scripts.
-- **[GitHub marketplace index](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/.github/plugin/marketplace.json)**: Repository marketplace metadata; host registry acceptance requires separate verification.
-- **[Claude marketplace index](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/.claude-plugin/marketplace.json)**: Configuration manifest supporting registration and discovery inside Claude-compatible plugin tools.
+- **[GitHub marketplace index](https://github.com/sodejm/cops/blob/main/.github/plugin/marketplace.json)**: Repository marketplace metadata; host registry acceptance requires separate verification.
+- **[Claude marketplace index](https://github.com/sodejm/cops/blob/main/.claude-plugin/marketplace.json)**: Configuration manifest supporting registration and discovery inside Claude-compatible plugin tools.
 
 ### Agents & Skills Orchestration
 
@@ -109,5 +109,5 @@ This section documents the configuration variables, core regular expressions, an
 1. **`read_json(path, errors)`**: Parses each manifest. The validator checks the portable `plugin.json` against the v1.0.0 schema identifier and required identity keys. From the source repository it also checks Codex and Claude manifest identity and Codex interface metadata.
 2. **`check_skill(path)`**: Checks each `SKILL.md` frontmatter block for the required `name` and `description` keys.
 
-For the contributor foundation, see [COPS architecture](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/ARCHITECTURE.md).
+For the contributor foundation, see [COPS architecture](https://github.com/sodejm/cops/blob/main/ARCHITECTURE.md).
 Local validation does not certify host integration; see [installation](INSTALL.md).

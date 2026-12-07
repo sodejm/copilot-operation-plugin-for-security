@@ -19,7 +19,7 @@ from .paths import (
 ADAPTER_SCHEMA = "huntwb.adapter-manifest/v1"
 GENERATOR_VERSION = "1.0.0"
 PACKAGE_VERSION = "1.0.0"
-REPOSITORY_URL = "https://github.com/sodejm/copilot-operation-plugin-for-security"
+REPOSITORY_URL = "https://github.com/sodejm/cops"
 EXPECTED_SKILLS = (
     "adapt-sentinel-hunt",
     "author-sentinel-kql",

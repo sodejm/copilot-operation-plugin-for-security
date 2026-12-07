@@ -1,6 +1,6 @@
 # Execution gate audit for provider assessment
 
-This audit covers the repository contracts for closed issues [#82–#87](https://github.com/sodejm/copilot-operation-plugin-for-security/issues/82) and the [#90 provider laboratory](https://github.com/sodejm/copilot-operation-plugin-for-security/issues/90). It is source and local test evidence for the gateway emulator phase. It does not establish that a particular production worker, authority service, gateway, or cloud account has been deployed securely.
+This audit covers the repository contracts for closed issues [#82–#87](https://github.com/sodejm/cops/issues/82) and the [#90 provider laboratory](https://github.com/sodejm/cops/issues/90). It is source and local test evidence for the gateway emulator phase. It does not establish that a particular production worker, authority service, gateway, or cloud account has been deployed securely.
 
 | Gate | Repository evidence reviewed | Deployment evidence still required |
 | --- | --- | --- |

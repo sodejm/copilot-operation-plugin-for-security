@@ -88,7 +88,7 @@ python3 -m cops generate --check
 python3 -m cops check security-logging-advisor
 ```
 
-See [Maintainers](docs/MAINTAINERS.md) for package-specific release guidelines. For repository-wide contribution standards, see [`docs/ADDING_A_PLUGIN.md`](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/docs/ADDING_A_PLUGIN.md).
+See [Maintainers](docs/MAINTAINERS.md) for package-specific release guidelines. For repository-wide contribution standards, see [`docs/ADDING_A_PLUGIN.md`](https://github.com/sodejm/cops/blob/main/docs/ADDING_A_PLUGIN.md).
 
 ---
 
