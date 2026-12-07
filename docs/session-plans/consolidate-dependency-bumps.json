@@ -1,0 +1,73 @@
+{
+  "stage": "implementation",
+  "request": "Consolidate the three open dependency updates and merge after verification.",
+  "scope": "Update pytest-bdd minimum and both pinned CodeQL action steps; retain pytest upper bound and existing security controls.",
+  "setup": "From repository root install contributor test dependencies and run make check.",
+  "constraints": "Preserve the existing pytest upper bound and pin both CodeQL steps to the same 4.39.5 commit. Do not bypass hosted checks. Hosted CodeQL execution and cross-platform checks are verified after the branch is pushed; local configuration tests do not prove hosted execution.",
+  "steps": [
+    {
+      "action": "Apply the three dependency updates and document the threat-model rationale.",
+      "paths": [
+        "requirements.txt",
+        ".github/workflows/codeql.yml",
+        "CONTRIBUTING.md",
+        "docs/THREAT_MODEL.md"
+      ],
+      "verify": {
+        "command": "make check",
+        "expected": "The repository validation suite succeeds."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "Contributor prerequisite preflight",
+      "given": "Declared test dependencies are installed in a supported environment.",
+      "when": "The prerequisite preflight runs.",
+      "then": "It accepts and imports the declared dependencies; the existing test exercises a fixture and make check exercises the actual environment.",
+      "paths": [
+        "requirements.txt"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_check_prerequisites.py::PrerequisiteTests::test_prepared_environment_imports_every_declared_dependency"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Contributor prerequisite preflight",
+      "given": "An installed pytest version reaches the exclusive upper bound.",
+      "when": "The prerequisite preflight checks the declaration.",
+      "then": "The out-of-range version is rejected.",
+      "paths": [
+        "requirements.txt"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_check_prerequisites.py::PrerequisiteTests::test_exclusive_upper_bound_is_enforced"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "CodeQL workflow configuration",
+      "given": "The updated workflow retains Python and Actions analysis.",
+      "when": "The existing configuration test inspects both jobs.",
+      "then": "Both jobs initialize and analyze the intended language with security-extended queries.",
+      "paths": [
+        ".github/workflows/codeql.yml"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_codeql_configuration.py::test_extended_analysis_covers_python_and_actions"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "CodeQL Python workflow configuration",
+      "given": "The Python job includes custom query regression tests.",
+      "when": "The existing configuration test inspects its steps.",
+      "then": "Fixture tests run after initialization and before analysis.",
+      "paths": [
+        ".github/workflows/codeql.yml"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_codeql_configuration.py::test_ci_runs_fixture_regressions_with_initialized_cli_before_analysis"
+    }
+  ],
+  "pending": []
+}
