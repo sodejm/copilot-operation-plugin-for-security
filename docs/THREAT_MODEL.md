@@ -94,6 +94,7 @@ private payloads and real identifiers must never be copied into this document.
 | Local asset context and service attack notice registry → bounded offline matcher → applicability report | Asset claims and notice content remain untrusted. Exact allowlists and prerequisite evidence produce conservative classifications, not vulnerability or exploitability findings. The matcher performs no network access or input-directed execution. |
 | Authorized local exposure bundle → intake and evaluator → private report | A bundle can contain asset, owner, subscription, and vulnerability details. The installed skill resolves the package locally and writes a new report in a private operator-selected directory; explicit stdout is limited to synthetic or sanitized data. Intake validation does not establish source completeness or exploitability. |
 | Caller-supplied engagement, plan, run, finding, and evidence records → offline assessment report → operator | All records and free text are untrusted. Contract and semantic checks constrain scope, provenance, evidence links, and coverage claims; hashes establish internal integrity, not source authenticity or authorized execution. Reports can still disclose identifiers or repeat false source assertions. |
+| Caller-selected JSON file or stdin → offline artifact report → stdout | The repository CLI, portable package, and installed launcher read bounded JSON with the caller's filesystem permissions. Caller-supplied record IDs, included and excluded targets, and evidence digests can appear in stdout. Validation checks consistency and preserves imported coverage limits. Source identity, scope authorization, and deployed state require independent evidence. Direct sensitive output to a private destination. |
 | Operator-supplied reproduction plan and local artifacts → offline preflight → private report | Plan fields, HTTPS source URIs, acquisition receipts, artifact bytes, version claims, and lab references are untrusted declarations. Descriptor-relative, no-follow reads and bounded streaming hashes check local consistency; they do not authenticate sources, authorize execution, or bind bytes after preflight. The report is a local metadata result, not lab evidence. |
 
 ### Native offline skill pack
@@ -111,10 +112,11 @@ subsets for mixed IR and AD workflows. IR review checks a saved plan's hash and
 expiry without executing or issuing approvals; AD inventory rejects path queries.
 Saved threat-intelligence claims do not trigger provider calls. Sentinel and SOC
 facets disclose shared evaluators, and evidence hashes establish consistency,
-not independent corroboration or source authenticity. Public CLI and MCP routes
-select fixed runnable workflows; user text cannot select modules, commands or
-arbitrary evidence paths. Native qualification proves discovery and local
-help/demo execution for the measured host versions, not live-provider behavior.
+not independent corroboration or source authenticity. The CLI and MCP workflow
+routers select from fixed runnable workflows and their declared evidence paths.
+The explicit artifact report command accepts the operator-selected input described
+above. Native qualification measures discovery and local help/demo execution on
+the tested host versions.
 
 ### Discovery live execution boundary
 
@@ -866,7 +868,9 @@ include private keys, expand parsing work, or manipulate time and client identit
 The registered verifier bounds bytes, chains and key sets; rejects ambiguous keys
 and unsupported algorithms; requires explicit trust and assessment time; and uses
 a pinned cryptographic library. Client certificates also require an explicit
-fingerprint allowlist. Results expose fingerprints and fixed codes only.
+fingerprint allowlist. The verifier returns derived fingerprints and fixed
+status and reason codes. The adapted report also includes supplied artifact IDs
+and evidence digests.
 Caller-supplied trust and clocks are not authenticated, and local acceptance does
 not establish revocation status or deployed behavior. No token-controlled URL,
 issuer discovery, AIA or revocation endpoint is fetched. Correction tests and

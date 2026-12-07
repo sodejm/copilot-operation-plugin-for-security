@@ -121,7 +121,9 @@ file with `--input` or use `--input -` for standard input. Provide `--as-of`,
 `--report-id`, `--engagement-id`, `--scenario-id`, `--result-id`, and
 `--target` to record the source context and scope. Use `--exclude-target`
 once per excluded target. The command reads only the supplied data and records
-its coverage as imported evidence.
+its coverage as imported evidence. The JSON report goes to standard output
+and can contain the supplied record IDs, targets, exclusions, and evidence
+digests. Direct sensitive reports to a private destination.
 
 `python -m cops report export --format sarif|junit|pr-markdown` exports review
 artifacts. The portable gate now requires offline conformance to the bundled,
