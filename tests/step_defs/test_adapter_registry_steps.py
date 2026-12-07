@@ -1,5 +1,7 @@
 """BDD step definitions for tool adapter registry scenarios."""
 
+import json
+
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
@@ -12,16 +14,26 @@ scenarios("../../specs/features/tool_adapter_registry.feature")
 
 
 @pytest.fixture
-def context(monkeypatch):
-    # Built-in execution definitions require Linux's descriptor-bound launch
-    # support.  These platform-independent scenarios exercise command assembly.
-    monkeypatch.setattr("cops.adapters.registry.sys.platform", "linux")
-    return {}
+def context(tmp_path):
+    # These assembly-only examples use synthetic definitions, not the retired
+    # production execution adapters.
+    definitions = [
+        {"tool": "echo", "actions": {"print_status": {"parameters": {
+            "message": {"type": "string", "required": True}
+        }}}},
+        {"tool": "nmap", "actions": {"port_scan": {"parameters": {
+            "target": {"type": "ip", "required": True},
+            "ports": {"type": "string", "flag": "-p", "required": True},
+        }}}},
+    ]
+    for definition in definitions:
+        (tmp_path / f"{definition['tool']}.json").write_text(json.dumps(definition), encoding="utf-8")
+    return {"definitions_path": tmp_path}
 
 
 @given("the tool adapter registry is loaded")
 def given_registry_loaded(context):
-    context["registry"] = ToolAdapterRegistry()
+    context["registry"] = ToolAdapterRegistry(definitions_path=context["definitions_path"])
 
 
 @when(

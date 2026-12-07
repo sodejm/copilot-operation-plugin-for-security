@@ -1,7 +1,7 @@
 {
   "stage": "implementation",
   "request": "Consolidate the three open dependency updates and merge after verification.",
-  "scope": "Update pytest-bdd minimum and both pinned CodeQL action steps; retain pytest upper bound and existing security controls.",
+  "scope": "Update pytest-bdd minimum and both pinned CodeQL action steps; retain pytest upper bound and existing security controls. Repair pre-existing adapter and CodeQL configuration test failures exposed by the push gate.",
   "setup": "From repository root install contributor test dependencies and run make check.",
   "constraints": "Preserve the existing pytest upper bound and pin both CodeQL steps to the same 4.39.5 commit. Do not bypass hosted checks. Hosted CodeQL execution and cross-platform checks are verified after the branch is pushed; local configuration tests do not prove hosted execution.",
   "steps": [
@@ -16,6 +16,17 @@
       "verify": {
         "command": "make check",
         "expected": "The repository validation suite succeeds."
+      }
+    },
+    {
+      "action": "Repair stale test assumptions from retired runtime definitions while retaining command assembly, injection rejection and production CodeQL coverage checks.",
+      "paths": [
+        "tests/step_defs/test_adapter_registry_steps.py",
+        "tests/test_codeql_configuration.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/step_defs/test_adapter_registry_steps.py tests/test_codeql_configuration.py",
+        "expected": "All adapter scenarios and CodeQL configuration tests pass."
       }
     }
   ],
@@ -67,6 +78,42 @@
       ],
       "runner": "pytest",
       "test": "tests/test_codeql_configuration.py::test_ci_runs_fixture_regressions_with_initialized_cli_before_analysis"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Adapter registry BDD scenarios",
+      "given": "Synthetic adapter definitions are loaded from a temporary directory.",
+      "when": "The valid command scenarios assemble argument vectors.",
+      "then": "The expected commands and typed arguments are produced.",
+      "paths": [
+        "tests/step_defs/test_adapter_registry_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_adapter_registry_steps.py::test_assembling_a_valid_command_using_a_registered_tool_adapter"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Adapter registry BDD scenarios",
+      "given": "A synthetic adapter receives a shell metacharacter.",
+      "when": "Its command is assembled.",
+      "then": "An adapter injection error is raised.",
+      "paths": [
+        "tests/step_defs/test_adapter_registry_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_adapter_registry_steps.py::test_rejecting_command_with_shell_injection_characters"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "CodeQL Python configuration test",
+      "given": "The retired execution runtime is absent and the retained evidence reader is present.",
+      "when": "The test checks coverage and fixture exclusions.",
+      "then": "Production source remains in scope and each fixture references a real query and expected result.",
+      "paths": [
+        "tests/test_codeql_configuration.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_codeql_configuration.py::test_python_analysis_includes_guard_and_excludes_only_inert_fixtures"
     }
   ],
   "pending": []
