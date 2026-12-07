@@ -204,7 +204,7 @@ If an administrative change, refactor, or typo fix requires an exemption, provid
 7. **Evidence Bundle Validation** (`scripts/agent/bundle_evidence.py --check`): Ensures evidence receipts adhere to schema constraints.
 8. **Host Marketplace Synchronization** (`python3 -m cops generate --check`): Verifies that `.github/`, `.claude-plugin/`, and `.agents/` marketplace files match `catalog/plugins.json`.
 9. **ATT&CK Coverage Check** (`python3 -m cops coverage --check`): Validates MITRE ATT&CK matrix mappings.
-10. **Retained Offline Tests**: Runs the named pytest selections in [the baseline script](../scripts/agent/check.py) for offline evidence workflows, installation, historical readers, and rejection of retired execution. It does not run unrestricted pytest discovery.
+10. **Retained Offline Tests**: Runs the [named pytest selections shared with CI](../scripts/agent/check_offline_pack.py) for offline evidence workflows, installation, historical readers, and rejection of retired execution. It does not run unrestricted pytest discovery.
 11. **Built-Wheel Smoke**: Builds the wheel, installs it outside the checkout, and checks CLI help and offline diagnostics, Codex and OpenCode skill layouts, representative local review and report export, and rejection of retired execution.
 12. **Git Diff Check**: Confirms no trailing whitespace or corrupt line endings exist.
 
