@@ -126,6 +126,42 @@ Do not claim a check passed unless it ran in the current checkout. Separate:
 - Security-relevant changes require threat and abuse-case consideration plus
   evidence proportionate to risk.
 
+### Post-quantum cryptography
+
+- Identify applicable public-key operations under COPS control, including key
+  establishment and artifact signing where used. Review post-quantum support
+  during dependency maintenance and when changing a cryptographic boundary.
+- Adopt [standardized post-quantum mechanisms][nist-pqc] once the protocol,
+  maintained implementations, supported environments, and supported peers or
+  verifiers can interoperate. Use supported protocol-defined hybrid modes where
+  appropriate. Use maintained implementations and protocol APIs. Avoid custom
+  primitives and algorithm composition.
+- For a migration, add unit tests for expected operation, rejection, and any
+  explicitly configured fallback. Also test negotiation or verification against
+  the affected supported environments and peers. If support is incomplete, record
+  the current mechanism, compatibility blocker, owner and next review date.
+  Make any temporary fallback explicit and prevent silent downgrade.
+
+[nist-pqc]: https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved/
+
+## Dependency maintenance and compatibility
+
+- At least monthly, review direct and transitive dependencies across runtime,
+  build, testing, CI, and project tooling. Check manifests, constraints, lockfiles,
+  and pinned tools where present. Use Dependabot proposals and manually review
+  dependencies outside its coverage. Triage security advisories as they arrive
+  and prioritize their fixes outside the monthly cycle.
+- Review upstream release notes, resolve dependencies from a clean environment,
+  and update manifests, constraints, and lockfiles together where applicable.
+  Target the latest stable releases that support the affected Python versions,
+  operating systems, and plugin hosts. Install and test the resolved dependencies
+  across the affected support matrix.
+- Fix API, configuration, and behavior regressions in the upgrade change. Add
+  regression unit tests that reproduce each break and pass with the fix. Run
+  `make check` and any affected compatibility or integration checks before merge.
+  Keep the last compatible version when an upgrade remains blocked and record
+  the reason, owner and next review date.
+
 ## Documentation
 
 This is non-negotiable - Update affected user, contributor, architecture, operations, and security docs in

@@ -22,6 +22,23 @@ from internal or enterprise use. Scanner and plugin validation runtime code uses
 Python's standard library; test dependencies are separate. Add regression tests
 for behavioral changes and run `make check` before handoff.
 
+## Post-quantum cryptography
+
+Adopt standardized post-quantum cryptography for applicable public-key operations
+under COPS control as soon as maintained implementations support the protocol,
+supported environments, and interoperating parties. Use standardized mechanisms
+for key establishment and digital signatures, including protocol-defined hybrid
+modes where supported and appropriate. Prohibit silent downgrade. Document any
+temporary classical fallback with its compatibility reason and review date.
+
+## Dependency maintenance
+
+Review advisories as they arrive and review all dependencies at least monthly.
+Apply the latest stable updates compatible with supported environments and
+validate compatibility in clean environments. Fix breaking changes in the same
+update and cover the fix with regression unit tests. Run the repository checks
+before merging and document deferred upgrades with an owner and review date.
+
 ## Security logging
 
 Never commit or emit matched credentials, secret-bearing endpoints, or raw PII.
