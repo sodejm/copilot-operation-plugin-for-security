@@ -67,7 +67,7 @@ def test_python_analysis_includes_guard_and_excludes_only_inert_fixtures() -> No
     excluded = re.findall(r"(?m)^  - (.+)$", _block(config, "paths-ignore", 0))
     assert excluded == [str(FIXTURES.relative_to(ROOT))]
     assert not re.search(r"(?m)^paths:", config), "Production analysis must retain the full source tree"
-    assert (ROOT / "cops/evidence/export_policy.py").is_file()
+    assert (ROOT / "cops/stored_evidence/reader.py").is_file()
     for case in ("bad", "good"):
         fixture = FIXTURES / case
         assert (fixture / "test.py").is_file()

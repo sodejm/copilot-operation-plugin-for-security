@@ -156,9 +156,9 @@ EXPECTED_PLAYBACK_FIELDS: dict[str, dict[tuple[str, ...], object]] = {
     "offensive-engagement-workbench": {
         ("mode",): "historical-inspection",
         ("network_requests",): 0,
-        ("execution_supported",): False,
         ("included_target_count",): 2,
         ("excluded_target_count",): 2,
+        ("execution_supported",): False,
         ("status",): "passed",
     },
     "exploit-validation-workbench": {

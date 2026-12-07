@@ -97,7 +97,7 @@ def execute_complete_workflow(triad_ctx, task):
         task_description=task,
         planner_id="secops-bdd",
         specialist_id="cops-pentest-specialist",
-        workflow_skill_id="network-active-discovery",
+        workflow_skill_id="network-passive-discovery",
         capability_id="cops-pentest-specialist",
         evidence_envelopes=evidence,
         findings=findings,
@@ -195,9 +195,9 @@ def setup_accepted_handoff_with_contradictions(triad_ctx):
         task_description="Telemetry inspection",
         sender_id="secops-bdd",
         specialist_id="cops-pentest-specialist",
-        workflow_skill_id="network-active-discovery",
+        workflow_skill_id="network-passive-discovery",
         capability_id="cops-pentest-specialist",
-        required_capabilities=["reconnaissance", "port scan"],
+        required_capabilities=["network-passive-discovery"],
     )
     accept_specialist_handoff(handoff, "cops-pentest-specialist")
     triad_ctx["handoff"] = handoff
@@ -235,9 +235,9 @@ def setup_handoff_in_review(triad_ctx):
         task_description="Target validation",
         sender_id="secops-bdd",
         specialist_id="cops-pentest-specialist",
-        workflow_skill_id="network-active-discovery",
+        workflow_skill_id="network-passive-discovery",
         capability_id="cops-pentest-specialist",
-        required_capabilities=["reconnaissance", "port scan"],
+        required_capabilities=["network-passive-discovery"],
     )
     accept_specialist_handoff(handoff, "cops-pentest-specialist")
     review_with_skeptic(

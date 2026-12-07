@@ -98,9 +98,9 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task_description="Perform authorized network reconnaissance against 10.100.1.10",
             sender_id="secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
-            required_capabilities=["reconnaissance", "port scan"],
+            required_capabilities=["network-passive-discovery"],
         )
         self.assertEqual(handoff.status, "proposed")
         self.assertEqual(handoff.approval_status, "approved")
@@ -114,7 +114,7 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
         self.assertEqual(len(accepted.transition_log), 2)
         self.assertEqual(
             accepted.task["workflow_target"]["implementation"],
-            ".agents/skills/network-active-discovery/SKILL.md",
+            ".agents/skills/network-passive-discovery/SKILL.md",
         )
         self.assertTrue(accepted.task["workflow_target"]["implementation_digest"].startswith("sha256:"))
         validate_contract(accepted.to_dict(), "specialist_handoff")
@@ -177,8 +177,8 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
         for skill_id, capability_id in (
             ("unknown-workflow", "cops-pentest-specialist"),
             ("authorized-attack-surface-planning", "cops-pentest-specialist"),
-            ("network-active-discovery", "unregistered-specialist"),
-            ("network-active-discovery", "cops-threat-hunter"),
+            ("network-passive-discovery", "unregistered-specialist"),
+            ("network-passive-discovery", "cops-threat-hunter"),
         ):
             with self.subTest(skill_id=skill_id, capability_id=capability_id):
                 handoff = propose_specialist_handoff(
@@ -202,7 +202,7 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
                 "Review discovery plan",
                 "secops-lead",
                 specialist_id="cops-pentest-specialist",
-                workflow_skill_id="../network-active-discovery",
+                workflow_skill_id="../network-passive-discovery",
                 capability_id="cops-pentest-specialist",
             )
 
@@ -213,7 +213,7 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             "Review discovery plan",
             "secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
         )
         accept_specialist_handoff(handoff, "cops-pentest-specialist")
@@ -254,9 +254,9 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            skill_path = root / ".agents/skills/network-active-discovery/SKILL.md"
+            skill_path = root / ".agents/skills/network-passive-discovery/SKILL.md"
             skill_path.parent.mkdir(parents=True)
-            content = (ROOT / ".agents/skills/network-active-discovery/SKILL.md").read_text(encoding="utf-8")
+            content = (ROOT / ".agents/skills/network-passive-discovery/SKILL.md").read_text(encoding="utf-8")
             for extra_name in ("name: another-skill", "name : another-skill"):
                 with self.subTest(extra_name=extra_name):
                     handoff = propose_specialist_handoff(
@@ -265,14 +265,14 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
                         "Review discovery plan",
                         "secops-lead",
                         specialist_id="cops-pentest-specialist",
-                        workflow_skill_id="network-active-discovery",
+                        workflow_skill_id="network-passive-discovery",
                         capability_id="cops-pentest-specialist",
                         registry_path=registry_path,
                     )
                     skill_path.write_text(
                         content.replace(
-                            "name: network-active-discovery\n",
-                            f"name: network-active-discovery\n{extra_name}\n",
+                            "name: network-passive-discovery\n",
+                            f"name: network-passive-discovery\n{extra_name}\n",
                             1,
                         ),
                         encoding="utf-8",
@@ -288,13 +288,13 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             "Review discovery plan",
             "secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
         )
         accept_specialist_handoff(handoff, "cops-pentest-specialist")
         review_with_skeptic(handoff, "cops-threat-hunter")
         handoff.task["workflow_target"] = _resolve_workflow_target(
-            {"skill_id": "network-infrastructure-services", "capability_id": "cops-pentest-specialist"},
+            {"skill_id": "web-api-inventory-and-replay", "capability_id": "cops-pentest-specialist"},
             "cops-pentest-specialist",
         )
         with self.assertRaises(ContractError):
@@ -328,16 +328,16 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
                     ),
                     encoding="utf-8",
                 )
-                skill_path = root / ".agents/skills/network-active-discovery/SKILL.md"
+                skill_path = root / ".agents/skills/network-passive-discovery/SKILL.md"
                 skill_path.parent.mkdir(parents=True)
-                skill_path.write_bytes((ROOT / ".agents/skills/network-active-discovery/SKILL.md").read_bytes())
+                skill_path.write_bytes((ROOT / ".agents/skills/network-passive-discovery/SKILL.md").read_bytes())
                 handoff = propose_specialist_handoff(
                     self.engagement,
                     self.action_plan,
                     "Review discovery plan",
                     "secops-lead",
                     specialist_id="cops-pentest-specialist",
-                    workflow_skill_id="network-active-discovery",
+                    workflow_skill_id="network-passive-discovery",
                     capability_id="cops-pentest-specialist",
                     registry_path=registry_path,
                 )
@@ -364,7 +364,7 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             "Review discovery plan",
             "secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
         )
         accept_specialist_handoff(handoff, "cops-pentest-specialist")
@@ -398,9 +398,9 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task_description="Inspect host reachability",
             sender_id="secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
-            required_capabilities=["reconnaissance"],
+            required_capabilities=["network-passive-discovery"],
         )
         accept_specialist_handoff(handoff, "cops-pentest-specialist")
 
@@ -425,9 +425,9 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task_description="Verify host services",
             sender_id="secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
-            required_capabilities=["reconnaissance"],
+            required_capabilities=["network-passive-discovery"],
         )
         accept_specialist_handoff(handoff, "cops-pentest-specialist")
 
@@ -448,9 +448,9 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task_description="Perform scanning",
             sender_id="secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
-            required_capabilities=["reconnaissance"],
+            required_capabilities=["network-passive-discovery"],
         )
         accept_specialist_handoff(handoff, "cops-pentest-specialist")
         review_with_skeptic(handoff, "cops-threat-hunter")
@@ -474,9 +474,9 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task_description="Perform scanning",
             sender_id="secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
-            required_capabilities=["reconnaissance"],
+            required_capabilities=["network-passive-discovery"],
         )
         accept_specialist_handoff(handoff, "cops-pentest-specialist")
         review_with_skeptic(handoff, "cops-threat-hunter")
@@ -500,9 +500,9 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task_description="Perform scanning",
             sender_id="secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
-            required_capabilities=["reconnaissance"],
+            required_capabilities=["network-passive-discovery"],
         )
         accept_specialist_handoff(handoff, "cops-pentest-specialist")
         review_with_skeptic(handoff, "cops-threat-hunter")
@@ -527,9 +527,9 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task_description="Perform scanning",
             sender_id="secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
-            required_capabilities=["reconnaissance"],
+            required_capabilities=["network-passive-discovery"],
         )
         accept_specialist_handoff(handoff, "cops-pentest-specialist")
         review_with_skeptic(handoff, "cops-threat-hunter")
@@ -554,7 +554,7 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task_description="Run discovery and port scan against approved target",
             planner_id="secops-lead",
             specialist_id="cops-pentest-specialist",
-            workflow_skill_id="network-active-discovery",
+            workflow_skill_id="network-passive-discovery",
             capability_id="cops-pentest-specialist",
             evidence_envelopes=evidence,
             findings=findings,
@@ -575,9 +575,9 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task="Execute reconnaissance",
             planner="secops-lead",
             specialist="cops-pentest-specialist",
-            workflow_skill="network-active-discovery",
+            workflow_skill="network-passive-discovery",
             capability="cops-pentest-specialist",
-            capabilities="reconnaissance,port scan",
+            capabilities="network-passive-discovery",
             output=None,
             json=True,
         )
@@ -664,7 +664,7 @@ class TestSpecialistWorkflowHandoff(unittest.TestCase):
             task="End to end workflow test",
             planner="secops-lead",
             specialist="cops-pentest-specialist",
-            workflow_skill="network-active-discovery",
+            workflow_skill="network-passive-discovery",
             capability="cops-pentest-specialist",
             output=None,
             json=True,
