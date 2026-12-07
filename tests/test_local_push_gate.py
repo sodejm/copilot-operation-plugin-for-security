@@ -188,7 +188,7 @@ class PolicyTests(unittest.TestCase):
             del os.environ["TRIVY_SKIP_FILES"]
             del os.environ["SEMGREP_RULES"]
 
-    def test_cops_coverage_excludes_removed_authorization_source_copies(self):
+    def test_cops_coverage_excludes_temporary_source_copies(self):
         commands = []
         with (
             mock.patch.object(sys, "argv", ["checks.py", "cops", "base", "head"]),
@@ -204,7 +204,9 @@ class PolicyTests(unittest.TestCase):
             command for command in commands if command[1:4] == ("-m", "coverage", "run")
         ]
         self.assertEqual(len(coverage_runs), 1)
-        self.assertIn("--omit=*/cops-auth-source-*/*", coverage_runs[0])
+        self.assertIn(
+            "--omit=*/cops-auth-source-*/*,*/pytest-of-*/pytest-*/*", coverage_runs[0]
+        )
         self.assertIn((coverage_runs[0][0], "-m", "coverage", "report"), commands)
 
 

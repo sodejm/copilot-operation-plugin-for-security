@@ -982,3 +982,12 @@ end-to-end multi-client dispatch, timing adherence and independent human review
 remain unverified. Owner: repository maintainer. Reassess on Squad upgrades,
 permission changes, hosted workflow activation or new state backends. See
 [Squad workflow](SQUAD.md) for operation and recovery.
+
+### Dependency update review: pytest-bdd and CodeQL
+
+The pytest-bdd minimum increase to 9.0.1 affects contributor testing, and the
+CodeQL action update to 4.39.5 retains full commit SHA pins in both analysis
+jobs. These changes add no new trust boundary or data flow; dependency supply
+chain and CI execution risks remain covered by the existing dependency and
+release provenance cases. Validate the test suite and hosted CodeQL jobs at
+the updated commit; independent human threat-model validation remains pending.

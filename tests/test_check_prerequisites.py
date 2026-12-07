@@ -90,6 +90,16 @@ class PrerequisiteTests(unittest.TestCase):
                 if not accepted:
                     self.assertIn(f"pytest: installed {installed}, requires <9.2", self.output.getvalue())
 
+    def test_exact_version_is_enforced(self):
+        (self.root / "requirements.txt").write_text("cryptography==50.0.2\n", encoding="utf-8")
+        for installed, accepted in (("50.0.2", True), ("50.0.2.post1", False), ("51.0.1", False)):
+            with self.subTest(installed=installed):
+                self.output = StringIO()
+                result, _ = self.verify({"cryptography": installed})
+                self.assertEqual(result, accepted)
+                if not accepted:
+                    self.assertIn("requires ==50.0.2", self.output.getvalue())
+
     def test_broken_import_is_a_prerequisite_failure(self):
         result, _ = self.verify(import_error=ImportError("broken test dependency"))
         self.assertFalse(result)

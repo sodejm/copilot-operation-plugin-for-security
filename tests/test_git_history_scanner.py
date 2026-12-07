@@ -5,7 +5,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -348,25 +347,8 @@ def test_nested_git_metadata_symlink_is_rejected_before_git_reads_it(tmp_path: P
         scan_git_history(repository, expected_git_sha256=GIT_SHA256)
 
 
-def test_package_entrypoint_scans_explicit_root_without_secret_output(tmp_path: Path) -> None:
-    repository = _repository(tmp_path)
-    _commit(repository, "fixture.txt", SYNTHETIC_SECRET + "\n", "fixture")
+def test_retired_package_scanner_entrypoint_is_not_shipped() -> None:
     script = (
         Path(__file__).parents[1] / "plugins/identity-access/secrets-remediation-workbench/scripts/scan_git_history.py"
     )
-
-    completed = subprocess.run(
-        [sys.executable, str(script), "--root", str(repository), "--git-sha256", GIT_SHA256],
-        cwd=Path(__file__).parents[1],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-
-    assert completed.returncode == 0, completed.stderr
-    artifact = json.loads(completed.stdout)
-    assert artifact["content"]["assessment_status"] == "exposure_observed"
-    assert completed.stderr == ""
-    assert SYNTHETIC_SECRET not in completed.stdout
-    assert SYNTHETIC_SECRET not in completed.stderr
+    assert not script.exists()

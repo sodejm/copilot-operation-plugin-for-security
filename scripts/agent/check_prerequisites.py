@@ -11,12 +11,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIREMENT = re.compile(
-    r"([A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*)(?:\s*>=\s*(\d+(?:\.\d+)*)(?:\s*,\s*<\s*(\d+(?:\.\d+)*))?)?"
+    r"([A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*)(?:(?:\s*>=\s*(\d+(?:\.\d+)*)(?:\s*,\s*<\s*(\d+(?:\.\d+)*))?)|(?:\s*==\s*(\d+(?:\.\d+)*)))?"
 )
 RELEASE = re.compile(r"(\d+(?:\.\d+)*)(?:\.post\d+)?")
 
 
-def read_requirements(path: Path) -> list[tuple[str, str | None, str | None]]:
+def read_requirements(path: Path) -> list[tuple[str, str | None, str | None, str | None]]:
     requirements = []
     seen = set()
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -25,15 +25,15 @@ def read_requirements(path: Path) -> list[tuple[str, str | None, str | None]]:
             continue
         match = REQUIREMENT.fullmatch(declaration)
         if not match:
-            raise ValueError(f"requirements.txt:{number}: expected a name or name>=version[,<version]")
-        name, minimum, maximum = match.groups()
+            raise ValueError(f"requirements.txt:{number}: expected a name, exact version, or version range")
+        name, minimum, maximum, exact = match.groups()
         name = name.lower().replace("_", "-")
         if name in seen:
             raise ValueError(f"requirements.txt:{number}: duplicate dependency {name}")
         seen.add(name)
         if minimum and maximum and release_tuple(minimum) >= release_tuple(maximum):
             raise ValueError(f"requirements.txt:{number}: minimum must be less than exclusive upper bound")
-        requirements.append((name, minimum, maximum))
+        requirements.append((name, minimum, maximum, exact))
     if not requirements:
         raise ValueError("requirements.txt: no test dependencies declared")
     return requirements
@@ -61,7 +61,7 @@ def check_prerequisites(root: Path = ROOT) -> bool:
             requirements = read_requirements(root / "requirements.txt")
         except (OSError, UnicodeError, ValueError) as error:
             errors.append(f"cannot read test requirements: {error}")
-    for name, minimum, maximum in requirements:
+    for name, minimum, maximum, exact in requirements:
         try:
             installed = version(name)
         except PackageNotFoundError:
@@ -71,6 +71,9 @@ def check_prerequisites(root: Path = ROOT) -> bool:
             installed_release = release_tuple(installed)
         except ValueError:
             errors.append(f"{name}: installed {installed}, expected a stable numeric release")
+            continue
+        if exact and installed != exact:
+            errors.append(f"{name}: installed {installed}, requires =={exact}")
             continue
         if minimum and installed_release < release_tuple(minimum):
             errors.append(f"{name}: installed {installed}, requires >={minimum}")

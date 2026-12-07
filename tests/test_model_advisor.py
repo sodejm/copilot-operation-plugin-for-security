@@ -215,15 +215,15 @@ def test_input_not_mutated():
     assert value == before
 
 
-def test_invalid_catalog_does_not_reach_authorization(tmp_path, monkeypatch, capsys):
+def test_invalid_catalog_does_not_reach_advisory_routing(tmp_path, monkeypatch, capsys):
     path = tmp_path / "bad.json"
     path.write_text("{}")
 
-    def unauthorized_call(**kwargs):
-        pytest.fail("invalid catalog reached authorization")
+    def unexpected_routing(*args, **kwargs):
+        pytest.fail("invalid catalog reached advisory routing")
 
-    monkeypatch.setattr(cli, "ensure_authorization", unauthorized_call)
-    assert cli.main(["route", "exploit a binary", "--critical", "--authorize", "--model-catalog", str(path)]) == 2
+    monkeypatch.setattr(cli, "route_request", unexpected_routing)
+    assert cli.main(["route", "Review security", "--model-catalog", str(path)]) == 2
     assert "Model advice error:" in capsys.readouterr().err
 
 

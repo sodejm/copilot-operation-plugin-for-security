@@ -160,7 +160,7 @@ def failing_gate(context, monkeypatch):
 
     def fake_run(command, cwd=gate.ROOT):
         context["commands"].append(command)
-        return command[-3:] != ["-m", "cops", "check"]
+        return command[-4:] != ["-m", "cops", "coverage", "--check"]
 
     monkeypatch.setattr(gate, "run", fake_run)
     monkeypatch.setattr(gate, "validate_python", lambda: True)
