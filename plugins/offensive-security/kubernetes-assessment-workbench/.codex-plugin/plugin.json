@@ -13,8 +13,8 @@
     "capabilities": ["Read"],
     "defaultPrompt": ["Reconcile my approved Kubernetes context with a sanitized local observation and report scope and identity uncertainty."]
   },
-  "repository": "https://github.com/sodejm/copilot-operation-plugin-for-security",
-  "homepage": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "repository": "https://github.com/sodejm/cops",
+  "homepage": "https://github.com/sodejm/cops",
   "license": "PolyForm-Noncommercial-1.0.0",
   "keywords": ["cybersecurity", "offensive-security", "kubernetes", "offline-assessment"]
 }

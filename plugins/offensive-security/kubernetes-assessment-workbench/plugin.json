@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Reconcile an approved Kubernetes context with a sanitized local observation without cluster access.",
   "author": {"name": "Justin Soderberg", "url": "https://github.com/sodejm"},
-  "repository": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "repository": "https://github.com/sodejm/cops",
   "license": "PolyForm-Noncommercial-1.0.0",
   "keywords": ["cybersecurity", "offensive-security", "kubernetes", "offline-assessment"],
   "extensions": {

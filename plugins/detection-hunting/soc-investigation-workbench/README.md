@@ -40,7 +40,7 @@ Omit `--out-dir` for a transient qualification run. The script creates an owner-
 
 Each path executes intake, validation, next-step selection, hunt handoff, fixture evaluation, immutable evidence import, report generation, and timeline export. Success means the script checked every intermediate and final assertion. The vendored evaluator checks reference fixture semantics; it does not execute Kusto Query Language (KQL) or contact Microsoft Sentinel.
 
-For a guided investigation, see the [malicious-access walkthrough](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/docs/investigate-malicious-access.md). For operations and recovery, use the [analyst playbook](docs/PLAYBOOK.md). For package gates and vendor integrity, use the [verification guide](docs/VERIFICATION.md).
+For a guided investigation, see the [malicious-access walkthrough](https://github.com/sodejm/cops/blob/main/docs/investigate-malicious-access.md). For operations and recovery, use the [analyst playbook](docs/PLAYBOOK.md). For package gates and vendor integrity, use the [verification guide](docs/VERIFICATION.md).
 
 ## Manual workflow
 

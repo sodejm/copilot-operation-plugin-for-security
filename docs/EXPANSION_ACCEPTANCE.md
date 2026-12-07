@@ -213,7 +213,7 @@ owned image tags. This laboratory result does not replace native hosted checks.
 
 ## Issue #245: disposable Linux acceptance reconciliation
 
-Recorded 2026-10-24 UTC against [issue #245](https://github.com/sodejm/copilot-operation-plugin-for-security/issues/245).
+Recorded 2026-10-24 UTC against [issue #245](https://github.com/sodejm/cops/issues/245).
 The fresh evidence meets the functional acceptance criteria for the issue's
 **local Linux first increment**. Delivery of the dependent fixture correction and
 this record still requires exact-revision hosted checks and a verified merge.
@@ -621,7 +621,7 @@ allowlisting and credential exclusion. The unprivileged Ubuntu regression suite
 passed 195 tests with zero skips, including request/response binding, isolation
 and cleanup recovery. Operator provisioning is documented in
 [Worker supervisor](WORKER_SUPERVISOR.md). The
-[#328 evidence record](https://github.com/sodejm/copilot-operations-plugin-for-security/issues/328#issuecomment-7120409198)
+[#328 evidence record](https://github.com/sodejm/cops/issues/328#issuecomment-7120409198)
 lists regression selectors. The qualification bundle supplied to the maintainer
 records the installed commands, package versions and fixture scripts.
 
@@ -657,7 +657,7 @@ qualification ends at the new listener. The old authority remained bound
 to the original PID. All six installed cases and 13 Linux regressions
 passed with zero required skips.
 
-The [#331 qualification record](https://github.com/sodejm/copilot-operation-plugin-for-security/issues/331)
+The [#331 qualification record](https://github.com/sodejm/cops/issues/331)
 publishes the signed manifest, command selectors and protected transcript
 hashes. The scope covers this installed Linux offline profile and the
 documented single-maintainer trust model.

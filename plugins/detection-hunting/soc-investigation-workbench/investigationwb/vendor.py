@@ -18,13 +18,14 @@ from .files import open_regular, read_regular
 
 PACKAGE = Path(__file__).resolve().parent.parent
 IGNORED = {"__pycache__", ".pytest_cache", ".git", ".DS_Store"}
-UPSTREAM = "https://github.com/sodejm/copilot-operation-plugin-for-security"
+UPSTREAM = "https://github.com/sodejm/cops"
 ORIGINS = {
     url
-    for slug in ("copilot-operation-plugin-for-security", "copilot-operations-plugin-for-security")
+    for slug in ("cops", "copilot-operation-plugin-for-security", "copilot-operations-plugin-for-security")
     for url in (
         f"https://github.com/sodejm/{slug}",
         f"https://github.com/sodejm/{slug}.git",
+        f"git@github.com:sodejm/{slug}",
         f"git@github.com:sodejm/{slug}.git",
         f"ssh://git@github.com/sodejm/{slug}.git",
     )
@@ -183,7 +184,7 @@ def validate_lock(lock: Document) -> None:
     )
     require(type(lock["schema_version"]) is int and lock["schema_version"] == 1, "Unsupported vendor lock schema.")
     require(
-        lock["upstream"] == UPSTREAM
+        lock["upstream"] in {UPSTREAM, "https://github.com/sodejm/copilot-operation-plugin-for-security"}
         and lock["source_subdirectory"] in SOURCE_SUBDIRECTORIES
         and lock["policy"] == POLICY,
         "Vendor provenance does not match the canonical source policy.",

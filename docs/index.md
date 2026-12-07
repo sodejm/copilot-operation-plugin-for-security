@@ -15,7 +15,7 @@ description: "Universal catalog of 25 offline-first defensive cybersecurity plug
     <a href="plugin-guide.html" class="cops-btn cops-btn-secondary">Explore 25 Plugins</a>
     <a href="plugin-verification.html" class="cops-btn cops-btn-secondary">Verify a Plugin</a>
     <a href="specialist-agents.html" class="cops-btn cops-btn-secondary">27 Specialist Agents</a>
-    <a href="https://github.com/sodejm/copilot-operation-plugin-for-security" class="cops-btn cops-btn-secondary">GitHub Repository</a>
+    <a href="https://github.com/sodejm/cops" class="cops-btn cops-btn-secondary">GitHub Repository</a>
   </div>
 </div>
 
@@ -38,8 +38,8 @@ Run these standard Python commands in your terminal to explore the catalog:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/sodejm/copilot-operation-plugin-for-security.git
-cd copilot-operation-plugin-for-security
+git clone https://github.com/sodejm/cops.git
+cd cops
 
 # 2. Check local environment health and catalog synchronization
 python3 -m cops doctor

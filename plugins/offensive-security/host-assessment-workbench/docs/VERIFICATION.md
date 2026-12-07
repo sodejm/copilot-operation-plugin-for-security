@@ -177,7 +177,7 @@ as blocked and failed installation or invocation as failed.
 
 ## Record and promote
 
-Follow [the shared qualification and status-update guide](https://sodejm.github.io/copilot-operation-plugin-for-security/plugin-verification.html)
+Follow [the shared qualification and status-update guide](https://sodejm.github.io/cops/plugin-verification.html)
 to save a sanitized run record, apply every intervening maturity gate, and request
 independent review. Update maturity and public status labels only after the exact
 revision has the required Windows evidence. Keep unsupported integrations and

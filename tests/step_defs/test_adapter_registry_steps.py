@@ -1,7 +1,5 @@
 """BDD step definitions for tool adapter registry scenarios."""
 
-import json
-
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
@@ -14,45 +12,24 @@ scenarios("../../specs/features/tool_adapter_registry.feature")
 
 
 @pytest.fixture
-def context(tmp_path):
-    # These assembly-only examples use synthetic definitions, not the retired
-    # production execution adapters.
-    definitions = [
-        {
-            "tool": "echo",
-            "actions": {"print_status": {"parameters": {"message": {"type": "string", "required": True}}}},
-        },
-        {
-            "tool": "nmap",
-            "actions": {
-                "port_scan": {
-                    "parameters": {
-                        "target": {"type": "ip", "required": True},
-                        "ports": {"type": "string", "flag": "-p", "required": True},
-                    }
-                }
-            },
-        },
-    ]
-    for definition in definitions:
-        (tmp_path / f"{definition['tool']}.json").write_text(json.dumps(definition), encoding="utf-8")
-    return {"definitions_path": tmp_path}
+def context():
+    return {}
 
 
 @given("the tool adapter registry is loaded")
 def given_registry_loaded(context):
-    context["registry"] = ToolAdapterRegistry(definitions_path=context["definitions_path"])
+    context["registry"] = ToolAdapterRegistry()
 
 
-@when(parsers.parse('assembling command for tool "{tool}" and action "{action}" with parameter "{param}" as "{value}"'))
-def when_assemble_tool_param(context, tool, action, param, value):
-    adapter = context["registry"].get_adapter(tool)
-    context["cmd"] = adapter.assemble_command(action, {param: value})
+@when("assembling the Git head command")
+def when_assemble_git_head(context):
+    adapter = context["registry"].get_adapter("git")
+    context["cmd"] = adapter.assemble_command("head", {})
 
 
 @then("the assembled command line is:")
-def then_check_assembled_cmd(context):
-    assert context["cmd"] == ["echo", "safe test message"]
+def then_check_assembled_cmd(context, datatable):
+    assert context["cmd"] == datatable[0]
 
 
 @when(parsers.parse('attempting to assemble tool "{tool}" and action "{action}" with parameter "{param}" as "{value}"'))
@@ -70,18 +47,7 @@ def then_check_injection_error(context):
     assert isinstance(context["error"], AdapterInjectionError)
 
 
-@when(
-    parsers.parse(
-        'assembling command for tool "{tool}" and action "{action}" with target "{target}" and ports "{ports}"'
-    )
-)
-def when_assemble_nmap(context, tool, action, target, ports):
-    adapter = context["registry"].get_adapter(tool)
-    context["cmd"] = adapter.assemble_command(action, {"target": target, "ports": ports})
-
-
-@then(parsers.parse('the assembled command includes target "{target}" and ports flag'))
-def then_check_nmap_cmd(context, target):
-    cmd = context["cmd"]
-    assert target in cmd
-    assert "-p" in cmd
+@when(parsers.parse('assembling the Git revisions command with maximum count "{max_count:d}" and head "{head}"'))
+def when_assemble_git_revisions(context, max_count, head):
+    adapter = context["registry"].get_adapter("git")
+    context["cmd"] = adapter.assemble_command("revisions", {"max_count": max_count, "head": head})
