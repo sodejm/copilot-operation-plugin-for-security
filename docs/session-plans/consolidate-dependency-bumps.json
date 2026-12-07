@@ -48,6 +48,16 @@
         "command": "python -m pytest -q tests/step_defs/test_repository_conformance.py",
         "expected": "The aggregate gate propagates a failing retained check and still runs tests."
       }
+    },
+    {
+      "action": "Verify invalid model catalogs fail before advisory routing without relying on retired authorization.",
+      "paths": [
+        "tests/test_model_advisor.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_model_advisor.py tests/test_retired_cli.py",
+        "expected": "Invalid catalogs and retired authorization fail closed."
+      }
     }
   ],
   "acceptance": [
@@ -170,6 +180,18 @@
       ],
       "runner": "pytest",
       "test": "tests/step_defs/test_repository_conformance.py::test_propagate_a_failed_aggregate_check"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Model advice CLI",
+      "given": "A malformed host model catalog.",
+      "when": "Advisory routing is requested.",
+      "then": "The catalog error is reported before routing occurs.",
+      "paths": [
+        "tests/test_model_advisor.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_model_advisor.py::test_invalid_catalog_does_not_reach_advisory_routing"
     }
   ],
   "pending": [
