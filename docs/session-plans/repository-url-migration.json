@@ -466,7 +466,5 @@
       "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_requires_enforced_full_checks"
     }
   ],
-  "pending": [
-    "Verify the GitHub Pages deployment after publication."
-  ]
+  "pending": []
 }
