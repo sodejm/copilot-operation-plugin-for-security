@@ -154,12 +154,12 @@ EXPECTED_PLAYBACK_FIELDS: dict[str, dict[tuple[str, ...], object]] = {
         ("cases", "unverified_cleanup", "rejected"): True,
     },
     "offensive-engagement-workbench": {
-        ("engagement_id",): "eng-synthetic-e03",
-        ("mode",): "planning",
+        ("mode",): "historical-inspection",
         ("network_requests",): 0,
-        ("operations_count",): 1,
+        ("execution_supported",): False,
+        ("included_target_count",): 2,
+        ("excluded_target_count",): 2,
         ("status",): "passed",
-        ("target",): "10.100.0.10",
     },
     "exploit-validation-workbench": {
         ("status",): "offline_contract_validated",
@@ -168,14 +168,10 @@ EXPECTED_PLAYBACK_FIELDS: dict[str, dict[tuple[str, ...], object]] = {
     },
     "web-api-assessment-workbench": {
         ("status",): "passed",
-        ("mode",): "offline",
+        ("mode",): "offline-inventory",
         ("network_requests",): 0,
         ("inventory", "credentials_redacted"): True,
         ("inventory", "endpoints_count"): 4,
-        ("replay_summary", "total_dispatched"): 4,
-        ("replay_summary", "total_successful"): 4,
-        ("replay_summary", "total_failed"): 0,
-        ("replay_summary", "destination_violations"): 0,
     },
 }
 

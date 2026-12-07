@@ -15,7 +15,9 @@ PLUGIN = ROOT / "plugins/detection-hunting/sentinel-hunt-workbench"
 CLI = PLUGIN / "scripts/huntwb.py"
 if str(PLUGIN) not in sys.path:
     sys.path.insert(0, str(PLUGIN))
-from huntwb.catalog import _reference_record  # noqa: E402 - package path is bootstrapped above
+from huntwb.adapters import build_adapters, verify_adapters  # noqa: E402
+from huntwb.catalog import _reference_record  # noqa: E402
+from huntwb.errors import ContentError  # noqa: E402
 
 scenarios("../../specs/features/sentinel_hunt_workbench.feature")
 
@@ -149,7 +151,7 @@ def mutations_are_caught(context):
 
 
 @when("I verify the generated platform adapters")
-def verify_adapters(context):
+def verify_platform_adapters(context):
     context["result"] = cli("verify-adapters")
 
 
@@ -164,6 +166,18 @@ def adapters_match(context):
     assert document["generated_file_count"] == 29
     assert len(document["canonical_skill_bundle_sha256"]) == 64
     assert len(document["manifest_sha256"]) == 64
+
+
+def test_rejects_stale_adapter_manifest(tmp_path):
+    adapters = tmp_path / "adapters"
+    build_adapters(adapters)
+    manifest = adapters / "manifest.json"
+    document = json.loads(manifest.read_text(encoding="utf-8"))
+    document["canonical_skill_bundle_sha256"] = "0" * 64
+    manifest.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    with pytest.raises(ContentError, match="adapter manifest drift detected"):
+        verify_adapters(adapters)
 
 
 @when("I create a release qualification report")

@@ -117,6 +117,22 @@
         "command": "make check",
         "expected": "Repository checks and installed wheel validation pass."
       }
+    },
+    {
+      "action": "Regenerate Sentinel adapter hashes and align gate assertions with supported offline contracts.",
+      "paths": [
+        "plugins/detection-hunting/sentinel-hunt-workbench/adapters/manifest.json",
+        "specs/features/tool_adapter_registry.feature",
+        "tests/step_defs/test_adapter_registry_steps.py",
+        "tests/step_defs/test_portable_operator_workflow.py",
+        "tests/step_defs/test_repository_conformance.py",
+        "tests/test_codeql_configuration.py",
+        "tests/step_defs/test_sentinel_hunt_workbench.py"
+      ],
+      "verify": {
+        "command": "Run the named pytest acceptance cases.",
+        "expected": "Generated adapters match and the retained contracts pass."
+      }
     }
   ],
   "acceptance": [
@@ -464,6 +480,130 @@
       ],
       "runner": "unittest",
       "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_requires_enforced_full_checks"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Local Git adapter command assembly",
+      "given": "A registered Git adapter and typed revision count are available.",
+      "when": "Assemble revision enumeration.",
+      "then": "The invocation contains the literal expected arguments.",
+      "paths": [
+        "specs/features/tool_adapter_registry.feature",
+        "tests/step_defs/test_adapter_registry_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_adapter_registry_steps.py::test_assembling_git_revision_enumeration_with_typed_parameters"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Local Git adapter command assembly",
+      "given": "An object identity contains shell metacharacters.",
+      "when": "Assemble a tree lookup.",
+      "then": "Command assembly rejects the input.",
+      "paths": [
+        "specs/features/tool_adapter_registry.feature",
+        "tests/step_defs/test_adapter_registry_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_adapter_registry_steps.py::test_rejecting_command_with_shell_injection_characters"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Repository aggregate check",
+      "given": "Test dependencies are installed.",
+      "when": "Run the aggregate verifier.",
+      "then": "The prepared environment works without installation.",
+      "paths": [
+        "tests/step_defs/test_repository_conformance.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_repository_conformance.py::test_verify_a_prepared_test_environment_without_installing_dependencies"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Repository aggregate check",
+      "given": "Generated artifact validation fails.",
+      "when": "Run the aggregate verifier.",
+      "then": "The failure is propagated and pytest still runs.",
+      "paths": [
+        "tests/step_defs/test_repository_conformance.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_repository_conformance.py::test_propagate_a_failed_aggregate_check"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Sentinel adapter generation",
+      "given": "Checked-in adapters include the current repository links.",
+      "when": "Regenerate and compare the adapters.",
+      "then": "The checked-in output matches the generator.",
+      "paths": [
+        "plugins/detection-hunting/sentinel-hunt-workbench/adapters/manifest.json",
+        "tests/step_defs/test_sentinel_hunt_workbench.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_sentinel_hunt_workbench.py::test_detect_generated_adapter_drift"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Sentinel adapter generation",
+      "given": "A generated manifest has a stale bundle digest.",
+      "when": "Verify the generated adapter tree.",
+      "then": "Verification rejects the stale manifest.",
+      "paths": [
+        "plugins/detection-hunting/sentinel-hunt-workbench/adapters/manifest.json",
+        "tests/step_defs/test_sentinel_hunt_workbench.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_sentinel_hunt_workbench.py::test_rejects_stale_adapter_manifest"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Installed portable playbacks",
+      "given": "The portable packages are installed.",
+      "when": "Run their included playbacks against fixtures.",
+      "then": "The outputs match the supported offline contracts.",
+      "paths": [
+        "tests/step_defs/test_portable_operator_workflow.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_portable_operator_workflow.py::test_run_exported_playbacks_with_their_declared_framework_runtime"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Installed portable playbacks",
+      "given": "Several playback runners report failures.",
+      "when": "Run the playback verifier.",
+      "then": "The verifier reports each runner failure.",
+      "paths": [
+        "tests/step_defs/test_portable_operator_workflow.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_portable_operator_workflow.py::test_playback_acceptance_reports_every_runner_failure"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "CodeQL Python configuration",
+      "given": "The retained evidence guard and local queries exist.",
+      "when": "Inspect the CodeQL configuration.",
+      "then": "The production tree is analyzed with the local queries.",
+      "paths": [
+        "tests/test_codeql_configuration.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_codeql_configuration.py::test_python_analysis_includes_guard_and_excludes_only_inert_fixtures"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "CodeQL Python configuration",
+      "given": "Regression fixtures are excluded from production extraction.",
+      "when": "Inspect the CI workflow.",
+      "then": "The analyzer runs the fixture regressions before production analysis.",
+      "paths": [
+        "tests/test_codeql_configuration.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_codeql_configuration.py::test_ci_runs_fixture_regressions_with_initialized_cli_before_analysis"
     }
   ],
   "pending": []
