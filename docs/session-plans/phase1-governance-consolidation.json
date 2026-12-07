@@ -1,0 +1,40 @@
+{
+  "stage": "implementation",
+  "request": "Consolidate Phase 1 governance evidence into the portable package used by Codex and OpenCode.",
+  "scope": "Replace the duplicate package with Governance Evidence Workbench in catalogs and marketplaces. Preserve the existing skill ID, assessment selector, report interface and imported provenance.",
+  "setup": "Use a supported Python in an isolated checkout with the package files tracked by Git.",
+  "constraints": "Use saved and synthetic governance inputs. Keep release publication and independent approval gates in place.",
+  "steps": [
+    {
+      "action": "Consolidate package assets and route the compliance specialist through the existing Phase 1 skill.",
+      "paths": ["plugins/governance-compliance/governance-evidence-workbench", "catalog/plugins.json", "cops/routing/handoff.py", "catalog/schemas/specialist-handoff.schema.json"],
+      "verify": {
+        "command": "python -m pytest -q tests/test_governance_evidence_package.py",
+        "expected": "An exported package accepts both argument forms and produces the same evidence. The current catalog and specialist resolve the canonical implementation."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "exported governance assessment and report scripts",
+      "given": "The canonical governance package is installed outside its source tree",
+      "when": "The assessment and report scripts run with and without the explicit selector",
+      "then": "Both argument forms produce identical output and native report coverage remains imported and incomplete.",
+      "paths": ["tests/test_governance_evidence_package.py"],
+      "runner": "pytest",
+      "test": "tests/test_governance_evidence_package.py::test_exported_governance_evidence_assessment_and_report"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "package lookup and compliance specialist handoff acceptance",
+      "given": "The catalog contains the consolidated package and the compliance specialist declares the stable skill",
+      "when": "The specialist accepts a handoff and a caller looks up the retired package ID",
+      "then": "The specialist binds to the canonical skill bytes and the retired package lookup names the replacement.",
+      "paths": ["tests/test_governance_evidence_package.py"],
+      "runner": "pytest",
+      "test": "tests/test_governance_evidence_package.py::test_governance_skill_resolves_to_consolidated_package"
+    }
+  ],
+  "pending": []
+}

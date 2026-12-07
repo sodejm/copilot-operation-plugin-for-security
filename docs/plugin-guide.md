@@ -57,7 +57,7 @@ for the stage-by-stage requirements and a local example.
 | **Rehearse synthetic agent/MCP and provider response handling** | `foundry-agent-harness` | Offensive Security | <span class="badge badge-beta">Beta</span> | `import` | `python3 -m cops check foundry-agent-harness` |
 | **Inventory and assess imported web API records** | `web-api-assessment-workbench` | Offensive Security | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo web-api-assessment-workbench` |
 | **Review containment plans and local rehearsal fixtures** | `incident-response-sandbox` | Incident Response | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops check incident-response-sandbox` |
-| **Map dated evidence to compliance controls** | `compliance-posture-workbench` | Governance & Compliance | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo compliance-posture-workbench` |
+| **Map dated evidence to compliance controls** | `governance-evidence-workbench` | Governance & Compliance | <span class="badge badge-experimental">Experimental</span> | `import` | `python3 -m cops demo governance-evidence-workbench` |
 
 ---
 
@@ -282,12 +282,12 @@ for the stage-by-stage requirements and a local example.
 
 ### 7. Governance & Compliance
 
-#### Compliance Posture Workbench
+#### Governance Evidence Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
 - **When to use**: When mapping dated and versioned evidence to SOC 2, NIST, CIS, ISO, or PCI controls and separating gaps from stale or unknown evidence.
 - **Key Capabilities**: Evidence-to-control mapping, freshness evaluation, coverage accounting, and supported, missing, stale, or unknown outcomes.
 - **Boundaries**: Does not perform penetration testing, establish operating effectiveness, or convert incomplete evidence into a passing control result.
-- **Playbook**: `plugins/governance-compliance/compliance-posture-workbench/`
+- **Playbook**: `plugins/governance-compliance/governance-evidence-workbench/`
 - **Related Specialist**: `cops-compliance-auditor`
 
 ---

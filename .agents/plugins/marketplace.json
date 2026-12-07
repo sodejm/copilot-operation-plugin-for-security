@@ -218,10 +218,10 @@
       "category": "Developer Tools"
     },
     {
-      "name": "compliance-posture-workbench",
+      "name": "governance-evidence-workbench",
       "source": {
         "source": "local",
-        "path": "./plugins/governance-compliance/compliance-posture-workbench"
+        "path": "./plugins/governance-compliance/governance-evidence-workbench"
       },
       "policy": {
         "installation": "AVAILABLE",

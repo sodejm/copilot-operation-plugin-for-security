@@ -85,9 +85,17 @@ def _resolve_workflow_target(
     ):
         raise MissingCapabilityError(f"Workflow capability '{capability_id}' is not registered as a specialist")
 
-    skills_root = (root / ".agents" / "skills").resolve()
-    skill_file = root / ".agents" / "skills" / skill_id / "SKILL.md"
-    if not skill_file.resolve().is_relative_to(skills_root) or not skill_file.is_file():
+    skills_root = root / ".agents" / "skills"
+    skills_boundary = skills_root.resolve()
+    if (
+        specialist_id == "cops-compliance-auditor"
+        and profile.primary_plugin == "governance-evidence-workbench"
+        and skill_id == "compliance-posture-workbench"
+    ):
+        skills_root = root / "plugins" / "governance-compliance" / profile.primary_plugin / "skills"
+        skills_boundary = skills_root
+    skill_file = skills_root / skill_id / "SKILL.md"
+    if not skill_file.resolve().is_relative_to(skills_boundary) or not skill_file.is_file():
         raise MissingCapabilityError(f"Workflow skill '{skill_id}' has no local implementation")
     try:
         content = skill_file.read_bytes()
@@ -109,7 +117,7 @@ def _resolve_workflow_target(
     return {
         "skill_id": skill_id,
         "capability_id": capability_id,
-        "implementation": f".agents/skills/{skill_id}/SKILL.md",
+        "implementation": skill_file.relative_to(root).as_posix(),
         "implementation_digest": f"sha256:{hashlib.sha256(content).hexdigest()}",
     }
 

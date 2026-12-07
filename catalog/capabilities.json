@@ -1,6 +1,6 @@
 {
   "schema_version": "cops.capabilities/v1",
-  "updated_at": "2026-12-06T03:34:19.054163Z",
+  "updated_at": "2026-12-07T02:34:21.486922Z",
   "summary": {
     "total_capabilities": 89,
     "by_kind": {
@@ -285,8 +285,8 @@
       "live_evidence_verified": false
     },
     {
-      "id": "compliance-posture-workbench",
-      "name": "COPS Compliance Posture Workbench",
+      "id": "governance-evidence-workbench",
+      "name": "COPS Governance Evidence Workbench",
       "kind": "plugin",
       "mode": "import",
       "domain": "governance-compliance",

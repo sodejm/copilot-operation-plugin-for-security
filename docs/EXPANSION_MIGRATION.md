@@ -224,3 +224,24 @@ candidate even with an empty DACL; missing owner evidence remains unassessed. De
 unsupported descriptors keep service coverage incomplete; consumers must not
 interpret a missing observation as a corrected host. Existing API inventory and
 replay contracts are unchanged.
+
+## Phase 1 governance evidence package
+
+The package catalog and marketplaces list the **Governance Evidence Workbench**
+under `governance-evidence-workbench`. Update package references and repository
+commands such as `python3 -m cops demo governance-evidence-workbench` to use
+the new ID. The skill ID remains `compliance-posture-workbench` and the
+assessment selector remains `compliance_evidence`.
+
+The package and the Phase 1 skill share the reduced offline assessment runtime.
+The portable commands accept the existing flags, with an optional
+`compliance_evidence` selector before them. The evidence format remains
+`cops.artifact-assessment/v1` and reports retain `cops.assessment-report/v1`
+with imported provenance and explicit target scope.
+
+The Codex and OpenCode installers keep the name
+`cops-compliance-posture-workbench`. Install the refreshed pack into a clean
+skill root. To upgrade in place, back up and move the existing managed skill
+before reinstalling. The installer refuses to overwrite conflicting content.
+
+Existing handoff records retain their original implementation paths and digests. For a handoff accepted before consolidation whose review is still pending, create and accept a new proposal to bind the review to the current skill bytes.

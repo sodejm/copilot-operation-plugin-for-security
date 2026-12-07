@@ -137,7 +137,7 @@ COPS organizes 25 dedicated security plugins across seven cybersecurity discipli
     <p>Map dated imported evidence to control frameworks and preserve supported, missing, stale, and unknown states. Fixture results do not establish operating effectiveness.</p>
     <p><strong>Plugins:</strong></p>
     <ul>
-      <li><a href="plugin-guide.html#compliance-posture-workbench">Compliance Posture Workbench</a> <span class="badge badge-experimental">Experimental</span></li>
+      <li><a href="plugin-guide.html#governance-evidence-workbench">Governance Evidence Workbench</a> <span class="badge badge-experimental">Experimental</span></li>
     </ul>
   </div>
 </div>

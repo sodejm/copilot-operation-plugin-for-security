@@ -1079,7 +1079,7 @@
       "criticality": "normal",
       "interactive_authorization_required": false,
       "description": "Offline evidence review for COPS Cybersecurity Compliance & GRC Auditor; analyze supplied local artifacts and disclose coverage limits.",
-      "primary_plugin": "compliance-posture-workbench",
+      "primary_plugin": "governance-evidence-workbench",
       "skills": [
         "compliance-posture-workbench",
         "logging-recommendations",

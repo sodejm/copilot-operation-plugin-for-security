@@ -114,10 +114,10 @@
       "source": "./plugins/offensive-security/offensive-engagement-workbench"
     },
     {
-      "name": "compliance-posture-workbench",
+      "name": "governance-evidence-workbench",
       "description": "Map versioned SOC 2, CIS and NIST controls to dated evidence; identify unsupported and unknown control claims.",
       "version": "0.1.0",
-      "source": "./plugins/governance-compliance/compliance-posture-workbench"
+      "source": "./plugins/governance-compliance/governance-evidence-workbench"
     },
     {
       "name": "cloud-posture-workbench",

@@ -105,10 +105,16 @@ def plugin_records(root: Path = ROOT) -> list[PluginRecord]:
 
 
 def find_plugin(plugin_id: str, root: Path = ROOT) -> PluginRecord:
-    for record in plugin_records(root):
+    records = plugin_records(root)
+    for record in records:
         if record.id == plugin_id:
             return record
-    choices = ", ".join(record.id for record in plugin_records(root))
+    if plugin_id == "compliance-posture-workbench":
+        raise CatalogError(
+            "plugin 'compliance-posture-workbench' moved to 'governance-evidence-workbench'; "
+            "the compliance_evidence selector is unchanged"
+        )
+    choices = ", ".join(record.id for record in records)
     raise CatalogError(f"unknown plugin {plugin_id!r}; choose one of: {choices}")
 
 

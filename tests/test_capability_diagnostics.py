@@ -92,7 +92,8 @@ def test_diagnose_packages_all():
     assert "offensive-engagement-workbench" in pkg_ids
     assert "security-logging-advisor" in pkg_ids
     assert "artifact-security-workbench" not in pkg_ids
-    assert "governance-evidence-workbench" not in pkg_ids
+    assert "compliance-posture-workbench" not in pkg_ids
+    assert "governance-evidence-workbench" in pkg_ids
 
 
 def test_run_diagnostics_report():

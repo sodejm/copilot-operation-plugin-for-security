@@ -783,11 +783,11 @@
       ]
     },
     {
-      "id": "compliance-posture-workbench",
-      "name": "COPS Compliance Posture Workbench",
+      "id": "governance-evidence-workbench",
+      "name": "COPS Governance Evidence Workbench",
       "version": "0.1.0",
       "primary_category": "governance-compliance",
-      "path": "plugins/governance-compliance/compliance-posture-workbench",
+      "path": "plugins/governance-compliance/governance-evidence-workbench",
       "tags": [
         "claude",
         "codex",
