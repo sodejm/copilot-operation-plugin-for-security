@@ -81,6 +81,17 @@
         "command": "python -m pytest -q tests/test_specialist_handoff.py tests/step_defs/test_specialist_workflow_handoff_steps.py",
         "expected": "Registered workflow handoffs succeed and invalid or altered bindings are rejected."
       }
+    },
+    {
+      "action": "Exclude disposable pytest source copies from coverage reports.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "tests/test_local_push_gate.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_local_push_gate.py",
+        "expected": "The push gate runs coverage with temporary copies excluded and still reports repository source."
+      }
     }
   ],
   "acceptance": [
@@ -279,6 +290,19 @@
       ],
       "runner": "pytest",
       "test": "tests/step_defs/test_specialist_workflow_handoff_steps.py::test_orchestrating_a_successful_triad_specialist_handoff_workflow"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Local push coverage gate",
+      "given": "The suite creates disposable source copies in pytest temporary directories.",
+      "when": "The COPS coverage gate runs and reports results.",
+      "then": "Temporary copies are excluded and the coverage report is still run.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "tests/test_local_push_gate.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_local_push_gate.py::PolicyTests::test_cops_coverage_excludes_temporary_source_copies"
     }
   ],
   "pending": []
