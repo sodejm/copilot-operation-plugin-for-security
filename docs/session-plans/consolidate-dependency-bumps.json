@@ -1,7 +1,7 @@
 {
   "stage": "implementation",
   "request": "Consolidate the three open dependency updates and merge after verification.",
-  "scope": "Update pytest-bdd minimum and both pinned CodeQL action steps; retain pytest upper bound and existing security controls. Repair pre-existing adapter and CodeQL configuration test failures exposed by the push gate.",
+  "scope": "Update pytest-bdd minimum and both pinned CodeQL action steps; retain pytest upper bound and existing security controls. Repair pre-existing adapter and CodeQL configuration test failures exposed by the push gate. Align portable playback checks with retained offline demo contracts.",
   "setup": "From repository root install contributor test dependencies and run make check.",
   "constraints": "Preserve the existing pytest upper bound and pin both CodeQL steps to the same 4.39.5 commit. Do not bypass hosted checks. Hosted CodeQL execution and cross-platform checks are verified after the branch is pushed; local configuration tests do not prove hosted execution.",
   "steps": [
@@ -27,6 +27,16 @@
       "verify": {
         "command": "python -m pytest -q tests/step_defs/test_adapter_registry_steps.py tests/test_codeql_configuration.py",
         "expected": "All adapter scenarios and CodeQL configuration tests pass."
+      }
+    },
+    {
+      "action": "Align portable playback expectations with the retained offline demos.",
+      "paths": [
+        "tests/step_defs/test_portable_operator_workflow.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/step_defs/test_portable_operator_workflow.py",
+        "expected": "Playback checks pass and reject missing, unsafe, or inconsistent demo output."
       }
     }
   ],
@@ -114,7 +124,33 @@
       ],
       "runner": "pytest",
       "test": "tests/test_codeql_configuration.py::test_python_analysis_includes_guard_and_excludes_only_inert_fixtures"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Portable package playback",
+      "given": "Retained offline packages have their current demo contracts.",
+      "when": "The portable workflow exercises each demo twice.",
+      "then": "The expected offline results are present and repeatable.",
+      "paths": [
+        "tests/step_defs/test_portable_operator_workflow.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_portable_operator_workflow.py::test_exercise_every_package_through_its_safe_demo_and_a_repeated_run"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Portable package playback",
+      "given": "A playback runner produces no meaningful output.",
+      "when": "The playback acceptance checks inspect it.",
+      "then": "The runner is rejected.",
+      "paths": [
+        "tests/step_defs/test_portable_operator_workflow.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_portable_operator_workflow.py::test_playback_acceptance_rejects_exit_zero_noop_runner"
     }
   ],
-  "pending": []
+  "pending": [
+    "Resolve remaining full-suite failures from retired runtime tests and installed package expectations before push and merge."
+  ]
 }
