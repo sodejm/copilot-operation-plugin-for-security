@@ -2,7 +2,7 @@ PYTHON ?= python3
 .PHONY: doctor list-plugins validate-packages check-packages generate-marketplaces \
 	check-marketplaces validate-contract check-docs sync-agent-adapters check-agent-adapters \
 	check-prerequisites check-issue-coverage setup-hooks generate-playbooks check-playbooks \
-	build-wheel check-offline-wheel check
+	build-wheel check-offline-wheel test-fast check
 
 check-docs:
 	"$(PYTHON)" scripts/agent/validate_docs.py
@@ -55,6 +55,25 @@ check-offline-wheel: build-wheel
 
 setup-hooks:
 	"$(PYTHON)" scripts/agent/install_hooks.py
+
+# Keep this list limited to quick contributor and saved-input defensive checks.
+TEST_FAST_CASES := \
+	tests/test_makefile_fast_checks.py \
+	tests/test_capability_truth.py \
+	tests/test_instruction_budget.py \
+	tests/test_agent_adapters.py \
+	tests/test_squad_configuration.py \
+	tests/test_validate_docs.py \
+	tests/test_pack_artifacts.py \
+	tests/test_pack_inventory.py \
+	tests/test_pack_inventory_reports.py \
+	tests/test_pack_logging.py \
+	tests/test_pack_soc.py \
+	tests/test_skill_install.py::SkillInstallTests::test_every_client_layout_is_repeatable \
+	tests/test_skill_install.py::SkillInstallTests::test_conflict_preflight_preserves_all_skills
+
+test-fast:
+	"$(PYTHON)" -m pytest -q $(TEST_FAST_CASES)
 
 check: check-prerequisites
 	"$(PYTHON)" scripts/agent/check.py

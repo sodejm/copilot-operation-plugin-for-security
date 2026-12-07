@@ -17,10 +17,9 @@ All contributions adhere to the canonical [Repository Contract (AGENTS.md)](../A
 1. **Offline-First & Deterministic**: Offload data parsing, schema checks, and evidence evaluations to standard-library Python scripts. Reserve LLM context for reasoning and synthesis.
 2. **Standard-Library Core**: The core runner, CLI, scanner, plugin validator,
    and unsigned workflow discovery, validation, and playback must use only the
-   Python standard library. Signed laboratory receipt verification uses the
-   optional `laboratory` extra; Ed25519 workflow evidence signing uses the
-   optional `crypto` extra only when a caller requests signing. Contributor test
-   dependencies are in `requirements.txt`.
+   Python standard library. Verification of historical signed receipts and
+   Ed25519 workflow evidence signing use the optional `crypto` extra.
+   Contributor test dependencies are in `requirements.txt`.
 3. **Dedicated Branches**: Always implement changes on a dedicated task branch based on a fresh fetch of `origin/main`.
 4. **Honest Evidence Reporting**: Never claim a check passed unless it ran in the local checkout. Clearly distinguish offline fixture results from laboratory evidence. No live-evidence verifier is currently registered, so filenames, flags, manifests, and receipt labels cannot support a `live-validated` claim.
 5. **No Secrets or Private Paths**: Never commit API keys, personal credentials, private tenant data, or machine-specific home paths.
@@ -131,6 +130,18 @@ make setup-hooks
 
 ## Running Tests and Checks
 
+Use the fast offline check while editing the shipped Phase 1 pack or contributor
+tooling:
+
+```bash
+make test-fast PYTHON=.venv/bin/python
+```
+
+This runs one pytest session against selected tests for saved evidence, skill
+installation, documentation, and agent configuration. It does not contact live
+providers, start services, build or smoke-test the wheel, run native client
+sessions, or replace the full validation gate.
+
 Before pushing or opening a pull request, run the complete validation gate and verify that your changes satisfy documentation and test coverage for the active issue:
 
 ```bash
@@ -156,42 +167,12 @@ minimum to TLS 1.2 or stronger. Distribution defaults can report
 `MINIMUM_SUPPORTED`, which the replay transport intentionally rejects before
 connecting, even when system policy separately restricts older protocols.
 
-Changes to laboratory behavior or readiness claims must also pass the mandatory
-laboratory gate:
-
-```bash
-make check-laboratory
-```
-
-That gate exercises local service activity and verifies telemetry, isolation, and restoration. Offline fixtures, generated playbooks, and generated walkthroughs validate deterministic logic and documentation; they do not establish laboratory readiness.
-
-For changes to integrated service chains, first run
-`python -m pytest -q tests/test_integrated_service_laboratory.py tests/test_check_laboratory.py tests/test_laboratory_container.py`.
-These checks cover typed prior outputs, exact service destinations, changed plans,
-wrong workers, approval replay, and restoration. The Docker gate additionally
-proves the network boundary and executes all twelve acceptance cases.
+The [lab engine was retired](decisions/0002-lab-engine-retirement.md).
+The Phase 1 gate verifies the [offline pack](skill-installation.md) and
+historical evidence readers without starting services. Fixture tests and
+installed-wheel smoke do not qualify live execution or native model sessions.
 
 Python changes must also pass `ruff check .`; YAML changes must pass `yamllint -s .`, matching the hosted quality gate. Install these tools in the development environment before running them. After changing canonical skills or portable evidence sources, regenerate adapters with `make sync-agent-adapters` and the evidence bundle with `python scripts/agent/bundle_evidence.py`, then rerun validation.
-
-Linux sandbox changes must also pass the real bubblewrap integration gate:
-
-```bash
-sudo apt-get install apparmor-profiles apparmor-utils bubblewrap util-linux
-sudo install -m 0644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/bwrap-userns-restrict
-sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
-python -m pytest -m linux_bubblewrap tests/integration/test_linux_bubblewrap_sandbox.py tests/integration/test_linux_fd_scrubber_qualification.py -q
-```
-
-These setup commands target Ubuntu 24.04, whose AppArmor user-namespace policy
-otherwise blocks bubblewrap while it configures the isolated loopback interface.
-Run the gate as a non-root user with unprivileged user namespaces enabled.
-The hosted Ubuntu job treats a missing bubblewrap installation, blocked user
-namespaces, or a failed readiness probe as a failure because production dispatch
-must fail closed when these boundaries are unavailable.
-The sandbox also requires the root-owned `/usr/bin/prlimit` from `util-linux`.
-It applies the process-count limit inside the new namespace, immediately before
-the adapter starts, so the host account's existing tasks cannot block namespace
-creation on a shared runner.
 
 Security lint exceptions must describe the concrete reason at the narrowest applicable scope. Offline tests use synthetic credentials and noncryptographic seeded fuzzing; standalone scripts may set up the repository import path before imports. Public string-enum behavior is preserved rather than migrated solely to satisfy a style rule. Production authorization storage errors must propagate, and XML imports must reject entity declarations before parsing imported data.
 
@@ -223,8 +204,8 @@ If an administrative change, refactor, or typo fix requires an exemption, provid
 7. **Evidence Bundle Validation** (`scripts/agent/bundle_evidence.py --check`): Ensures evidence receipts adhere to schema constraints.
 8. **Host Marketplace Synchronization** (`python3 -m cops generate --check`): Verifies that `.github/`, `.claude-plugin/`, and `.agents/` marketplace files match `catalog/plugins.json`.
 9. **ATT&CK Coverage Check** (`python3 -m cops coverage --check`): Validates MITRE ATT&CK matrix mappings.
-10. **Plugin Test Suites** (`python3 -m cops check`): Runs declared offline verification suites across all 25 plugins.
-11. **Pytest & Unittest Suites**: Executes all acceptance scenarios (`pytest tests`) and skill unittests.
+10. **Retained Offline Tests**: Runs the named pytest selections in [the baseline script](../scripts/agent/check.py) for offline evidence workflows, installation, historical readers, and rejection of retired execution. It does not run unrestricted pytest discovery.
+11. **Built-Wheel Smoke**: Builds the wheel, installs it outside the checkout, and checks CLI help and offline diagnostics, Codex and OpenCode skill layouts, representative local review and report export, and rejection of retired execution.
 12. **Git Diff Check**: Confirms no trailing whitespace or corrupt line endings exist.
 
 ---
@@ -336,14 +317,14 @@ and separately analyzes Actions workflows.
 
 Typed network changes require `tests/test_network_policy_inputs.py` and the
 package correction demo, including vulnerable, corrected and incomplete inputs.
-Synchronize all artifact runtimes after shared parser edits. Keep policy
-predictions distinct from measured enforcement when recording laboratory readiness.
+Synchronize all artifact runtimes after shared parser edits. Label policy
+predictions as offline analysis, not measured enforcement.
 
 For typed TLS/JWT evidence, install the declared `crypto` extra and run
 `python -m pytest -q tests/test_crypto_inputs.py tests/test_jwt_verification.py`.
 Use ephemeral keys and public certificate fixtures; never commit private key
-material or usable credentials. Run `tests/test_service_laboratory.py` and the
-strict laboratory gate to compare offline outcomes with actual requests.
+material or usable credentials. These fixtures validate offline handling, not
+connections to real endpoints.
 
 Workflow signing is also an explicit `crypto`-extra path. Do not add a runtime
 crypto import to workflow startup: use a subprocess with site packages disabled
