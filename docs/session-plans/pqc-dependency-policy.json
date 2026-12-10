@@ -1,0 +1,53 @@
+{
+  "stage": "implementation",
+  "request": "Require post-quantum adoption as supported and keep dependencies current through recurring compatibility checks and unit-tested fixes.",
+  "scope": "Update the COPS constitution, root agent instructions, and detailed agent contract. Add unit coverage for policy requirements.",
+  "setup": "Use the repository root and a Python 3.14 or newer environment with requirements.txt installed.",
+  "constraints": "This documentation change leaves algorithms, package versions, data flows, and trust boundaries unchanged, so the threat model needs no update.",
+  "steps": [
+    {
+      "action": "Record the adoption, compatibility and fallback requirements in the governance documents and check the policy against the prior and updated documents.",
+      "paths": [
+        ".specify/memory/constitution.md",
+        "AGENTS.md",
+        "docs/AGENT_CONTRACT.md",
+        "tests/test_maintenance_policy.py"
+      ],
+      "verify": {
+        "command": "python -m unittest discover -s tests -p test_maintenance_policy.py",
+        "expected": "Both tests fail against the prior documents and pass with the updated requirements."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "COPS constitution and agent contract",
+      "given": "A contributor is reviewing cryptographic support or preparing a dependency update.",
+      "when": "Read the governing requirements.",
+      "then": "They require standardized adoption, monthly dependency review and regression unit tests for breaking upgrades.",
+      "paths": [
+        ".specify/memory/constitution.md",
+        "docs/AGENT_CONTRACT.md",
+        "tests/test_maintenance_policy.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_maintenance_policy.py::MaintenancePolicyTests::test_adoption_and_dependency_reviews_are_required"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "COPS constitution and agent contract",
+      "given": "A peer lacks post-quantum support or a dependency upgrade breaks compatibility.",
+      "when": "Read the documented rules for a temporary fallback or deferral.",
+      "then": "The policy bars silent downgrade and requires compatibility evidence, ownership and follow-up for deferred adoption or upgrades.",
+      "paths": [
+        ".specify/memory/constitution.md",
+        "docs/AGENT_CONTRACT.md",
+        "tests/test_maintenance_policy.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_maintenance_policy.py::MaintenancePolicyTests::test_compatibility_exceptions_require_explicit_follow_up"
+    }
+  ],
+  "pending": []
+}
