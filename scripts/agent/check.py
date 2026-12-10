@@ -50,6 +50,7 @@ def main() -> int:
         run([sys.executable, "scripts/agent/bundle_evidence.py", "--check"]),
         run([sys.executable, "-m", "cops", "generate", "--check"]),
         run([sys.executable, "-m", "cops", "coverage", "--check"]),
+        run([sys.executable, "tools/generate_sbom.py", "--check"]),
     ]
     if (ROOT / "tests").is_dir():
         checks.append(
@@ -75,6 +76,7 @@ def main() -> int:
                     "tests/test_stored_evidence.py",
                     "tests/test_report_exports.py",
                     "tests/test_offline_research.py",
+                    "tests/test_sbom.py",
                     "tests/step_defs/test_skill_install_steps.py",
                     "tests/step_defs/test_sentinel_native_skill_steps.py",
                     "-k",

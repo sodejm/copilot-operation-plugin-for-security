@@ -96,6 +96,31 @@ compatibility issue present in 9.0.0. These constraints
 are not a lockfile. CI runs the full repository gate on Ubuntu with Python 3.14
 and focused portability checks on Linux, macOS, and Windows with Python 3.14.
 
+## Python runtime SBOM
+
+[sbom.cdx.json](sbom.cdx.json) is the CycloneDX 1.6 inventory for the COPS Python
+package. It records resolved packages and dependency edges across the supported
+Python environments, including the published `crypto` and `evtx` extras and
+their transitive dependencies. A component marked `optional` is only reachable
+through an extra. The `cops:dependency:condition` properties record the extra or
+environment marker for each conditional edge.
+
+When `pyproject.toml` changes or you update the Python runtime resolution, use
+Python 3.14 and uv 0.13.13 to refresh the lock and inventory:
+
+```sh
+uv lock --no-config
+python tools/generate_sbom.py
+uv lock --check --offline --no-config
+python tools/generate_sbom.py --check
+```
+
+Commit the updated inputs and SBOM together. `make check` verifies the tracked
+inventory. The **CycloneDX SBOM freshness** pull request check also verifies the
+lock against the manifest offline. The inventory covers the package resolution.
+Contributor and workflow tooling, host commands, vendored content, and native
+libraries embedded in upstream wheels are outside this scope.
+
 ## Offline setup
 
 On a connected machine with the same operating system, architecture, and Python

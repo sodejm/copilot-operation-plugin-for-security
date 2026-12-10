@@ -42,6 +42,10 @@ and skills; distinguish included capabilities from potential future add-ons.
   readiness or qualify Sentinel hunts.
 - Contract checks include repository sources and newly added files, exclude
   Git-ignored local artifacts, and do not follow symlinks outside the checkout.
+- The tracked CycloneDX inventory represents the resolved Python runtime,
+  including the published extras and transitive Python packages. The local
+  aggregate gate rejects a missing or stale BOM. Pull request CI also rejects
+  a stale lock and requires the named SBOM job in aggregate validation.
 - Documentation describes actual local commands and distinguishes static checks
   from host integration or publishing evidence.
 - Imported PARK material retains its Apache license and recorded provenance.

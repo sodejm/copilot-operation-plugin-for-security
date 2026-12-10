@@ -453,6 +453,13 @@ validation before the affected release/capability expansion and schedule P2 with
   versions before any remote update. Dependency downloads and mutable advisory
   feeds still require trusted distribution/cache access; these pins do not freeze
   transitive dependencies or establish comprehensive vulnerability coverage.
+- Runtime dependency inventory: The tracked CycloneDX SBOM records the locked
+  Python package graph and its published extras. Pull request CI uses a
+  commit-pinned setup action and a pinned uv release to check the lock offline,
+  then checks that the SBOM matches its inputs. This control detects inventory
+  drift within the Python runtime scope. Build tools, host dependencies,
+  vendored content and embedded native libraries have separate supply-chain
+  exposure.
 - Proposed mitigation and validation: Inventory and pin applicable dependencies/actions/images; review changes, scan known issues and verify exact release artifact provenance.
 - Residual risk / status: unverified; human review and evidence pending. Retain
   this entry until a reviewer records outcome, exact revision and remaining risk.

@@ -87,5 +87,7 @@ before publishing a draft. On both draft and ready PRs, the required
 `Isolated service laboratory` check exercises the offline Phase 1 fixtures,
 installer boundaries and client contracts on Linux. The three `Operator smoke`
 checks install the Codex and OpenCode layouts and run every copied launcher on
-Linux, macOS and Windows. The required `validate` check passes when all four
-jobs succeed. GitHub's draft state prevents merging until the PR is ready.
+Linux, macOS and Windows. The required `CycloneDX SBOM freshness` check
+verifies the runtime lock and the tracked inventory. The required `validate`
+check passes when those five jobs succeed. GitHub's draft state prevents merging
+until the PR is ready.

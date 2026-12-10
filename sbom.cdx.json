@@ -1,0 +1,129 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:pypi/cops@0.1.0",
+      "name": "cops",
+      "version": "0.1.0",
+      "purl": "pkg:pypi/cops@0.1.0",
+      "properties": [
+        {
+          "name": "cops:dependency:condition",
+          "value": "{\"extra\": \"crypto\", \"ref\": \"pkg:pypi/cryptography@50.0.2\"}"
+        },
+        {
+          "name": "cops:dependency:condition",
+          "value": "{\"extra\": \"evtx\", \"ref\": \"pkg:pypi/hexdump@3.3\"}"
+        },
+        {
+          "name": "cops:dependency:condition",
+          "value": "{\"extra\": \"evtx\", \"ref\": \"pkg:pypi/python-evtx@0.8.1\"}"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "cops:input:sha256:pyproject.toml",
+        "value": "502b792bad4c9405876e3bd0ebbd8707f7b13702e08d3bf3626e57c9a90a3d7b"
+      },
+      {
+        "name": "cops:input:sha256:uv.lock",
+        "value": "a1c3b6e5914155f8834cf925a90313b24d73c3d01496afd3e4aba2108af7a78a"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/cffi@2.1.1",
+      "name": "cffi",
+      "version": "2.1.1",
+      "purl": "pkg:pypi/cffi@2.1.1",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "cops:dependency:condition",
+          "value": "{\"marker\": \"implementation_name != 'PyPy'\", \"ref\": \"pkg:pypi/pycparser@3.12\"}"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/cryptography@50.0.2",
+      "name": "cryptography",
+      "version": "50.0.2",
+      "purl": "pkg:pypi/cryptography@50.0.2",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "cops:dependency:condition",
+          "value": "{\"marker\": \"platform_python_implementation != 'PyPy'\", \"ref\": \"pkg:pypi/cffi@2.1.1\"}"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/hexdump@3.3",
+      "name": "hexdump",
+      "version": "3.3",
+      "purl": "pkg:pypi/hexdump@3.3",
+      "scope": "optional"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pycparser@3.12",
+      "name": "pycparser",
+      "version": "3.12",
+      "purl": "pkg:pypi/pycparser@3.12",
+      "scope": "optional"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/python-evtx@0.8.1",
+      "name": "python-evtx",
+      "version": "0.8.1",
+      "purl": "pkg:pypi/python-evtx@0.8.1",
+      "scope": "optional"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:pypi/cffi@2.1.1",
+      "dependsOn": [
+        "pkg:pypi/pycparser@3.12"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/cops@0.1.0",
+      "dependsOn": [
+        "pkg:pypi/cryptography@50.0.2",
+        "pkg:pypi/hexdump@3.3",
+        "pkg:pypi/python-evtx@0.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/cryptography@50.0.2",
+      "dependsOn": [
+        "pkg:pypi/cffi@2.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/hexdump@3.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pycparser@3.12",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/python-evtx@0.8.1",
+      "dependsOn": [
+        "pkg:pypi/hexdump@3.3"
+      ]
+    }
+  ]
+}
