@@ -59,9 +59,7 @@ _PACKAGE_SKILLS = {
     ("cops-supply-chain-specialist", "artifact-security-workbench", "supply-chain-cicd-workbench"): (
         "vulnerability-management"
     ),
-    ("cops-tls-crypto-specialist", "artifact-security-workbench", "tls-crypto-workbench"): (
-        "vulnerability-management"
-    ),
+    ("cops-tls-crypto-specialist", "artifact-security-workbench", "tls-crypto-workbench"): ("vulnerability-management"),
 }
 
 

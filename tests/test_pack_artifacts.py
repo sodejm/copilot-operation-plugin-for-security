@@ -31,6 +31,22 @@ REPORT_ARGS = (
 )
 
 
+@pytest.mark.parametrize(
+    "package",
+    [
+        "identity-access/secrets-remediation-workbench",
+        "vulnerability-management/network-segmentation-workbench",
+    ],
+)
+def test_retained_artifact_runtimes_match_canonical_sources(package):
+    vendor = ROOT / "plugins" / package / "vendor"
+    hashes = json.loads((vendor / "runtime-lock.json").read_text(encoding="utf-8"))["files"]
+    for source in ("cops/assessments/__main__.py", "catalog/schemas/specialist-handoff.schema.json"):
+        packaged = (vendor / "runtime" / source).read_bytes()
+        assert packaged == (ROOT / source).read_bytes(), source
+        assert hashlib.sha256(packaged).hexdigest() == hashes[source], source
+
+
 @pytest.fixture(scope="module")
 def installed(tmp_path_factory):
     project = tmp_path_factory.mktemp("native-artifacts")

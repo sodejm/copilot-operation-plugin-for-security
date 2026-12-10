@@ -271,9 +271,43 @@
         "command": "python -m pytest -q tests/test_pack_artifacts.py",
         "expected": "The portable export matches installed reports and runs all 12 correction cases without source dependencies."
       }
+    },
+    {
+      "action": "Synchronize the retained standalone workbenches with the consolidated assessment CLI and handoff schema.",
+      "paths": [
+        "plugins/identity-access/secrets-remediation-workbench/vendor/runtime-lock.json",
+        "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/catalog/schemas/specialist-handoff.schema.json",
+        "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/assessments/__main__.py",
+        "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime-lock.json",
+        "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/catalog/schemas/specialist-handoff.schema.json",
+        "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/assessments/__main__.py",
+        "tests/test_pack_artifacts.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_pack_artifacts.py::test_retained_artifact_runtimes_match_canonical_sources",
+        "expected": "Both retained packages match canonical sources and their runtime locks."
+      }
     }
   ],
   "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "retained standalone workbench runtime",
+      "given": "The secrets and network segmentation packages ship their own offline runtime",
+      "when": "The assessment CLI and handoff schema are read from each package",
+      "then": "The vendored files match the canonical sources byte for byte and the runtime lock records their hashes.",
+      "paths": [
+        "plugins/identity-access/secrets-remediation-workbench/vendor/runtime-lock.json",
+        "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/catalog/schemas/specialist-handoff.schema.json",
+        "plugins/identity-access/secrets-remediation-workbench/vendor/runtime/cops/assessments/__main__.py",
+        "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime-lock.json",
+        "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/catalog/schemas/specialist-handoff.schema.json",
+        "plugins/vulnerability-management/network-segmentation-workbench/vendor/runtime/cops/assessments/__main__.py",
+        "tests/test_pack_artifacts.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_pack_artifacts.py::test_retained_artifact_runtimes_match_canonical_sources"
+    },
     {
       "kind": "success",
       "entrypoint": "portable package export and installed artifact report",

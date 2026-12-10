@@ -76,7 +76,7 @@ def _decode_artifacts(value: Any) -> list[dict[str, object]]:
                 raise ArtifactAssessmentError("invalid_content_b64")
             try:
                 item["content"] = base64.b64decode(item.pop("content_b64"), validate=True)
-            except (binascii.Error, ValueError):
+            except binascii.Error, ValueError:
                 raise ArtifactAssessmentError("invalid_content_b64") from None
         decoded.append(item)
     return decoded
@@ -85,7 +85,7 @@ def _decode_artifacts(value: Any) -> list[dict[str, object]]:
 def _load_artifacts(path: str) -> list[dict[str, object]]:
     try:
         value = json.loads(_read_bounded(path))
-    except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+    except json.JSONDecodeError, UnicodeDecodeError, RecursionError:
         raise ArtifactAssessmentError("invalid_input_json") from None
     return _decode_artifacts(value)
 
