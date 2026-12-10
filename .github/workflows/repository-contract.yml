@@ -74,6 +74,8 @@ jobs:
         with:
           version: "0.13.13"
           require-checksums: true
+          # SHA-256 of uv-x86_64-unknown-linux-gnu.tar.gz from the uv 0.13.13 release.
+          checksum: "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
           enable-cache: false
       - name: Verify the lock and tracked CycloneDX inventory
         run: |

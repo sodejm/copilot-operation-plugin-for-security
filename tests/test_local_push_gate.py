@@ -116,6 +116,17 @@ class PolicyTests(unittest.TestCase):
                     proc.returncode == 0, pack == smoke == sbom == "success"
                 )
 
+    def test_sbom_uv_checksum_matches_pinned_linux_release(self):
+        workflow = (ROOT / GATE.REVIEW_WORKFLOW).read_text()
+        sbom = workflow.split("\n  sbom:\n", 1)[1].split("\n  validate:\n", 1)[0]
+        self.assertIn("runs-on: ubuntu-24.04", sbom)
+        self.assertIn('version: "0.13.13"', sbom)
+        self.assertIn("require-checksums: true", sbom)
+        self.assertIn(
+            'checksum: "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"',
+            sbom,
+        )
+
     def test_draft_defers_only_the_full_suite(self):
         def commands(profile):
             with (
