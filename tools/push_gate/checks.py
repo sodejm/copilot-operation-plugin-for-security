@@ -20,14 +20,14 @@ def cops_full_suite(python):
     """Run the same full COPS suite locally and on review promotion."""
     run("make", "check", "PYTHON=" + python)
     # Approved controller snapshots are verified copies removed during the test.
-    # Counting them duplicates source coverage and leaves no file for reporting.
+    # Pytest temporary copies also duplicate source and can disappear before reporting.
     run(
         python,
         "-m",
         "coverage",
         "run",
         "--branch",
-        "--omit=*/cops-auth-source-*/*",
+        "--omit=*/cops-auth-source-*/*,*/pytest-of-*/pytest-*/*",
         "-m",
         "pytest",
     )

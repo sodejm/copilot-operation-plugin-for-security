@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Analyze scoped Active Directory inventory, provenance, and candidate privilege paths offline.",
   "author": {"name": "Justin Soderberg", "url": "https://github.com/sodejm"},
-  "repository": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "repository": "https://github.com/sodejm/cops",
   "license": "PolyForm-Noncommercial-1.0.0",
   "keywords": ["active-directory", "ad", "cybersecurity", "identity", "offline-analysis", "privilege-paths"],
   "extensions": {

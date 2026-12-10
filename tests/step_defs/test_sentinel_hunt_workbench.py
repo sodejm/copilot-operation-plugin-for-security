@@ -15,7 +15,9 @@ PLUGIN = ROOT / "plugins/detection-hunting/sentinel-hunt-workbench"
 CLI = PLUGIN / "scripts/huntwb.py"
 if str(PLUGIN) not in sys.path:
     sys.path.insert(0, str(PLUGIN))
-from huntwb.catalog import _reference_record  # noqa: E402 - package path is bootstrapped above
+from huntwb.adapters import build_adapters, verify_adapters  # noqa: E402
+from huntwb.catalog import _reference_record  # noqa: E402
+from huntwb.errors import ContentError  # noqa: E402
 
 scenarios("../../specs/features/sentinel_hunt_workbench.feature")
 
@@ -70,9 +72,7 @@ def sentinel_package(context):
 
 @when("I classify a reference URL that embeds an authoritative hostname")
 def classify_embedded_authoritative_hostname(context):
-    context["reference"] = _reference_record(
-        "https://untrusted.example/path?next=learn.microsoft.com"
-    )
+    context["reference"] = _reference_record("https://untrusted.example/path?next=learn.microsoft.com")
 
 
 @then("the reference is classified as a vendor framework")
@@ -109,9 +109,7 @@ def render_injection(context, hunt_id, tmp_path):
     parameters["workspace_id"] = "00000000-0000-4000-8000-000000000001 | take 1"
     path = tmp_path / "unsafe-parameters.json"
     path.write_text(json.dumps(parameters), encoding="utf-8")
-    context["result"] = cli(
-        "render", hunt_id, "--surface", "sentinel_analytics", "--params", path
-    )
+    context["result"] = cli("render", hunt_id, "--surface", "sentinel_analytics", "--params", path)
 
 
 @then("rendering fails closed as a content validation error")
@@ -149,7 +147,7 @@ def mutations_are_caught(context):
 
 
 @when("I verify the generated platform adapters")
-def verify_adapters(context):
+def verify_platform_adapters(context):
     context["result"] = cli("verify-adapters")
 
 
@@ -164,6 +162,18 @@ def adapters_match(context):
     assert document["generated_file_count"] == 29
     assert len(document["canonical_skill_bundle_sha256"]) == 64
     assert len(document["manifest_sha256"]) == 64
+
+
+def test_rejects_stale_adapter_manifest(tmp_path):
+    adapters = tmp_path / "adapters"
+    build_adapters(adapters)
+    manifest = adapters / "manifest.json"
+    document = json.loads(manifest.read_text(encoding="utf-8"))
+    document["canonical_skill_bundle_sha256"] = "0" * 64
+    manifest.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    with pytest.raises(ContentError, match="adapter manifest drift detected"):
+        verify_adapters(adapters)
 
 
 @when("I create a release qualification report")

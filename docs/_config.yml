@@ -5,7 +5,7 @@ description: >-
   plugins, 21 specialist AI agent profiles, and deterministic verification tools for GitHub Copilot,
   Claude Code, and Codex.
 url: "https://sodejm.github.io"
-baseurl: "/copilot-operation-plugin-for-security"
+baseurl: "/cops"
 theme: jekyll-theme-cayman
 markdown: kramdown
 kramdown:

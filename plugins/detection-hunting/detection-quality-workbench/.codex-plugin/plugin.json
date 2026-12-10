@@ -4,7 +4,7 @@
     "url": "https://github.com/sodejm"
   },
   "description": "Evaluate detection rule quality, dependencies, schema drift, and regression baselines for Sentinel KQL and Splunk SPL.",
-  "homepage": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "homepage": "https://github.com/sodejm/cops",
   "interface": {
     "displayName": "COPS Detection Quality & Regression Workbench",
     "shortDescription": "Detection quality, schema drift, and regression testing.",
@@ -35,7 +35,7 @@
   ],
   "license": "PolyForm-Noncommercial-1.0.0",
   "name": "detection-quality-workbench",
-  "repository": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "repository": "https://github.com/sodejm/cops",
   "skills": "./skills/",
   "version": "0.1.0"
 }

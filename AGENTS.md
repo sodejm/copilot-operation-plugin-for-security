@@ -29,3 +29,6 @@ Ask when these conflict or consequential authorization is unclear.
 - Follow the full contract's authorization, checkpoint, routing, validation,
   documentation and handoff requirements. Local checks, commits, pushed branches,
   merged PRs, releases and deployments are distinct evidence and delivery states.
+- Follow the repository requirements for [post-quantum adoption](docs/AGENT_CONTRACT.md#post-quantum-cryptography)
+  and [monthly dependency maintenance](docs/AGENT_CONTRACT.md#dependency-maintenance-and-compatibility),
+  including compatibility checks and regression unit tests for upgrade fixes.

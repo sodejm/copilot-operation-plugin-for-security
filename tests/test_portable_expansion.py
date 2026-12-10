@@ -60,7 +60,7 @@ def test_web_api_vendored_runtime_manifest_matches_files() -> None:
 def test_installed_web_api_omits_retired_replay(tmp_path: Path) -> None:
     installed = tmp_path / "installed/vendor"
     shutil.copytree(WEB_API_VENDOR, installed, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    subprocess.run(
+    result = subprocess.run(
         [
             sys.executable,
             "-I",
@@ -83,6 +83,7 @@ assert find_spec("cops.web_api.replay") is None
         capture_output=True,
         text=True,
     )
+    assert result.stdout == result.stderr == ""
 
 
 def test_portable_export_preserves_expansion_assets_and_runs_installed_demo(
@@ -155,6 +156,7 @@ def test_portable_export_preserves_expansion_assets_and_runs_installed_demo(
         '''#!/usr/bin/env python3
 """Import a saved API inventory using only this installed package."""
 
+from importlib.util import find_spec
 import json
 from pathlib import Path
 import sys
@@ -165,6 +167,7 @@ sys.path.insert(0, str(PACKAGE_ROOT / "vendor"))
 from cops.web_api import importer
 
 inventory = importer.import_openapi(PACKAGE_ROOT / "examples/openapi.json")
+assert find_spec("cops.web_api.replay") is None
 print(
     json.dumps(
         {
@@ -217,6 +220,7 @@ print(
         capture_output=True,
         text=True,
     )
+    assert completed.stderr == ""
     result = json.loads(completed.stdout)
     assert result == {
         "credentials_redacted": True,

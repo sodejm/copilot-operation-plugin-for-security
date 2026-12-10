@@ -69,7 +69,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Offline AST-based code analysis, regex credential detectors, CVE reachability correlation.
 - **Boundaries**: Static code and configuration inspection only; does not ingest live SIEM streams or connect to runtime clusters.
 - **Playbook**: `plugins/logging-telemetry/security-logging-advisor/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/logging-telemetry/security-logging-advisor/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/logging-telemetry/security-logging-advisor/docs/VERIFICATION.md)
 
 #### Telemetry Proof Pack
 - **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
@@ -77,7 +77,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Pipeline topology validation, synthetic health proofs, edge-case failure mode verification.
 - **Boundaries**: Operates on simulated pipeline topologies; does not connect to live streaming buffers.
 - **Playbook**: `plugins/logging-telemetry/telemetry-proof-pack/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/logging-telemetry/telemetry-proof-pack/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/logging-telemetry/telemetry-proof-pack/docs/VERIFICATION.md)
 
 ---
 
@@ -89,7 +89,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Analysis of Competing Hypotheses (ACH), inquiry question ranking, evidence dependency graphs.
 - **Boundaries**: Decision-support framework; does not execute autonomous containment actions.
 - **Playbook**: `plugins/detection-hunting/soc-investigation-workbench/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/soc-investigation-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/soc-investigation-workbench/docs/VERIFICATION.md)
 
 #### Sentinel Hunt Workbench
 - **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
@@ -97,7 +97,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: 12 defensive threat hunts, multi-surface syntax adaptation (Sentinel vs Defender vs Data Lake), offline mutation stress-testing.
 - **Boundaries**: Synthetic event evaluation; does not authenticate to customer cloud tenants.
 - **Playbook**: `plugins/detection-hunting/sentinel-hunt-workbench/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/sentinel-hunt-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/sentinel-hunt-workbench/docs/VERIFICATION.md)
 
 #### Attack Path Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
@@ -105,7 +105,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Multi-hop directed graph traversal, blast radius calculation, choke-point identification.
 - **Boundaries**: Operates strictly on offline JSON exports; does not perform active network scanning.
 - **Playbook**: `plugins/detection-hunting/attack-path-workbench/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/attack-path-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/attack-path-workbench/docs/VERIFICATION.md)
 
 #### Detection Quality Workbench
 - **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
@@ -113,7 +113,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Offline syntax validation, query regression testing, normalization checks.
 - **Boundaries**: Syntax and regression parser; does not query live search clusters.
 - **Playbook**: `plugins/detection-hunting/detection-quality-workbench/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/detection-quality-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/detection-quality-workbench/docs/VERIFICATION.md)
 
 #### Threat Intelligence Enrichment
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
@@ -121,7 +121,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Offline feed correlation (MISP/TAXII cached formats), confidence weighting, tamper-evident provenance stamps.
 - **Boundaries**: Operates against cached local feeds; external API lookups require explicit operator opt-in.
 - **Playbook**: `plugins/detection-hunting/threat-intelligence-enrichment/skills/threat-intelligence-enrichment/SKILL.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/threat-intelligence-enrichment/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/threat-intelligence-enrichment/docs/VERIFICATION.md)
 
 ---
 
@@ -133,7 +133,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Offline tenant JSON parsing, privilege escalation graph analysis, credential hygiene scoring.
 - **Boundaries**: Ingests offline JSON exports; makes zero Microsoft Graph mutations.
 - **Playbook**: `plugins/identity-access/entra-identity-workbench/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/identity-access/entra-identity-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/identity-access/entra-identity-workbench/docs/VERIFICATION.md)
 
 #### AD Assessment Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
@@ -141,7 +141,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Bounded offline graph validation, provenance-linked candidate paths, and explicit complete, partial, or unknown coverage.
 - **Boundaries**: Candidate paths require analyst validation. The package neither queries a domain controller nor verifies live privileges or missing relationships outside the collected graph.
 - **Playbook**: `plugins/identity-access/ad-assessment-workbench/skills/ad-inventory-and-paths/SKILL.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/identity-access/ad-assessment-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/identity-access/ad-assessment-workbench/docs/VERIFICATION.md)
 
 #### Secrets Remediation Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
@@ -161,7 +161,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: SBOM ingestion (CycloneDX / SPDX), advisory CVE matching, static call-graph reachability.
 - **Boundaries**: Offline reachability analysis indicates exposure potential, not confirmed live exploitability.
 - **Playbook**: `plugins/vulnerability-management/exposure-triage-workbench/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/vulnerability-management/exposure-triage-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/vulnerability-management/exposure-triage-workbench/docs/VERIFICATION.md)
 
 #### Exploit Validation Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
@@ -169,7 +169,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Offline JSON preflight, local SHA-256 verification, exact-version membership checks, and refusal of unrecognized fields or unsafe file paths.
 - **Boundaries**: Advisory provenance, acquisition receipts, lab controls, observed effects, and cleanup remain unverified; the report never grants execution authority.
 - **Playbook**: `plugins/vulnerability-management/exploit-validation-workbench/docs/PLAYBOOK.md`
-- **Verification**: [Offline preflight playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/vulnerability-management/exploit-validation-workbench/docs/VERIFICATION.md)
+- **Verification**: [Offline preflight playbook](https://github.com/sodejm/cops/blob/main/plugins/vulnerability-management/exploit-validation-workbench/docs/VERIFICATION.md)
 
 #### Patch Security Review
 - **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
@@ -177,7 +177,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Static patch diff inspection, AST security pattern matching, regression risk classification.
 - **Boundaries**: Static diff inspection; does not execute dynamic application security or runtime exploit payloads.
 - **Playbook**: `plugins/vulnerability-management/patch-security-review/skills/patch-review/SKILL.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/vulnerability-management/patch-security-review/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/vulnerability-management/patch-security-review/docs/VERIFICATION.md)
 
 #### Artifact Security Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
@@ -205,7 +205,7 @@ for the stage-by-stage requirements and a local example.
 - **Boundaries**: Local planning and imported evidence only; no active probing, service execution, credential use, or live validation.
 - **Service handoff**: Imported protocol evidence can propose a specialist for review. A routing result does not confirm a service or vulnerability or authorize contact.
 - **Playbook**: `plugins/offensive-security/attack-surface-planner/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/attack-surface-planner/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/attack-surface-planner/docs/VERIFICATION.md)
 
 #### Kubernetes Assessment Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
@@ -213,7 +213,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Exact context tuple checks, local Namespace name and UID anchor comparison, namespace access and environment fact reporting.
 - **Boundaries**: Reads a local JSON record only. Matching local assertions do not establish live cluster identity or readiness; missing or denied access stays visible, and the report never grants execution.
 - **Playbook**: `plugins/offensive-security/kubernetes-assessment-workbench/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/kubernetes-assessment-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/kubernetes-assessment-workbench/docs/VERIFICATION.md)
 
 #### Offensive Engagement Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `planned`
@@ -221,7 +221,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Scope intake validation, CIDR collision checks, immutable action plan generation, specialist handoff review, and capability checks.
 - **Boundaries**: Scope and planning contracts only; no laboratory provisioning, worker dispatch, or network payload execution.
 - **Playbook**: `plugins/offensive-security/offensive-engagement-workbench/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/offensive-engagement-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/offensive-engagement-workbench/docs/VERIFICATION.md)
 
 #### Host Assessment Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
@@ -229,7 +229,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Strict versioned import, eight Linux or seven Windows privilege-boundary surfaces, prerequisite selection, explicit Windows bridge declarations, and distinct configuration versus reported-canary classifications.
 - **Boundaries**: No host collection or execution; imported canary assertions are not independent proof of privilege crossing or cleanup.
 - **Playbook**: `plugins/offensive-security/host-assessment-workbench/README.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/host-assessment-workbench/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/host-assessment-workbench/docs/VERIFICATION.md)
 
 #### Foundry Agent Harness
 - **Maturity**: <span class="badge badge-beta">Beta</span> | **Operational Mode**: `import`
@@ -237,7 +237,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Versioned local agent and MCP cases, observed gate denials and mock effects, paired permissive and strict controls, and offline OpenAI-, Azure-, AWS-, and GCP-shaped response cases with exact request binding and shared synthetic budget accounting.
 - **Boundaries**: No provider client, credential lookup, network call, hosted model, deployed agent, or live MCP integration. Mock outcomes do not establish provider behavior, billing, cancellation, cleanup, or operating-system isolation.
 - **Playbook**: `plugins/offensive-security/foundry-agent-harness/docs/PLAYBOOK.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/foundry-agent-harness/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/foundry-agent-harness/docs/VERIFICATION.md)
 
 #### Web API Assessment Workbench
 - **Maturity**: <span class="badge badge-experimental">Experimental</span> | **Operational Mode**: `import`
@@ -257,7 +257,7 @@ for the stage-by-stage requirements and a local example.
 - **Key Capabilities**: Static blast radius analysis and synthetic approval, receipt, rollback, and expiry fixtures.
 - **Boundaries**: Bundled local rehearsal evidence only; no live containment, general action executor, or grant of operator authority.
 - **Playbook**: `plugins/incident-response/incident-response-sandbox/skills/incident-response-sandbox/SKILL.md`
-- **Verification**: [End-to-end playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/incident-response/incident-response-sandbox/docs/VERIFICATION.md)
+- **Verification**: [End-to-end playbook](https://github.com/sodejm/cops/blob/main/plugins/incident-response/incident-response-sandbox/docs/VERIFICATION.md)
 
 ---
 

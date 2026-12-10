@@ -21,8 +21,8 @@
       "Analyze a local export and user-defined crown jewel with explicit evidence gaps and conditional paths."
     ]
   },
-  "repository": "https://github.com/sodejm/copilot-operation-plugin-for-security",
-  "homepage": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "repository": "https://github.com/sodejm/cops",
+  "homepage": "https://github.com/sodejm/cops",
   "license": "PolyForm-Noncommercial-1.0.0",
   "keywords": [
     "cybersecurity",

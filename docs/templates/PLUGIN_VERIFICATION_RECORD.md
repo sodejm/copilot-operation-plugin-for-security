@@ -1,7 +1,7 @@
 # Plugin verification record
 
 Template only. Replace every placeholder; no step has been performed by copying
-this file. See [the qualification guide](https://sodejm.github.io/copilot-operation-plugin-for-security/plugin-verification.html)
+this file. See [the qualification guide](https://sodejm.github.io/cops/plugin-verification.html)
 for the required gates and documentation update process.
 
 ## Identity and scope

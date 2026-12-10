@@ -20,29 +20,29 @@ limits. The index deliberately does not repeat status labels.
 
 | Plugin | End-to-end verification playbook |
 | :--- | :--- |
-| COPS Security Logging Advisor | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/logging-telemetry/security-logging-advisor/docs/VERIFICATION.md) |
-| COPS SOC Investigation Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/soc-investigation-workbench/docs/VERIFICATION.md) |
-| COPS Sentinel Hunt Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/sentinel-hunt-workbench/docs/VERIFICATION.md) |
-| COPS Attack Path Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/attack-path-workbench/docs/VERIFICATION.md) |
-| COPS Attack Surface Planner | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/attack-surface-planner/docs/VERIFICATION.md) |
-| COPS Kubernetes Assessment Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/kubernetes-assessment-workbench/docs/VERIFICATION.md) |
-| COPS AD Assessment Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/identity-access/ad-assessment-workbench/docs/VERIFICATION.md) |
-| COPS Entra Identity Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/identity-access/entra-identity-workbench/docs/VERIFICATION.md) |
-| COPS Exposure Triage Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/vulnerability-management/exposure-triage-workbench/docs/VERIFICATION.md) |
-| COPS Exploit Validation Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/vulnerability-management/exploit-validation-workbench/docs/VERIFICATION.md) |
-| COPS Microsoft Foundry Adversarial Agent Review Harness | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/foundry-agent-harness/docs/VERIFICATION.md) |
-| COPS Detection Quality & Regression Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/detection-quality-workbench/docs/VERIFICATION.md) |
-| COPS Patch Security Review | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/vulnerability-management/patch-security-review/docs/VERIFICATION.md) |
-| COPS Threat Intelligence Enrichment | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/detection-hunting/threat-intelligence-enrichment/docs/VERIFICATION.md) |
-| COPS Telemetry-to-Detection Proof Pack | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/logging-telemetry/telemetry-proof-pack/docs/VERIFICATION.md) |
-| COPS Incident Response Sandbox | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/incident-response/incident-response-sandbox/docs/VERIFICATION.md) |
-| COPS Host Assessment Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/host-assessment-workbench/docs/VERIFICATION.md) |
-| COPS Offensive Engagement Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/offensive-engagement-workbench/docs/VERIFICATION.md) |
-| COPS Governance Evidence Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/governance-compliance/governance-evidence-workbench/docs/VERIFICATION.md) |
+| COPS Security Logging Advisor | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/logging-telemetry/security-logging-advisor/docs/VERIFICATION.md) |
+| COPS SOC Investigation Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/soc-investigation-workbench/docs/VERIFICATION.md) |
+| COPS Sentinel Hunt Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/sentinel-hunt-workbench/docs/VERIFICATION.md) |
+| COPS Attack Path Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/attack-path-workbench/docs/VERIFICATION.md) |
+| COPS Attack Surface Planner | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/attack-surface-planner/docs/VERIFICATION.md) |
+| COPS Kubernetes Assessment Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/kubernetes-assessment-workbench/docs/VERIFICATION.md) |
+| COPS AD Assessment Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/identity-access/ad-assessment-workbench/docs/VERIFICATION.md) |
+| COPS Entra Identity Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/identity-access/entra-identity-workbench/docs/VERIFICATION.md) |
+| COPS Exposure Triage Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/vulnerability-management/exposure-triage-workbench/docs/VERIFICATION.md) |
+| COPS Exploit Validation Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/vulnerability-management/exploit-validation-workbench/docs/VERIFICATION.md) |
+| COPS Microsoft Foundry Adversarial Agent Review Harness | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/foundry-agent-harness/docs/VERIFICATION.md) |
+| COPS Detection Quality & Regression Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/detection-quality-workbench/docs/VERIFICATION.md) |
+| COPS Patch Security Review | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/vulnerability-management/patch-security-review/docs/VERIFICATION.md) |
+| COPS Threat Intelligence Enrichment | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/detection-hunting/threat-intelligence-enrichment/docs/VERIFICATION.md) |
+| COPS Telemetry-to-Detection Proof Pack | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/logging-telemetry/telemetry-proof-pack/docs/VERIFICATION.md) |
+| COPS Incident Response Sandbox | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/incident-response/incident-response-sandbox/docs/VERIFICATION.md) |
+| COPS Host Assessment Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/host-assessment-workbench/docs/VERIFICATION.md) |
+| COPS Offensive Engagement Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/offensive-engagement-workbench/docs/VERIFICATION.md) |
+| COPS Governance Evidence Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/governance-compliance/governance-evidence-workbench/docs/VERIFICATION.md) |
 | COPS Artifact Security Workbench | [Run the playbook](../plugins/vulnerability-management/artifact-security-workbench/docs/VERIFICATION.md) |
-| COPS Secrets Remediation Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/identity-access/secrets-remediation-workbench/docs/VERIFICATION.md) |
-| COPS Network Segmentation Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/vulnerability-management/network-segmentation-workbench/docs/VERIFICATION.md) |
-| COPS Web API Assessment Workbench | [Run the playbook](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/plugins/offensive-security/web-api-assessment-workbench/docs/VERIFICATION.md) |
+| COPS Secrets Remediation Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/identity-access/secrets-remediation-workbench/docs/VERIFICATION.md) |
+| COPS Network Segmentation Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/vulnerability-management/network-segmentation-workbench/docs/VERIFICATION.md) |
+| COPS Web API Assessment Workbench | [Run the playbook](https://github.com/sodejm/cops/blob/main/plugins/offensive-security/web-api-assessment-workbench/docs/VERIFICATION.md) |
 
 ## Prepare the run
 

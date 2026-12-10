@@ -29,7 +29,7 @@ OUT="${TMPDIR:-/tmp}/cops-soc-playback-$(date +%s)"
 python3 "$PACKAGE/scripts/run_demo.py" --out-dir "$OUT"
 ```
 
-The directory must not already exist. A successful run writes `playback-summary.json` with `status: passed` and creates `malicious`, `benign`, and `insufficient_evidence` subdirectories. See the [malicious-access walkthrough](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/docs/investigate-malicious-access.md) for the expected decisions and files.
+The directory must not already exist. A successful run writes `playback-summary.json` with `status: passed` and creates `malicious`, `benign`, and `insufficient_evidence` subdirectories. See the [malicious-access walkthrough](https://github.com/sodejm/cops/blob/main/docs/investigate-malicious-access.md) for the expected decisions and files.
 
 Without `--out-dir`, the runner uses an owner-only temporary directory, removes it after success or failure, and returns the three-case assessment inline as `playback_summary` without reporting an internal path. Use an explicit new output directory only when you need to retain artifacts for review.
 

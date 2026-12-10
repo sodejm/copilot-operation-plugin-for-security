@@ -4,7 +4,7 @@
     "url": "https://github.com/sodejm"
   },
   "description": "Trace synthetic test markers across Cribl Stream routing, Splunk and Sentinel indexing, and detection evaluation to prove pipeline health.",
-  "homepage": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "homepage": "https://github.com/sodejm/cops",
   "interface": {
     "displayName": "COPS Telemetry-to-Detection Proof Pack",
     "shortDescription": "End-to-end telemetry and detection pipeline verification.",
@@ -35,7 +35,7 @@
   ],
   "license": "PolyForm-Noncommercial-1.0.0",
   "name": "telemetry-proof-pack",
-  "repository": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "repository": "https://github.com/sodejm/cops",
   "skills": "./skills/",
   "version": "0.1.0"
 }

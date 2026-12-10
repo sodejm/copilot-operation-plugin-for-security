@@ -4,7 +4,7 @@
     "url": "https://github.com/sodejm"
   },
   "description": "Plan and review bounded, evidence-backed SOC investigations without executing queries or response actions.",
-  "homepage": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "homepage": "https://github.com/sodejm/cops",
   "interface": {
     "displayName": "COPS SOC Investigation Workbench",
     "shortDescription": "Plan and review bounded SOC investigations.",
@@ -28,7 +28,7 @@
   ],
   "license": "PolyForm-Noncommercial-1.0.0",
   "name": "soc-investigation-workbench",
-  "repository": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "repository": "https://github.com/sodejm/cops",
   "skills": "./skills/",
   "version": "0.1.0"
 }

@@ -1,0 +1,309 @@
+{
+  "stage": "implementation",
+  "request": "Consolidate the three open dependency updates and merge after verification.",
+  "scope": "Update pytest-bdd minimum and both pinned CodeQL action steps; retain pytest upper bound and existing security controls. Repair pre-existing adapter and CodeQL configuration test failures exposed by the push gate. Align portable playback checks with retained offline demo contracts.",
+  "setup": "From repository root install contributor test dependencies and run make check.",
+  "constraints": "Preserve the existing pytest upper bound and pin both CodeQL steps to the same 4.39.5 commit. Do not bypass hosted checks. Hosted CodeQL execution and cross-platform checks are verified after the branch is pushed; local configuration tests do not prove hosted execution.",
+  "steps": [
+    {
+      "action": "Apply the three dependency updates and document the threat-model rationale.",
+      "paths": [
+        "requirements.txt",
+        ".github/workflows/codeql.yml",
+        "CONTRIBUTING.md",
+        "docs/THREAT_MODEL.md"
+      ],
+      "verify": {
+        "command": "make check",
+        "expected": "The repository validation suite succeeds."
+      }
+    },
+    {
+      "action": "Repair stale test assumptions from retired runtime definitions while retaining command assembly, injection rejection and production CodeQL coverage checks.",
+      "paths": [
+        "tests/step_defs/test_adapter_registry_steps.py",
+        "tests/test_codeql_configuration.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/step_defs/test_adapter_registry_steps.py tests/test_codeql_configuration.py",
+        "expected": "All adapter scenarios and CodeQL configuration tests pass."
+      }
+    },
+    {
+      "action": "Align portable playback expectations with the retained offline demos.",
+      "paths": [
+        "tests/step_defs/test_portable_operator_workflow.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/step_defs/test_portable_operator_workflow.py",
+        "expected": "Playback checks pass and reject missing, unsafe, or inconsistent demo output."
+      }
+    },
+    {
+      "action": "Keep aggregate-gate failure propagation coverage aligned with the retained coverage check.",
+      "paths": [
+        "tests/step_defs/test_repository_conformance.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/step_defs/test_repository_conformance.py",
+        "expected": "The aggregate gate propagates a failing retained check and still runs tests."
+      }
+    },
+    {
+      "action": "Verify invalid model catalogs fail before advisory routing without relying on retired authorization.",
+      "paths": [
+        "tests/test_model_advisor.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_model_advisor.py tests/test_retired_cli.py",
+        "expected": "Invalid catalogs and retired authorization fail closed."
+      }
+    },
+    {
+      "action": "Align installed package and laboratory tests with the retired collectors and retained offline API inventory.",
+      "paths": [
+        "tests/test_evtx_runtime_build.py",
+        "tests/test_git_history_scanner.py",
+        "tests/test_portable_expansion.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_evtx_runtime_build.py tests/test_git_history_scanner.py tests/test_portable_expansion.py",
+        "expected": "Retired entry points are absent and installed offline inventory and scanner library boundaries pass."
+      }
+    },
+    {
+      "action": "Align specialist handoff tests with registered passive discovery while preserving workflow binding and rejection checks.",
+      "paths": [
+        "tests/test_specialist_handoff.py",
+        "tests/step_defs/test_specialist_workflow_handoff_steps.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_specialist_handoff.py tests/step_defs/test_specialist_workflow_handoff_steps.py",
+        "expected": "Registered workflow handoffs succeed and invalid or altered bindings are rejected."
+      }
+    },
+    {
+      "action": "Exclude disposable pytest source copies from coverage reports.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "tests/test_local_push_gate.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_local_push_gate.py",
+        "expected": "The push gate runs coverage with temporary copies excluded and still reports repository source."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "Contributor prerequisite preflight",
+      "given": "Declared test dependencies are installed in a supported environment.",
+      "when": "The prerequisite preflight runs.",
+      "then": "It accepts and imports the declared dependencies; the existing test exercises a fixture and make check exercises the actual environment.",
+      "paths": [
+        "requirements.txt",
+        "scripts/agent/check_prerequisites.py",
+        "tests/test_check_prerequisites.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_check_prerequisites.py::PrerequisiteTests::test_prepared_environment_imports_every_declared_dependency"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Contributor prerequisite preflight",
+      "given": "A cryptography version differs from the exact declared version.",
+      "when": "The prerequisite preflight checks the declaration.",
+      "then": "The incompatible version is rejected.",
+      "paths": [
+        "requirements.txt",
+        "scripts/agent/check_prerequisites.py",
+        "tests/test_check_prerequisites.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_check_prerequisites.py::PrerequisiteTests::test_exact_version_is_enforced"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "CodeQL workflow configuration",
+      "given": "The updated workflow retains Python and Actions analysis.",
+      "when": "The existing configuration test inspects both jobs.",
+      "then": "Both jobs initialize and analyze the intended language with security-extended queries.",
+      "paths": [
+        ".github/workflows/codeql.yml"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_codeql_configuration.py::test_extended_analysis_covers_python_and_actions"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "CodeQL Python workflow configuration",
+      "given": "The Python job includes custom query regression tests.",
+      "when": "The existing configuration test inspects its steps.",
+      "then": "Fixture tests run after initialization and before analysis.",
+      "paths": [
+        ".github/workflows/codeql.yml"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_codeql_configuration.py::test_ci_runs_fixture_regressions_with_initialized_cli_before_analysis"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Adapter registry BDD scenarios",
+      "given": "Synthetic adapter definitions are loaded from a temporary directory.",
+      "when": "The valid command scenarios assemble argument vectors.",
+      "then": "The expected commands and typed arguments are produced.",
+      "paths": [
+        "tests/step_defs/test_adapter_registry_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_adapter_registry_steps.py::test_assembling_a_valid_command_using_a_registered_tool_adapter"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Adapter registry BDD scenarios",
+      "given": "A synthetic adapter receives a shell metacharacter.",
+      "when": "Its command is assembled.",
+      "then": "An adapter injection error is raised.",
+      "paths": [
+        "tests/step_defs/test_adapter_registry_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_adapter_registry_steps.py::test_rejecting_command_with_shell_injection_characters"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "CodeQL Python configuration test",
+      "given": "The retired execution runtime is absent and the retained evidence reader is present.",
+      "when": "The test checks coverage and fixture exclusions.",
+      "then": "Production source remains in scope and each fixture references a real query and expected result.",
+      "paths": [
+        "tests/test_codeql_configuration.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_codeql_configuration.py::test_python_analysis_includes_guard_and_excludes_only_inert_fixtures"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Portable package playback",
+      "given": "Retained offline packages have their current demo contracts.",
+      "when": "The portable workflow exercises each demo twice.",
+      "then": "The expected offline results are present and repeatable.",
+      "paths": [
+        "tests/step_defs/test_portable_operator_workflow.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_portable_operator_workflow.py::test_exercise_every_package_through_its_safe_demo_and_a_repeated_run"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Portable package playback",
+      "given": "A playback runner produces no meaningful output.",
+      "when": "The playback acceptance checks inspect it.",
+      "then": "The runner is rejected.",
+      "paths": [
+        "tests/step_defs/test_portable_operator_workflow.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_portable_operator_workflow.py::test_playback_acceptance_rejects_exit_zero_noop_runner"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Aggregate repository gate",
+      "given": "The retained coverage check fails.",
+      "when": "The aggregate gate runs.",
+      "then": "The gate fails and still runs its scenario suite.",
+      "paths": [
+        "tests/step_defs/test_repository_conformance.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_repository_conformance.py::test_propagate_a_failed_aggregate_check"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Model advice CLI",
+      "given": "A malformed host model catalog.",
+      "when": "Advisory routing is requested.",
+      "then": "The catalog error is reported before routing occurs.",
+      "paths": [
+        "tests/test_model_advisor.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_model_advisor.py::test_invalid_catalog_does_not_reach_advisory_routing"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Portable web API package",
+      "given": "The web API runtime is exported for isolated installation.",
+      "when": "The installed package is inspected.",
+      "then": "Live replay is absent and the offline inventory remains usable.",
+      "paths": [
+        "tests/test_portable_expansion.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_portable_expansion.py::test_portable_export_preserves_expansion_assets_and_runs_installed_demo"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Retired laboratory wheel builder",
+      "given": "The laboratory runtime was retired.",
+      "when": "The checkout is inspected.",
+      "then": "The obsolete wheel builder is absent.",
+      "paths": [
+        "tests/test_evtx_runtime_build.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_evtx_runtime_build.py::test_retired_hexdump_wheel_builder_is_not_shipped"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Retired package Git scanner",
+      "given": "The Git history collector entry point was retired.",
+      "when": "The workbench package is inspected.",
+      "then": "The executable scanner wrapper is absent.",
+      "paths": [
+        "tests/test_git_history_scanner.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_git_history_scanner.py::test_retired_package_scanner_entrypoint_is_not_shipped"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "Specialist workflow handoff",
+      "given": "A handoff bound to a registered workflow is altered to another valid workflow.",
+      "when": "The handoff workflow is validated.",
+      "then": "The audit rejects the altered binding.",
+      "paths": [
+        "tests/test_specialist_handoff.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_specialist_handoff.py::TestSpecialistWorkflowHandoff::test_audit_rejects_rebound_valid_workflow"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Specialist workflow handoff",
+      "given": "A specialist handoff selects the registered passive discovery workflow.",
+      "when": "The handoff workflow is validated.",
+      "then": "The specialist, skeptic, and auditor complete the handoff.",
+      "paths": [
+        "tests/step_defs/test_specialist_workflow_handoff_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_specialist_workflow_handoff_steps.py::test_orchestrating_a_successful_triad_specialist_handoff_workflow"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Local push coverage gate",
+      "given": "The suite creates disposable source copies in pytest temporary directories.",
+      "when": "The COPS coverage gate runs and reports results.",
+      "then": "Temporary copies are excluded and the coverage report is still run.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "tests/test_local_push_gate.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_local_push_gate.py::PolicyTests::test_cops_coverage_excludes_temporary_source_copies"
+    }
+  ],
+  "pending": []
+}
