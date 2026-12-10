@@ -1,6 +1,6 @@
 # Issue 100: isolated Web API worker qualification
 
-This is the acceptance and qualification contract for [Issue #100](https://github.com/sodejm/copilot-operation-plugin-for-security/issues/100). The worker integration and its tests must be assessed on the integrated revision. The requirements below are not evidence that an implementation or a deployment passed them. Existing offline import, preview, and loopback evidence remain separately scoped in [the inventory and replay specification](web-api-inventory-replay.spec.md).
+This is the acceptance and qualification contract for [Issue #100](https://github.com/sodejm/cops/issues/100). The worker integration and its tests must be assessed on the integrated revision. The requirements below are not evidence that an implementation or a deployment passed them. Existing offline import, preview, and loopback evidence remain separately scoped in [the inventory and replay specification](web-api-inventory-replay.spec.md).
 
 ## Acceptance traceability
 

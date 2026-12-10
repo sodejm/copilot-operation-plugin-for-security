@@ -185,6 +185,7 @@ def configure_project(
         "copilot-operation-plugin-for-security": project_slug,
         "copilot-operations-plugin-for-security": project_slug,
         "Portable security operations plugins and repository-aware logging guidance for coding assistants.": description,
+        "sodejm/cops": repository,
         "sodejm": owner or "OWNER",
         "sodejm/copilot-operation-plugin-for-security": repository,
         "sodejm/copilot-operations-plugin-for-security": repository,

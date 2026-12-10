@@ -95,8 +95,8 @@ COPS requires **Python 3.14 or newer**:
 
 ```bash
 # Clone the repository
-git clone https://github.com/sodejm/copilot-operation-plugin-for-security.git
-cd copilot-operation-plugin-for-security
+git clone https://github.com/sodejm/cops.git
+cd cops
 
 # Create and activate a virtual environment
 python3 -m venv .venv

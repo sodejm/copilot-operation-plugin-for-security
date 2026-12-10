@@ -373,7 +373,7 @@ def export_sarif(
         "tool": {
             "driver": {
                 "name": "COPS Security Findings",
-                "informationUri": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+                "informationUri": "https://github.com/sodejm/cops",
                 "rules": rules,
             }
         },

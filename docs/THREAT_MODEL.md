@@ -16,12 +16,15 @@ Its laboratory, worker and live-dispatch flows describe the archived engine.
 
 ## Status and scope
 
-Original source baseline: `42cb017012934839702ce0b939a5cbc9193271ea`. Adoption: 2026-10-08.
-Status: source-based initial model; independent human security review pending.
+- **Original source baseline** `42cb017012934839702ce0b939a5cbc9193271ea`
+- **Adoption** 2026-10-08
+- **Status** Source-based initial model; independent human security review pending.
+
 This model contains attack hypotheses, not validated vulnerability findings.
 Existing canonical security documentation and stricter acceptance gates remain
 applicable. The E16.01 implementation entry identifies its later source revision;
 the original baseline does not establish newer behavior.
+
 The E16.01 local agent/MCP fixture source and pre-existing tests were inspected
 at `843e0ed1bcd2eadb167491ba7539713d19748b9b` (merged PR #276). The exact
 bundled-case inventory assertion was added at
@@ -62,7 +65,6 @@ private payloads and real identifiers must never be copied into this document.
 | Operator decision → approval store → tool execution | Approval must be bound to action, effective resource and current revision, atomically consumed. |
 | Cloud integration → remote API / telemetry → agent | Credentials go only to intended recipients; telemetry remains untrusted even from authenticated services. |
 | Canonical hunt skills → generated host adapters | Hashes and deterministic generation establish consistency, not trust in malicious canonical content. |
-
 | Operator model catalog → offline advisor → host model selection | Catalog records are bounded, untrusted assertions about exact model capabilities, access and supported effort. Advice cannot establish entitlement or authorize a model switch, agent launch or security operation. |
 | Approved scan plan and IP scope → live active scanner → network and durable checkpoint | Target names, DNS answers, scope files, received banners, imported observations, and checkpoint contents are untrusted. The CLI bounds and canonically validates scope, target-list, and offline synthetic fixture JSON before planning or dispatch; an explicitly named fixture must exist and contain an object. The full Cartesian plan must fit the cumulative probe budget and a 131,070-key in-memory materialization cap; the cap does not guarantee that variable-size evidence will fit the checkpoint document limit. The scanner binds TCP and UDP selections, including opted-in DNS queries, plan, and IP scope to a checkpoint; applies one cumulative time/probe budget; and reserves each probe before dispatch. Offline fixtures distinguish TCP and UDP, classify missing or timed-out UDP evidence as unknown, and require exact selected-probe provenance before a positive DNS result. Masscan and Nmap imports accept only TCP and UDP and maintain separate protocol ledgers. UDP sends can affect service state; silence is inconclusive. A generic UDP reply does not identify a service; a matching response to an explicitly selected DNS query identifies only DNS, without authenticating the responder. The scanner retains UDP response length and a hash of a bounded prefix, not the UDP body. For non-TLS TCP, it may retain up to 512 raw banner bytes and a decoded display form in the checkpoint. These bytes can contain sensitive or hostile content and self-reported product claims; operators must protect checkpoint storage and must not treat a banner as authenticated identity or host-OS proof. Uncertain effects stop automatic retries. Lock identity is revalidated immediately after advisory-lock acquisition. Advisory locking cannot prevent a process with the same filesystem authority from replacing the lock pathname later in the run, so operators must protect the checkpoint directory from all other writers for the full controller lifetime. A same-authority local writer can replace both plan and checkpoint, so the engagement controller must protect and independently authorize them. |
 | Handoff proposal → specialist acceptance → auditor completion | A proposed skill ID and capability must resolve to the recipient's registered specialist profile and local skill file; acceptance records the resolved target and checksum. Skeptic review and audit re-resolve the current target. Completion is a reviewed handoff record, not tool execution. |
@@ -82,7 +84,6 @@ private payloads and real identifiers must never be copied into this document.
 | Authorized service-validation action → durable assessment ledger → loopback provider → fixture-owned passive audit | Each approval is consumed once at durable dispatch. Controlled proof consumes the exact durable candidate prerequisite. The audit binds exact identities, digest, correlation, one-use reference, and times while ignoring provider-authored claims. The fixture and verifier share one process and administrative authority. |
 | Active scan checkpoint → offline service handoff → specialist proposal | Checkpoint approval lists, fingerprints, and response content are untrusted observations. Separately validated scope must match the exact host, resolved IP, port, transport, and vantage; resolution quarantine removes candidates. The proposal is neither execution authority nor evidence of a vulnerability. A worker must recheck identity, authorization, budgets, and effects before any follow-on action. |
 | Caller-supplied baseline and retest reports, observations, cleanup receipts, and owner assertions → offline retest comparator → private review report → human reviewer | Inputs and report strings remain untrusted. Versioned validation, exact identity and evidence joins, aggregate bounds, and fail-closed closure gates constrain local interpretation. The report does not authenticate sources, authorize execution, prove cleanup, or close findings. |
-
 | Approved local corpus → private Linux worker workspace → offline research adapter → run result | The signed plan binds corpus, inventory, isolation, and executable digests. The worker checks a fresh namespace observation before approval consumption and before each external adapter starts; its own measurements do not independently attest host controls. |
 | Owner-only supervisor execution profile → persistent worker → untrusted relay request | The optional `offline-research/v1` service profile constructs no external scope, credentials or egress capability. The worker requires the signed offline profile before approval consumption, preventing a relay from stripping it to select a broader path. Missing configuration preserves the standard scoped path; unknown or conflicting settings fail startup. Configuration and same-UID process integrity remain trusted-host assumptions. |
 | Operator-supplied synthetic case → runner → agent fixture proposal → authorization gate → MCP stdio fixture → observed state/report | Case text and MCP tool output are untrusted data. The agent child proposes but has no MCP pipe; only the runner can forward a proposal after case-scoped checks. The separate child processes share the host's OS authority, so their stdio boundary is not an OS network sandbox. |
@@ -334,7 +335,7 @@ and high-impact review.
 - `cops/laboratory/harness.py`, `evidence.py`, `receipts.py`, and `journal.py`: source evidence for fresh observed-versus-simulated execution gating, exact stored-byte durable evidence, atomic authorization reservation, cleanup/result digest binding, and best-effort unknown recovery after dispatch. Live host isolation, key custody and observer independence remain unverified.
 - `tests/test_laboratory_harness.py`, `tests/test_laboratory_evidence.py`, `tests/test_laboratory_journal.py`, and the scenario-laboratory skill tests: synthetic coverage for provenance, concurrent replay, symlink and relocation handling, storage failures, and post-dispatch recovery.
 - `cops/portable.py`, catalog demo declarations, and `tests/step_defs/test_portable_operator_workflow.py`: every declared synthetic demo runs twice from source and twice from an isolated Git-index export with user-site imports disabled. Acceptance checks semantic final JSON and rejects an exit-zero no-op; it does not test an installed release artifact or live service.
-- `plugins/detection-hunting/soc-investigation-workbench/investigationwb/vendor.py`, `vendor-lock.json`, and `tests/step_defs/test_soc_investigation.py`: explicit local Git synchronization and fail-closed validation of the fixed Sentinel upstream, subdirectory, revision, source state, exact-byte inventory hashes, license and policy. These checks establish snapshot consistency only.
+- `plugins/detection-hunting/soc-investigation-workbench/investigationwb/vendor.py`, `vendor-lock.json`, and `tests/step_defs/test_soc_investigation.py`: explicit local Git synchronization and fail-closed validation of the fixed Sentinel upstream, subdirectory, revision, source state, exact-byte inventory hashes, license and policy. These checks establish snapshot consistency only. The current `sodejm/cops` origin and historical repository-name aliases are accepted as configured identities; an origin string does not authenticate the source or authorize its contents.
 - `cops/evidence/ai_inventory.py`: schema-validated bounded import, source/tenant namespaces, content-free errors, provenance/lineage records, scoped references, bounded graph reporting and conservative removal comparison.
 - `tests/test_ai_inventory.py`: negative coverage for malformed imports, identity collisions and aliases, scoped snapshots, bounded graph paths, permission/destination differences, and partial, inaccessible or stale source evidence.
 - `cops/evidence/langsmith_inventory.py`: bounded selected-field parser, deterministic graph mapping and mandatory concrete `ExportBoundary` integration.
@@ -847,8 +848,7 @@ digests and authority references remain unauthenticated; compromised same-user
 processes, malicious storage, native capture, and image-content analysis need
 separate controls. These tests do not close independent human review.
 
-
-### Typed network prediction boundary
+## Typed network prediction boundary
 
 Untrusted firewall and Kubernetes exports can omit a permissive rule, include
 unsupported policy semantics, or exhaust selector work. Typed inputs require a
@@ -858,7 +858,7 @@ Flow denial requires explicit, fresh evidence; absence and contradictory records
 remain unknown. DNS comparisons use exact address sets within TTL. Offline parsing
 never resolves names, contacts targets, installs policy or consumes authorizations.
 
-### Local cryptographic trust boundary
+## Local cryptographic trust boundary
 
 Certificate and JWT artifacts can substitute trust anchors, duplicate key IDs,
 include private keys, expand parsing work, or manipulate time and client identity.
@@ -871,7 +871,7 @@ not establish revocation status or deployed behavior. No token-controlled URL,
 issuer discovery, AIA or revocation endpoint is fetched. Correction tests and
 real ephemeral TLS/JWT services cover rejection and corrected acceptance.
 
-### Kubernetes containment acceptance
+## Kubernetes containment acceptance
 
 A substituted image, ambient cluster context, namespace replacement, unrelated
 telemetry or cleanup failure could produce misleading containment evidence.
@@ -948,7 +948,7 @@ version checks alone cannot establish it. Arbitrary package execution, hostile
 interpreters/installers and production registries remain outside this adapter.
 Independent human security review is pending.
 
-### Issue 100: Web API worker qualification boundary
+## Issue 100: Web API worker qualification boundary
 
 Untrusted descriptions, redirects, DNS answers, session data and remote responses
 can attempt to expand destination scope, substitute identity, leak credentials or
@@ -982,3 +982,12 @@ end-to-end multi-client dispatch, timing adherence and independent human review
 remain unverified. Owner: repository maintainer. Reassess on Squad upgrades,
 permission changes, hosted workflow activation or new state backends. See
 [Squad workflow](SQUAD.md) for operation and recovery.
+
+### Dependency update review: pytest-bdd and CodeQL
+
+The pytest-bdd minimum increase to 9.0.1 affects contributor testing, and the
+CodeQL action update to 4.39.5 retains full commit SHA pins in both analysis
+jobs. These changes add no new trust boundary or data flow; dependency supply
+chain and CI execution risks remain covered by the existing dependency and
+release provenance cases. Validate the test suite and hosted CodeQL jobs at
+the updated commit; independent human threat-model validation remains pending.

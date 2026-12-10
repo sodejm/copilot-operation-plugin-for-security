@@ -13,8 +13,8 @@
     "capabilities": ["Read"],
     "defaultPrompt": ["Review a local Linux or Windows privilege-boundary assessment export and identify its evidence limits."]
   },
-  "repository": "https://github.com/sodejm/copilot-operation-plugin-for-security",
-  "homepage": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "repository": "https://github.com/sodejm/cops",
+  "homepage": "https://github.com/sodejm/cops",
   "license": "PolyForm-Noncommercial-1.0.0",
   "keywords": ["cybersecurity", "offensive-security", "linux", "windows", "host-assessment", "privilege-boundaries", "offline-import"]
 }

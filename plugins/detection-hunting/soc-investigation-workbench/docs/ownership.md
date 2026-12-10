@@ -49,11 +49,12 @@ Untracked source files are included in this classification even when Git's
 status display is configured to hide them.
 Source inspection requires the package directly under the Git repository root
 and exactly one local `origin` URL identifying this canonical repository. Accepted
-forms are `https://github.com/sodejm/copilot-operation-plugin-for-security`
+forms are `https://github.com/sodejm/cops`
 (with or without `.git`),
-`git@github.com:sodejm/copilot-operation-plugin-for-security.git`, and
-`ssh://git@github.com/sodejm/copilot-operation-plugin-for-security.git`.
-The same forms using the former `copilot-operations-plugin-for-security` name
+`git@github.com:sodejm/cops.git`, and
+`ssh://git@github.com/sodejm/cops.git`.
+The same forms using the former `copilot-operation-plugin-for-security` and
+`copilot-operations-plugin-for-security` names
 remain accepted for existing source checkouts. New locks always identify the
 current repository name. Fork origins, other aliases, missing origins, and
 multiple origin URLs are rejected.

@@ -43,10 +43,12 @@ class PolicyTests(unittest.TestCase):
         config = json.loads((ROOT / "tools/push_gate/draft-ruleset.json").read_text())
         rule = config["rules"][0]
         effective = [dict(rule, ruleset_id=42), {"type": "pull_request"}]
-        remote = "git@github.com:sodejm/copilot-operation-plugin-for-security.git"
+        remote = "git@github.com:sodejm/cops.git"
         ruleset = dict(config, bypass_actors=[])
         for url, rules, detail, allowed in (
             (remote, effective, ruleset, True),
+            ("git@github.com:sodejm/cops", effective, ruleset, True),
+            ("https://github.com/sodejm/cops", effective, ruleset, True),
             (remote, [effective[0]], ruleset, False),
             (remote, effective, dict(ruleset, bypass_actors=[{"actor_id": 1}]), False),
             (remote, effective, dict(ruleset, enforcement="evaluate"), False),
@@ -61,9 +63,13 @@ class PolicyTests(unittest.TestCase):
                         json.dumps(rules).encode(),
                         json.dumps(detail).encode(),
                     ],
-                ):
+                ) as api:
                     if allowed:
                         GATE.require_draft_protection(ROOT, url, config)
+                        self.assertEqual(
+                            api.call_args_list[0].args[0][-1],
+                            "repos/sodejm/cops/rules/branches/main",
+                        )
                     else:
                         with self.assertRaises(GATE.GateError):
                             GATE.require_draft_protection(ROOT, url, config)
@@ -188,7 +194,7 @@ class PolicyTests(unittest.TestCase):
             del os.environ["TRIVY_SKIP_FILES"]
             del os.environ["SEMGREP_RULES"]
 
-    def test_cops_coverage_excludes_removed_authorization_source_copies(self):
+    def test_cops_coverage_excludes_temporary_source_copies(self):
         commands = []
         with (
             mock.patch.object(sys, "argv", ["checks.py", "cops", "base", "head"]),
@@ -204,7 +210,9 @@ class PolicyTests(unittest.TestCase):
             command for command in commands if command[1:4] == ("-m", "coverage", "run")
         ]
         self.assertEqual(len(coverage_runs), 1)
-        self.assertIn("--omit=*/cops-auth-source-*/*", coverage_runs[0])
+        self.assertIn(
+            "--omit=*/cops-auth-source-*/*,*/pytest-of-*/pytest-*/*", coverage_runs[0]
+        )
         self.assertIn((coverage_runs[0][0], "-m", "coverage", "report"), commands)
 
 

@@ -38,7 +38,7 @@ sets `live_execution_ready` to `false` and `network_requests` to `0`.
 
 The [complete synthetic input](fixtures/synthetic/context.json) is a runnable
 example. The importer enforces the versioned
-[context contract](https://github.com/sodejm/copilot-operation-plugin-for-security/blob/main/specs/kubernetes-assessment-context.spec.md).
+[context contract](https://github.com/sodejm/cops/blob/main/specs/kubernetes-assessment-context.spec.md).
 
 | Record or field | Purpose and producer | Consumer and validation |
 | --- | --- | --- |

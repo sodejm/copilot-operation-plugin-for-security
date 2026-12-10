@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://sodejm.github.io/copilot-operation-plugin-for-security/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg" alt="Documentation Site"></a>
+  <a href="https://sodejm.github.io/cops/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg" alt="Documentation Site"></a>
   <img src="https://img.shields.io/badge/python-3.14+-3776AB.svg?logo=python&logoColor=white" alt="Python 3.14+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-green.svg" alt="License"></a>
   <img src="https://img.shields.io/badge/workflows-offline-success.svg" alt="Offline workflows">
@@ -32,7 +32,7 @@ after review.
 
 Whether your team works in **GitHub Copilot**, **Claude Code**, or **Codex / ChatGPT**, COPS provides bounded, evidence-aware cybersecurity workflows without ecosystem lock-in. Everything is designed **offline-first**: you can explore tools, run demos, and validate detection logic directly from your local terminal using standard Python—no cloud credentials, assistant installations, or live tenant connections required.
 
-📖 **Visit the complete [COPS Documentation Website](https://sodejm.github.io/copilot-operation-plugin-for-security/)** for interactive guides, playbooks, and reference architectures.
+📖 **Visit the complete [COPS Documentation Website](https://sodejm.github.io/cops/)** for interactive guides, playbooks, and reference architectures.
 
 ---
 
@@ -48,8 +48,8 @@ The core commands require **Python 3.14 or newer** and use the Python standard l
 
 ```bash
 # 1. Clone the repository and enter the directory
-git clone https://github.com/sodejm/copilot-operation-plugin-for-security.git
-cd copilot-operation-plugin-for-security
+git clone https://github.com/sodejm/cops.git
+cd cops
 
 # 2. Check your local environment health
 python3 -m cops doctor
@@ -228,7 +228,7 @@ make check PYTHON=.venv/bin/python
 *(On Windows PowerShell, run `.\.venv\Scripts\Activate.ps1` to activate your environment).*
 
 Before creating new plugins or modifying contracts, please review:
-- **[Documentation Site](https://sodejm.github.io/copilot-operation-plugin-for-security/)**: The official documentation website.
+- **[Documentation Site](https://sodejm.github.io/cops/)**: The official documentation website.
 - **[Getting Started Guide](docs/getting-started.md)**: Quickstart and command walkthroughs.
 - **[Service Validation Playbook](docs/SERVICE_VALIDATION_PLAYBOOK.md)**: Interpret saved service observations and their evidence limits.
 - **[AI Export Privacy Boundary](docs/AI_EXPORT_PRIVACY.md)**: Versioned, field-aware policy boundary and caller-provided offline provider, telemetry, report, and diagnostic export adapters.

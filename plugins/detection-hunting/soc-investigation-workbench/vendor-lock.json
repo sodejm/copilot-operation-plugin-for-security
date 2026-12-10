@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "upstream": "https://github.com/sodejm/copilot-operation-plugin-for-security",
+  "upstream": "https://github.com/sodejm/cops",
   "source_subdirectory": "plugins/detection-hunting/sentinel-hunt-workbench",
   "base_commit": "ad3abdbd4b1a51b1fcd8f04bcb43811877d75dea",
   "source_state": "working_tree_snapshot",

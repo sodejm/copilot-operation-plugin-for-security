@@ -3,7 +3,7 @@
   "entries": [
     {
       "path": "claude-code/.claude-plugin/plugin.json",
-      "sha256": "644177cb94351bad37dc394d8e2b86ea9dd8b83ba1007596783bc802111669c2"
+      "sha256": "1166dff47700a64304f133aac9d20998c5885db62d37bfb96038d88e104ccc16"
     },
     {
       "path": "claude-code/agents/sentinel-hunt-workbench.md",
@@ -123,7 +123,7 @@
     },
     {
       "path": "openai/.codex-plugin/plugin.json",
-      "sha256": "03e92b6ffd16e0e1d63ecd0b116ebcbf47420f40813b56693131527cfea943c0"
+      "sha256": "2337b987f46d3ef7ca58c8aab0ce7d2e5b77b3f51137e8faca70150686b3b136"
     },
     {
       "path": "openai/AGENTS.md",

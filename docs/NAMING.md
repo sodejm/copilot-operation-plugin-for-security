@@ -5,7 +5,7 @@
 | Project, first mention | COPS (Copilot Operations Plugins for Security) |
 | Subsequent project mentions | COPS |
 | First plugin display name | COPS Security Logging Advisor |
-| Repository slug | `copilot-operation-plugin-for-security` |
+| Repository slug | `cops` |
 | Existing package, agent, command and plugin ID | `security-logging-advisor` |
 | Marketplace ID | `cops-security-marketplace` |
 | COPS extension namespace and directory | `org.cops` |

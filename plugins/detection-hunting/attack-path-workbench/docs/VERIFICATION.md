@@ -68,7 +68,7 @@ The host exercise itself supplies no live-service or offensive-action authority.
 
 ## Record and promote
 
-Follow [the shared qualification and status-update guide](https://sodejm.github.io/copilot-operation-plugin-for-security/plugin-verification.html)
+Follow [the shared qualification and status-update guide](https://sodejm.github.io/cops/plugin-verification.html)
 to save a sanitized run record, apply every intervening maturity gate, and request
 independent review. After acceptance, update package.json maturity and all public
 status labels together, link the accepted record here and in the README, and run
