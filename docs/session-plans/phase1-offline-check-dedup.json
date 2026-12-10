@@ -13,7 +13,8 @@
         ".github/workflows/repository-contract.yml",
         "tests/test_check_offline_pack.py",
         "docs/contributing.md",
-        "tests/test_local_push_gate.py"
+        "tests/test_local_push_gate.py",
+        "tests/step_defs/test_repository_conformance.py"
       ],
       "verify": {
         "command": "python -m pytest -q tests/test_check_offline_pack.py",
@@ -66,6 +67,19 @@
       ],
       "runner": "unittest",
       "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_review_workflow_requires_the_offline_pack_on_every_platform"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "make check",
+      "given": "An earlier aggregate check fails",
+      "when": "The repository's aggregate validation runs",
+      "then": "The aggregate command returns failure and still invokes the shared offline fixture runner.",
+      "paths": [
+        "scripts/agent/check.py",
+        "tests/step_defs/test_repository_conformance.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_repository_conformance.py::test_propagate_a_failed_aggregate_check"
     }
   ],
   "pending": []
