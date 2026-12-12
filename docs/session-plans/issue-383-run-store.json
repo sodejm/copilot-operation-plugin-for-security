@@ -1,0 +1,208 @@
+{
+  "stage": "plan",
+  "request": "Deliver issue #383, a durable, checkout-scoped SQLite run store and versioned orchestration-run and MCP-response JSON schemas. Record plan bindings, handoffs, evidence, and history. Exercise recovery, concurrency, malformed input, isolation, and integrity, then pass the COPS repository gates.",
+  "scope": "Expose an offline Python API through cops.orchestration_store.RunStore and publish two schemas under catalog/schemas. Keep the existing cops CLI and retired engine boundary. Defer review automation to #384 and MCP transport to #385. Reconcile #334 and ADR 0002 before any execution feature is considered.",
+  "setup": "Use the isolated worktree on codex/issue-383-run-store. Base is origin/main at 1d35bc5a4d2f13b89358027141d19e9b1c895ff0. Refresh live main before delivery. Preserve the registered checkout and the planning commit 080e1ac920359ecd501849aa133f53ad7d493c5d on codex/orchestration-refactor.\n\nFrom the task worktree, use Python 3.14 with the repository requirements installed in a virtual environment. Run make check-prerequisites PYTHON=python3.14. Baseline make check passed at 1d35bc5 with Python 3.14.8, including conformance, the selected offline suite, the isolated installation, and wheel acceptance.",
+  "constraints": "Use the Python standard library at runtime. Use pytest, pytest-bdd, and jsonschema from repository development requirements for acceptance. Keep existing versioned catalog conventions and rely on setup.py's existing catalog/schemas bundle. Use synthetic input.\n\nUse trusted host inputs for the absolute private state root, absolute physical checkout directory, and a 64-lowercase-hex snapshot identity. Derive the checkout namespace from its physical path. Record the opening checkout directory device and inode with the snapshot and verify them on every reopen. Keep raw paths and filesystem identifiers out of public documents and errors. Treat them as local binding metadata. A caller must compute or obtain a trusted snapshot identity that covers the work it intends to resume.\n\nPlace each run at <state-root>/<checkout-key>/<run-id>/run.sqlite3. Generate run IDs as 32 lowercase hex characters and validate them before using them as path components. Use 0700 directories and a 0600 database owned by the effective user. Use a descriptor-safe POSIX filesystem boundary and fail closed where required protections are unavailable. The trust boundary assumes an honest host and user and a local filesystem with working SQLite locks.\n\nUse a versioned SQLite schema, parameterized statements, trusted_schema=OFF and foreign_keys=ON on every connection, a DELETE rollback journal with FULL synchronization, and a finite busy timeout. Use a read transaction for multipart snapshots and BEGIN IMMEDIATE for initialization and writes. Treat incompatible schema versions and inconsistent storage as integrity failures. A valid crash journal must be recoverable through SQLite.\n\nBind every run to an immutable 64-lowercase-hex plan SHA-256. Append handoffs and history by sequence. Store evidence bytes and digest references in the same transaction as their transition. Hash the exact supplied UTF-8 JSON bytes and verify digests on read. Bound bytes, JSON nesting and item counts, reject ambiguous or malformed JSON, and document the chosen limits. Do not include request-supplied paths, permissions, free-form errors, or execution grants in the public contracts.\n\nUse compare-and-swap with the caller's expected version. A stale append or duplicate handoff fails with a conflict and changes no rows. Reconcile uncertain client outcomes by reading current history. Treat transition status as a record of local persistence outcomes. Do not interpret it as authority to dispatch work.",
+  "steps": [
+    {
+      "action": "Start with the issue, ADR 0002, the existing descriptor helpers in cops/evidence/filesystem.py, and SQLite open/recovery patterns in cops/assessment_budget.py. Write the feature spec and executable Scenario bindings before implementation. Assert observable behavior through RunStore, and record the first failing run for each new acceptance group in this handoff.",
+      "paths": [
+        "specs/orchestration-run-store.spec.md",
+        "specs/features/orchestration_run_store.feature",
+        "tests/step_defs/test_orchestration_run_store_steps.py",
+        "tests/test_orchestration_store.py",
+        "docs/session-plans/issue-383-run-store.json"
+      ],
+      "verify": {
+        "command": "python3.14 -m pytest -ra tests/test_orchestration_store.py tests/step_defs/test_orchestration_run_store_steps.py",
+        "expected": "New test selectors collect and fail because there is no durable orchestration store on main."
+      }
+    },
+    {
+      "action": "Define the Python API with create_run(plan_digest), read_run(run_id), and append_transition(run_id, expected_version, handoff, evidence). Derive version zero on create and return an immutable binding and ordered history. Export closed draft 2020-12 run and response schemas with cops.orchestration-run/v1 and cops.mcp-response/v1 discriminators. Make the response an application payload with a success run or a stable error code and message. Keep transport and routing out of this issue.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "catalog/schemas/orchestration-run.schema.json",
+        "catalog/schemas/mcp-response.schema.json",
+        "tests/test_orchestration_store.py"
+      ],
+      "verify": {
+        "command": "python3.14 -m pytest -ra tests/test_orchestration_store.py::test_versioned_payloads_match_bundled_schemas",
+        "expected": "Both schema definitions validate, real store output is accepted, and unknown versions and contradictory response branches fail."
+      }
+    },
+    {
+      "action": "Implement secure run-directory and SQLite opens. Reuse the descriptor helpers, check ownership, modes, inode stability and hard links, and inspect the database and sidecars without following symlinks. Use exclusive creation and guard partly initialized databases. Preserve SQLite recovery for a legitimate private rollback journal. Verify trusted schema, foreign keys, and expected schema metadata on each open. Map SQLite and filesystem failures to bounded public errors without leaking paths or payloads.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "tests/test_orchestration_store.py",
+        "tests/step_defs/test_orchestration_run_store_steps.py",
+        "specs/features/orchestration_run_store.feature"
+      ],
+      "verify": {
+        "command": "python3.14 -m pytest -ra tests/test_orchestration_store.py::test_unsafe_storage_is_rejected tests/test_orchestration_store.py::test_sqlite_connection_enforces_integrity_settings tests/step_defs/test_orchestration_run_store_steps.py::test_checkout_drift_is_rejected",
+        "expected": "Unsafe storage fails safely, each connection sets its integrity controls, and a run cannot continue across checkout or snapshot drift."
+      }
+    },
+    {
+      "action": "Persist the run binding, handoff, evidence rows, relationship references, and history atomically. Validate inputs before IO where possible, insert each exact evidence value once, check its digest on read, enforce uniqueness and foreign keys, and add a bounded conflict for stale versions. Exercise independent processes with a deterministic test barrier and an interrupted transaction on synthetic data.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "tests/test_orchestration_store.py",
+        "tests/step_defs/test_orchestration_run_store_steps.py",
+        "specs/features/orchestration_run_store.feature"
+      ],
+      "verify": {
+        "command": "python3.14 -m pytest -ra tests/test_orchestration_store.py tests/step_defs/test_orchestration_run_store_steps.py",
+        "expected": "The store restores all committed state across restart, one writer wins for a shared version, and failed or interrupted writes leave no partial rows."
+      }
+    },
+    {
+      "action": "Document API, threat and recovery boundaries, and local checkout identity in the specification, architecture, threat model, review inventory, and project context. Verify the source and installed wheel API plus catalog schemas with an isolated test. Record absent platform evidence and completed acceptance in this same implementation handoff. Run quick staged validation and the full repository checks, then run named push acceptance against the committed tree before any separately authorized publication.",
+      "paths": [
+        "specs/orchestration-run-store.spec.md",
+        "docs/ARCHITECTURE.md",
+        "docs/THREAT_MODEL.md",
+        "docs/security/REVIEW_COVERAGE.md",
+        ".specify/project-context.md",
+        "tests/test_orchestration_store.py",
+        "docs/session-plans/issue-383-run-store.json"
+      ],
+      "verify": {
+        "command": "python3.14 -m pytest -ra tests/test_orchestration_store.py tests/step_defs/test_orchestration_run_store_steps.py && make check PYTHON=python3.14 && make check-full PYTHON=python3.14 && git diff --check",
+        "expected": "All named cases pass without skips on the qualified host. The full gate retains the separate install check and coverage exclusions. Committed delivery evidence identifies platform, base, and head."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "RunStore.create_run, append_transition, and read_run",
+      "given": "A private state root, a fixed checkout snapshot, a plan digest, and two handoffs that reference the same evidence bytes.",
+      "when": "Write both handoffs, exit the process, and reopen from an independent process.",
+      "then": "The run retains the plan binding, both handoffs and transition versions in order, and one evidence record resolves to the original JSON bytes.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "specs/features/orchestration_run_store.feature",
+        "tests/step_defs/test_orchestration_run_store_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_orchestration_run_store_steps.py::test_run_survives_process_restart"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "RunStore.read_run and the bundled JSON Schema contracts",
+      "given": "An installed wheel, a synthetic successful snapshot and a public error payload.",
+      "when": "Resolve schemas under cops.catalog.ROOT and validate the generated payloads.",
+      "then": "Both v1 documents validate. Mixed success/error branches, extra fields, and unknown contract versions are rejected.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "catalog/schemas/orchestration-run.schema.json",
+        "catalog/schemas/mcp-response.schema.json",
+        "tests/test_orchestration_store.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_orchestration_store.py::test_versioned_payloads_match_bundled_schemas"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "RunStore.append_transition",
+      "given": "Two independent writers with the same expected version and distinct handoffs and evidence.",
+      "when": "Release both writers against one run.",
+      "then": "Exactly one succeeds. The loser receives a conflict and leaves no handoff, history, or evidence rows.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "specs/features/orchestration_run_store.feature",
+        "tests/step_defs/test_orchestration_run_store_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_orchestration_run_store_steps.py::test_concurrent_writers_leave_one_complete_transition"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "RunStore.append_transition and read_run",
+      "given": "A committed run and an interrupted second transaction after its intermediate writes.",
+      "when": "Exit the writer process before commit, then reopen and retry against the last committed version.",
+      "then": "The restart preserves the first transaction, exposes no incomplete rows, and permits a complete retry.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "specs/features/orchestration_run_store.feature",
+        "tests/step_defs/test_orchestration_run_store_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_orchestration_run_store_steps.py::test_interrupted_write_leaves_no_partial_history"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "RunStore.read_run and append_transition",
+      "given": "A run bound to a checkout and snapshot, a different snapshot, and a second or replaced checkout.",
+      "when": "Try to resume the saved run through each unbound checkout context.",
+      "then": "No unbound context opens or mutates the saved run. The original binding remains readable when its checkout and snapshot match.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "specs/features/orchestration_run_store.feature",
+        "tests/step_defs/test_orchestration_run_store_steps.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_orchestration_run_store_steps.py::test_checkout_drift_is_rejected"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "RunStore create, read, and append operations",
+      "given": "An invalid path-like run ID, malformed or oversized evidence JSON, and invalid digests and record fields.",
+      "when": "Submit each malformed input and re-read the original run.",
+      "then": "Every request fails closed. No file is created for an invalid ID and no invalid row or side effect is visible.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "tests/test_orchestration_store.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_orchestration_store.py::test_invalid_ids_and_payloads_leave_storage_unchanged"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "RunStore.read_run and append_transition",
+      "given": "Synthetic fixtures with unsafe ancestors, run directory, database or sidecar permissions, symlinks or hard links.",
+      "when": "Attempt to open each unsafe path with the public API.",
+      "then": "The API rejects unsafe storage before using it, and external sentinel files stay untouched.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "tests/test_orchestration_store.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_orchestration_store.py::test_unsafe_storage_is_rejected"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "RunStore.read_run",
+      "given": "A stored evidence value modified outside the API or a database with an incompatible schema version.",
+      "when": "Reopen and read the affected run.",
+      "then": "The store reports an integrity error and never returns an inconsistent document.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "catalog/schemas/orchestration-run.schema.json",
+        "tests/test_orchestration_store.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_orchestration_store.py::test_corrupt_evidence_and_unknown_database_versions_fail_closed"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "RunStore initialization and connection handling",
+      "given": "A synthetic run, independent operations, and an attempted write with an orphan evidence reference in an instrumented test connection.",
+      "when": "Open read and write connections and inspect the effective database controls.",
+      "then": "Foreign key checking rejects orphan rows, trusted schema is disabled on every connection, and the rollback journal and synchronous mode are verified.",
+      "paths": [
+        "cops/orchestration_store.py",
+        "tests/test_orchestration_store.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_orchestration_store.py::test_sqlite_connection_enforces_integrity_settings"
+    }
+  ],
+  "pending": [
+    "Before implementation, switch to gpt-daybreak-blue-latest at High as recommended by the COPS preflight, or obtain the user's explicit authorization to proceed on the current model.",
+    "Record implementation acceptance and platform results in this handoff. Qualify the POSIX path on macOS and Linux where available and verify safe unsupported-platform behavior without asserting Windows ACL coverage."
+  ]
+}
