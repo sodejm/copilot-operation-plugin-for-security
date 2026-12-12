@@ -3,6 +3,9 @@
 import json
 import os
 import sqlite3
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator, ValidationError
@@ -64,6 +67,32 @@ def test_versioned_payloads_match_bundled_schemas(store):
     ):
         with pytest.raises(ValidationError):
             response_validator.validate(invalid)
+
+
+def test_installed_wheel_run_store_and_schemas(tmp_path):
+    if os.name != "posix" or not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
+        pytest.skip("the private run store requires POSIX no-follow directory access")
+    project = Path(__file__).resolve().parents[1]
+    wheel_dir = tmp_path / "dist"
+    build = subprocess.run(
+        [sys.executable, "-m", "build", "--wheel", "--outdir", str(wheel_dir)],
+        cwd=project,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert build.returncode == 0, build.stdout + build.stderr
+    report = subprocess.run(
+        [sys.executable, str(project / "tools/check_offline_wheel.py"), "--wheel-dir", str(wheel_dir)],
+        cwd=project,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert report.returncode == 0, report.stdout + report.stderr
+    assert json.loads(report.stdout)["orchestration_run_store"] == (
+        "installed create, append, reopen and schemas verified"
+    )
 
 
 def test_invalid_ids_and_payloads_leave_storage_unchanged(store):

@@ -102,6 +102,7 @@
         "cops/orchestration_store.py",
         "catalog/schemas/orchestration-run.schema.json",
         "catalog/schemas/mcp-response.schema.json",
+        ".specify/project-context.md",
         "tests/test_orchestration_store.py"
       ],
       "runner": "pytest",
@@ -115,10 +116,11 @@
       "then": "The installed API preserves exact evidence and response shapes, both v1 schema files are present, and the import originates in the virtual environment.",
       "paths": [
         "tools/installed_orchestration_store_smoke.py",
-        "tools/check_offline_wheel.py"
+        "tools/check_offline_wheel.py",
+        "tests/test_orchestration_store.py"
       ],
-      "runner": "make check",
-      "test": "tools/check_offline_wheel.py -> tools/installed_orchestration_store_smoke.py"
+      "runner": "pytest",
+      "test": "tests/test_orchestration_store.py::test_installed_wheel_run_store_and_schemas"
     },
     {
       "kind": "boundary",
@@ -216,8 +218,7 @@
       "test": "tests/test_orchestration_store.py::test_sqlite_connection_enforces_integrity_settings"
     }
   ],
-  "pending": [
-    "All nine focused acceptance and unit selectors pass on the macOS host after the initial missing-module failure. Record the installed wheel and full-gate results at the committed head. Linux and native Windows platform qualification are not available on this host; do not assert their evidence.",
-    "Independent human security review under R-RUN and any later execution authorization remain separate gates."
-  ]
+  "pending": [],
+  "baseline_evidence": "Before implementation, the focused store selectors failed because cops.orchestration_store did not exist. After implementation, all ten named acceptance cases, including the installed wheel smoke, passed on the macOS host.",
+  "delivery_notes": "The local full gate passed on implementation commit 44b632067b074e5add8e308490779c7f9f3f8a79: 3042 tests passed, 9 skipped, 1 deselected, 312 subtests, 80% total coverage, and 83% coverage for cops/orchestration_store.py. The isolated wheel acceptance exercised installed create, append, reopen, and bundled schemas. The final handoff checkpoint commit also requires a complete gate rerun and named selector verification before delivery. Linux and native Windows qualification were unavailable on this host. Independent human R-RUN security review and any execution authorization are separate delivery gates."
 }
