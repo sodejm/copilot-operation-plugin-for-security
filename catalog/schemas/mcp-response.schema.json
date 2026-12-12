@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sodejm/cops/catalog/schemas/mcp-response.schema.json",
+  "title": "COPS orchestration application response",
+  "oneOf": [
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "ok", "run"],
+      "properties": {
+        "schema_version": {"const": "cops.mcp-response/v1"},
+        "ok": {"const": true},
+        "run": {"$ref": "orchestration-run.schema.json"}
+      }
+    },
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "ok", "error"],
+      "properties": {
+        "schema_version": {"const": "cops.mcp-response/v1"},
+        "ok": {"const": false},
+        "error": {
+          "type": "object", "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": {"enum": ["storage_unavailable", "integrity_error", "conflict", "not_found"]},
+            "message": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
+        }
+      }
+    }
+  ]
+}

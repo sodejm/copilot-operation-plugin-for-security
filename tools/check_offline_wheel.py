@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the installed COPS CLI and all copied offline Phase 1 skill demos.
+"""Verify the installed COPS CLI, run store, and offline Phase 1 skill demos.
 
 This is intentionally a local acceptance check.  It installs a freshly built
 wheel into a temporary virtual environment, exercises the real console script,
@@ -258,6 +258,18 @@ def check(wheel_directory: Path) -> dict[str, object]:
         _assert_diagnostic(cops, run_root)
         _assert_retired_rejection(cops, run_root)
         _assert_detection_quality_review(cops, run_root, work / "state")
+        run_store_result = "not exercised: POSIX no-follow directory access unavailable"
+        if os.name == "posix" and hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_DIRECTORY"):
+            _require_success(
+                [
+                    str(python),
+                    "-I",
+                    str(Path(__file__).with_name("installed_orchestration_store_smoke.py")),
+                    str(work / "run-store"),
+                ],
+                cwd=run_root,
+            )
+            run_store_result = "installed create, append, reopen and schemas verified"
         assets = _installed_asset_root(python, run_root)
         _assert_report_exports(cops, assets, run_root)
         expected = _installed_skill_names(python, run_root)
@@ -272,6 +284,7 @@ def check(wheel_directory: Path) -> dict[str, object]:
         "installed_console_help": True,
         "offline_diagnostics": "sentinel-hunt-workbench ready",
         "detection_quality_review": "installed run and resume verified",
+        "orchestration_run_store": run_store_result,
         "local_detection_review": True,
         "local_report_export": True,
         "retired_execution_rejected": True,

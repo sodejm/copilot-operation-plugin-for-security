@@ -16,6 +16,7 @@
 | `cops/workflows/`, `catalog/workflows/` | Static workflow compilation to ActionPlan, offline playbacks, pinned definitions and fixtures |
 | `cops/stored_evidence/` | Read-only historical evidence and trust verification |
 | `cops/authorization.py` | Interactive operator authorization gate and cryptographic receipt validation |
+| `cops/orchestration_store.py` | Private, checkout-bound persistence for local orchestration run handoffs and evidence; no dispatch authority |
 | `cops/evidence/filesystem.py`, `cops/evidence/redaction.py` | Static filesystem identity and redaction shared by offline readers |
 | `cops/evidence/`, `cops/connectors/` | Opt-in evidence contracts and bounded acquisition SDK for repository tooling |
 | `catalog/categories.json` | Stable capability taxonomy |
@@ -29,6 +30,7 @@
 | `catalog/schemas/authorization-receipt.schema.json` | Tamper-evident authorization receipt contract |
 | `catalog/schemas/evidence-envelope.schema.json`, `catalog/schemas/acquisition-receipt.schema.json` | Shared evidence and acquisition receipt v1 contracts |
 | `catalog/schemas/assessment-input.schema.json`, `catalog/schemas/assessment-report.schema.json` | Offline assessment input and output contracts |
+| `catalog/schemas/orchestration-run.schema.json`, `catalog/schemas/mcp-response.schema.json` | Versioned run snapshot and application response payload contracts |
 | `catalog/schemas/*-contract.schema.json`, `catalog/schemas/*-registry.schema.json` | Operational contracts, scenario, capability, and provenance registry schemas |
 | `examples/evidence-sdk/` | Offline SDK walkthrough and design-only connector request plans |
 | `plugins/<category>/<plugin-id>/` | Self-contained distributed product package |
@@ -49,6 +51,11 @@
 | `licenses/`, `THIRD_PARTY_NOTICES.md` | Project and imported-foundation attribution |
 
 ## Package ownership boundary
+
+The local orchestration store records bounded handoffs and exact evidence bytes
+under a private state root. Its run and response schemas describe data, not
+permission to execute. See the [run store contract](../specs/orchestration-run-store.spec.md)
+and [lab-engine retirement decision](decisions/0002-lab-engine-retirement.md).
 
 A package owns its v1.0.0 root `plugin.json`, Codex `.codex-plugin/plugin.json`, Claude
 `.claude-plugin/plugin.json`, product skills, optional agents, scripts, examples,
