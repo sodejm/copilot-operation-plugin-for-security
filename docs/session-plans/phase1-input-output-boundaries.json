@@ -1,0 +1,76 @@
+{
+  "stage": "implementation",
+  "request": "Clarify Windows output privacy and the supported Exposure Triage import format, then refresh the independent review packet for the exact candidate.",
+  "scope": "Update the security and threat models and the portable Exposure Triage workbench guidance. The native Phase 1 demo uses its bundled fixture.",
+  "setup": "Run from the repository root with Python 3.14 and the repository test dependencies. Use the synthetic enterprise fixture and private temporary output directories.",
+  "constraints": "Preserve parser and writer behavior. Keep v0.1.0 in draft and retain the private lab-engine archive until the custodian authorizes deletion.",
+  "steps": [
+    {
+      "action": "Document the Windows parent and file ACL requirements and reconcile T10, T30, and T31 with the Windows writers and partial intake checks.",
+      "paths": [
+        "docs/SECURITY_MODEL.md",
+        "docs/THREAT_MODEL.md"
+      ],
+      "verify": {
+        "command": "make check-docs",
+        "expected": "Documentation links and structure validate."
+      }
+    },
+    {
+      "action": "Align the portable workbench instructions with reviewed normalized v1 input and distinguish its direct CLI from the fixed-fixture native launcher.",
+      "paths": [
+        "plugins/vulnerability-management/exposure-triage-workbench/README.md",
+        "plugins/vulnerability-management/exposure-triage-workbench/docs/PLAYBOOK.md",
+        "plugins/vulnerability-management/exposure-triage-workbench/docs/VERIFICATION.md",
+        "plugins/vulnerability-management/exposure-triage-workbench/skills/exposure-triage/SKILL.md",
+        "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py"
+      ],
+      "verify": {
+        "command": "python3.14 -m pytest -q plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py",
+        "expected": "The synthetic bundle renders, the CLI rejects an existing destination, and the two partial bundles exercise the documented empty-queue behavior."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "python -m exposuretriage.cli",
+      "given": "The reviewed synthetic enterprise v1 bundle and fresh destinations.",
+      "when": "The operator validates the bundle and runs Markdown and JSON triage.",
+      "then": "Validation succeeds and the JSON report contains seven queue items.",
+      "paths": [
+        "plugins/vulnerability-management/exposure-triage-workbench/skills/exposure-triage/SKILL.md",
+        "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py"
+      ],
+      "runner": "pytest",
+      "test": "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py::test_cli_execution_and_reports"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "python -m exposuretriage.cli triage --output",
+      "given": "A synthetic bundle and an existing report, or a symlink to that report on POSIX.",
+      "when": "The operator tries to write a report to the same destination.",
+      "then": "The command refuses the write and preserves the original report.",
+      "paths": [
+        "plugins/vulnerability-management/exposure-triage-workbench/skills/exposure-triage/SKILL.md",
+        "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py"
+      ],
+      "runner": "pytest",
+      "test": "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py::test_cli_private_output_refuses_existing_file_and_symlink"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "python -m exposuretriage.cli",
+      "given": "A synthetic bundle with either advisories or components omitted.",
+      "when": "The operator runs intake validation and writes a fresh JSON triage report.",
+      "then": "Intake validation completes and the report has an empty queue, illustrating the evidence gap.",
+      "paths": [
+        "plugins/vulnerability-management/exposure-triage-workbench/README.md",
+        "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py"
+      ],
+      "runner": "pytest",
+      "test": "plugins/vulnerability-management/exposure-triage-workbench/tests/test_workbench.py::test_cli_partial_bundle_can_produce_empty_queue"
+    }
+  ],
+  "pending": []
+}
