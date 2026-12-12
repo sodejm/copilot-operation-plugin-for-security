@@ -2,7 +2,7 @@ PYTHON ?= python3
 .PHONY: doctor list-plugins validate-packages check-packages generate-marketplaces \
 	check-marketplaces validate-contract check-docs sync-agent-adapters check-agent-adapters \
 	check-prerequisites check-issue-coverage setup-hooks generate-playbooks check-playbooks \
-	build-wheel check-offline-wheel test-fast check
+	build-wheel check-offline-wheel test-fast check check-full
 
 check-docs:
 	"$(PYTHON)" scripts/agent/validate_docs.py
@@ -77,3 +77,6 @@ test-fast:
 
 check: check-prerequisites
 	"$(PYTHON)" scripts/agent/check.py
+
+check-full: check-prerequisites
+	"$(PYTHON)" scripts/agent/check.py --coverage

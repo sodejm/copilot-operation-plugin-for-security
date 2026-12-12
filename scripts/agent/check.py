@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import ast
 import subprocess
 import sys
@@ -35,7 +36,7 @@ def validate_python(root: Path = ROOT) -> bool:
     return ok
 
 
-def main() -> int:
+def main(*, coverage: bool = False) -> int:
     if not check_prerequisites(ROOT):
         return 1
     checks = [
@@ -52,12 +53,14 @@ def main() -> int:
         run([sys.executable, "-m", "cops", "coverage", "--check"]),
         run([sys.executable, "tools/generate_sbom.py", "--check"]),
     ]
-    if (ROOT / "tests").is_dir():
+    if not coverage and (ROOT / "tests").is_dir():
         checks.append(run([sys.executable, "scripts/agent/check_offline_pack.py"]))
     checks.append(run([sys.executable, "-m", "build", "--wheel", "--outdir", "dist"]))
     checks.append(run([sys.executable, "tools/check_offline_wheel.py", "--wheel-dir", "dist"]))
     if (ROOT / ".git").exists():
         checks.append(run(["git", "diff", "--check"]))
+    if coverage and all(checks):
+        checks.append(run([sys.executable, "scripts/agent/check_offline_pack.py", "--coverage"]))
     if all(checks):
         print("All COPS checks passed.")
         return 0
@@ -66,4 +69,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--coverage", action="store_true", help="Run the full test suite with branch coverage.")
+    raise SystemExit(main(coverage=parser.parse_args().coverage))

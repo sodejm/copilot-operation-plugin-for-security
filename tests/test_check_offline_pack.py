@@ -48,3 +48,44 @@ def test_main_fails_when_either_group_fails(monkeypatch, status_codes):
     monkeypatch.setattr(check_offline_pack.subprocess, "run", run)
     assert check_offline_pack.main() == 1
     assert list(remaining) == []
+
+
+def test_coverage_runs_disjoint_groups_before_one_report(monkeypatch):
+    calls = []
+
+    def run(command, *, cwd, check):
+        calls.append(command)
+        assert cwd == check_offline_pack.ROOT
+        assert check is False
+        return CompletedProcess(command, 0)
+
+    monkeypatch.setattr(check_offline_pack.subprocess, "run", run)
+    monkeypatch.setattr(check_offline_pack.sys, "executable", "python path with spaces")
+    assert check_offline_pack.main(coverage=True) == 0
+    python = "python path with spaces"
+    prefix = [
+        python,
+        "-m",
+        "coverage",
+        "run",
+        "--branch",
+        "--omit=*/cops-auth-source-*/*,*/pytest-of-*/pytest-*/*",
+    ]
+    case = "test_installed_runtimes_are_self_contained"
+    assert calls == [
+        [*prefix, "-m", "pytest", "-k", f"not {case}"],
+        [*prefix, "--append", "-m", "pytest", "tests/test_skill_install.py", "-k", case],
+        [python, "-m", "coverage", "report"],
+    ]
+
+
+def test_coverage_propagates_test_and_report_failures(monkeypatch):
+    for status_codes, expected in (((1, 0), 1), ((0, 5), 1), ((0, 0, 3), 3)):
+        remaining = iter(status_codes)
+
+        def run(command, **_kwargs):
+            return CompletedProcess(command, next(remaining))
+
+        monkeypatch.setattr(check_offline_pack.subprocess, "run", run)
+        assert check_offline_pack.main(coverage=True) == expected
+        assert list(remaining) == []

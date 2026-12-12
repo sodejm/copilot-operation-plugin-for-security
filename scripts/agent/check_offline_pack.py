@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 import sys
 from pathlib import Path
@@ -33,22 +34,47 @@ OFFLINE_MODULES = (
 )
 
 
-def pytest_commands(python: str) -> tuple[list[str], list[str]]:
+def pytest_commands(python: str, *, coverage: bool = False) -> tuple[list[str], list[str]]:
+    other_tests = ["-k", f"not {INSTALLED_RUNTIME_CASE}"]
+    installed_runtime = ["tests/test_skill_install.py", "-k", INSTALLED_RUNTIME_CASE]
+    if coverage:
+        # Temporary source copies duplicate code and can disappear before reporting.
+        runner = [
+            python,
+            "-m",
+            "coverage",
+            "run",
+            "--branch",
+            "--omit=*/cops-auth-source-*/*,*/pytest-of-*/pytest-*/*",
+        ]
+        return (
+            [*runner, "-m", "pytest", *other_tests],
+            [*runner, "--append", "-m", "pytest", *installed_runtime],
+        )
+
     pytest = [python, "-m", "pytest", "-q"]
     return (
-        [*pytest, *OFFLINE_MODULES, "-k", f"not {INSTALLED_RUNTIME_CASE}"],
-        [*pytest, "tests/test_skill_install.py", "-k", INSTALLED_RUNTIME_CASE],
+        [*pytest, *OFFLINE_MODULES, *other_tests],
+        [*pytest, *installed_runtime],
     )
 
 
-def main() -> int:
+def run(command: list[str]) -> int:
+    print("+ " + " ".join(command), flush=True)
+    return subprocess.run(command, cwd=ROOT, check=False).returncode
+
+
+def main(*, coverage: bool = False) -> int:
     # Preserve the isolated install check as a separate pytest invocation.
-    results = []
-    for command in pytest_commands(sys.executable):
-        print("+ " + " ".join(command), flush=True)
-        results.append(subprocess.run(command, cwd=ROOT, check=False).returncode)
-    return int(any(results))
+    results = [run(command) for command in pytest_commands(sys.executable, coverage=coverage)]
+    if any(results):
+        return 1
+    if coverage:
+        return run([sys.executable, "-m", "coverage", "report"])
+    return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--coverage", action="store_true", help="Run the full test suite with branch coverage.")
+    raise SystemExit(main(coverage=parser.parse_args().coverage))
