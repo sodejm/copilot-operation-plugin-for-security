@@ -1,0 +1,96 @@
+{
+  "stage": "implementation",
+  "request": "Publish a CycloneDX software bill of materials and require freshness before merging.",
+  "scope": "Inventory the COPS Python package, its published extras and their resolved transitive dependencies. Validate the tracked BOM locally and check lock and BOM freshness in pull request CI.",
+  "setup": "Use Python 3.14 and install the contributor test dependencies. Install uv 0.13.13 to verify the universal lock.",
+  "constraints": "Generate deterministic JSON from the repository inputs. Preserve existing checks and review requirements. The Python lock does not inventory development or host tooling.",
+  "steps": [
+    {
+      "action": "Resolve the package and extras, then generate the CycloneDX inventory.",
+      "paths": [
+        "uv.lock",
+        "tools/generate_sbom.py",
+        "sbom.cdx.json"
+      ],
+      "verify": {
+        "command": "uv lock --check --offline --no-config && python tools/generate_sbom.py --check",
+        "expected": "The lock matches project metadata and the tracked BOM matches its regenerated content."
+      }
+    },
+    {
+      "action": "Enforce freshness through local validation and the pull request workflow.",
+      "paths": [
+        "scripts/agent/check.py",
+        ".github/workflows/repository-contract.yml",
+        "tools/push_gate/draft-ruleset.json",
+        "tests/test_sbom.py",
+        "tests/test_local_push_gate.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_sbom.py tests/test_local_push_gate.py -k 'sbom or offline_pack_and_sbom'",
+        "expected": "The resolved dependency graph is reproducible, missing and stale files fail the check, and the hosted gate appears in the workflow and ruleset template."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "COPS CycloneDX generator",
+      "given": "The universal Python lock and its committed BOM.",
+      "when": "The generator checks the BOM and regenerates it from the same inputs.",
+      "then": "The same bytes are produced and the runtime and extra dependency relationships identify resolved packages.",
+      "paths": [
+        "tools/generate_sbom.py",
+        "uv.lock",
+        "sbom.cdx.json",
+        "tests/test_sbom.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_sbom.py::test_committed_sbom_matches_resolved_runtime_graph"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "COPS repository validation",
+      "given": "A missing BOM, an edited BOM, or a changed lock with the old BOM.",
+      "when": "The same freshness command used by local and hosted validation runs.",
+      "then": "The command fails and tells contributors how to regenerate the BOM.",
+      "paths": [
+        "tools/generate_sbom.py",
+        "sbom.cdx.json",
+        "uv.lock",
+        "scripts/agent/check.py",
+        "tests/test_sbom.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_sbom.py::test_freshness_check_rejects_missing_or_stale_sbom"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "COPS repository workflow and required check template",
+      "given": "The repository workflow and repository ruleset template.",
+      "when": "The configuration test inspects the hosted contract.",
+      "then": "The SBOM job verifies lock and BOM freshness, aggregate validation depends on it, and the template requires it.",
+      "paths": [
+        ".github/workflows/repository-contract.yml",
+        "tools/push_gate/draft-ruleset.json",
+        "tests/test_sbom.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_sbom.py::test_aggregate_and_ruleset_require_sbom_job"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "COPS aggregate pull request validation",
+      "given": "Success, failure, skipped, or cancelled results from each required job.",
+      "when": "The aggregate workflow evaluates the three results.",
+      "then": "Aggregate validation succeeds only when the offline pack, portability smoke jobs, and SBOM freshness all succeed.",
+      "paths": [
+        ".github/workflows/repository-contract.yml",
+        "tests/test_local_push_gate.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_review_workflow_requires_the_offline_pack_and_sbom"
+    }
+  ],
+  "pending": []
+}

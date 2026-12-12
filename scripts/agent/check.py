@@ -50,6 +50,7 @@ def main() -> int:
         run([sys.executable, "scripts/agent/bundle_evidence.py", "--check"]),
         run([sys.executable, "-m", "cops", "generate", "--check"]),
         run([sys.executable, "-m", "cops", "coverage", "--check"]),
+        run([sys.executable, "tools/generate_sbom.py", "--check"]),
     ]
     if (ROOT / "tests").is_dir():
         checks.append(run([sys.executable, "scripts/agent/check_offline_pack.py"]))

@@ -12,6 +12,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+from itertools import product
 from pathlib import Path
 from unittest import mock
 
@@ -74,7 +75,7 @@ class PolicyTests(unittest.TestCase):
                         with self.assertRaises(GATE.GateError):
                             GATE.require_draft_protection(ROOT, url, config)
 
-    def test_draft_review_workflow_requires_the_offline_pack_on_every_platform(self):
+    def test_draft_review_workflow_requires_the_offline_pack_and_sbom(self):
         workflow = (ROOT / GATE.REVIEW_WORKFLOW).read_text()
         events = workflow.split("  pull_request:", 1)[1].split("  push:", 1)[0]
         for event in (
@@ -92,20 +93,38 @@ class PolicyTests(unittest.TestCase):
         self.assertIn("os: [ubuntu-latest, macos-latest, windows-latest]", jobs)
         self.assertIn("fail-fast: false", jobs)
         self.assertIn("run: python scripts/agent/check_offline_pack.py", jobs)
-        self.assertIn("needs: [offline-pack, portability-smoke]", validate)
+        self.assertIn("needs: [offline-pack, portability-smoke, sbom]", validate)
         self.assertIn("PACK_RESULT: ${{ needs.offline-pack.result }}", validate)
         self.assertIn("SMOKE_RESULT: ${{ needs.portability-smoke.result }}", validate)
+        self.assertIn("SBOM_RESULT: ${{ needs.sbom.result }}", validate)
         self.assertIn("if: always()", validate)
         script = textwrap.dedent(validate.split("        run: |\n", 1)[1])
-        for pack in ("success", "failure", "skipped", "cancelled"):
-            for smoke in ("success", "failure", "skipped", "cancelled"):
-                with self.subTest(pack=pack, smoke=smoke):
-                    proc = subprocess.run(
-                        ["bash", "-e", "-c", script],
-                        env={"PACK_RESULT": pack, "SMOKE_RESULT": smoke},
-                        check=False,
-                    )
-                    self.assertEqual(proc.returncode == 0, pack == smoke == "success")
+        outcomes = ("success", "failure", "skipped", "cancelled")
+        for pack, smoke, sbom in product(outcomes, repeat=3):
+            with self.subTest(pack=pack, smoke=smoke, sbom=sbom):
+                proc = subprocess.run(
+                    ["bash", "-e", "-c", script],
+                    env={
+                        "PACK_RESULT": pack,
+                        "SMOKE_RESULT": smoke,
+                        "SBOM_RESULT": sbom,
+                    },
+                    check=False,
+                )
+                self.assertEqual(
+                    proc.returncode == 0, pack == smoke == sbom == "success"
+                )
+
+    def test_sbom_uv_checksum_matches_pinned_linux_release(self):
+        workflow = (ROOT / GATE.REVIEW_WORKFLOW).read_text()
+        sbom = workflow.split("\n  sbom:\n", 1)[1].split("\n  validate:\n", 1)[0]
+        self.assertIn("runs-on: ubuntu-24.04", sbom)
+        self.assertIn('version: "0.13.13"', sbom)
+        self.assertIn("require-checksums: true", sbom)
+        self.assertIn(
+            'checksum: "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"',
+            sbom,
+        )
 
     def test_draft_defers_only_the_full_suite(self):
         def commands(profile):

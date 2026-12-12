@@ -60,6 +60,10 @@
           {
             "context": "CodeQL Python Analysis",
             "integration_id": 15368
+          },
+          {
+            "context": "CycloneDX SBOM freshness",
+            "integration_id": 15368
           }
         ]
       }

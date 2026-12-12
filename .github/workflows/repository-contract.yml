@@ -50,15 +50,38 @@ jobs:
           python -m build --wheel --outdir dist
           python tools/check_offline_wheel.py --wheel-dir dist
 
+  sbom:
+    name: CycloneDX SBOM freshness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.13"
+          require-checksums: true
+          # SHA-256 of uv-x86_64-unknown-linux-gnu.tar.gz from the uv 0.13.13 release.
+          checksum: "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
+          enable-cache: false
+      - name: Verify the lock and tracked CycloneDX inventory
+        run: |
+          uv lock --check --offline --no-config --python "$(command -v python)"
+          python tools/generate_sbom.py --check
+
   validate:
-    needs: [offline-pack, portability-smoke]
+    needs: [offline-pack, portability-smoke, sbom]
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - name: Require the offline fixtures and every platform to pass
+      - name: Require the offline fixtures, portability smoke tests, and SBOM check
         env:
           PACK_RESULT: ${{ needs.offline-pack.result }}
           SMOKE_RESULT: ${{ needs.portability-smoke.result }}
+          SBOM_RESULT: ${{ needs.sbom.result }}
         run: |
           test "$PACK_RESULT" = success
           test "$SMOKE_RESULT" = success
+          test "$SBOM_RESULT" = success

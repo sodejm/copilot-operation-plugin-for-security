@@ -30,6 +30,7 @@ def test_main_runs_both_explicit_groups(monkeypatch):
     assert {
         "tests/test_pack_artifacts.py",
         "tests/test_governance_evidence_package.py",
+        "tests/test_sbom.py",
         "tests/test_skill_install.py",
     } <= set(modules)
     case = "test_installed_runtimes_are_self_contained"
