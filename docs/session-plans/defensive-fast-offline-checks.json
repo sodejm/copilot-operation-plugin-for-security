@@ -1,0 +1,50 @@
+{
+  "stage": "implementation",
+  "request": "Carry the approved v0.1 fast offline contributor check onto the post-retirement Phase 1 baseline.",
+  "scope": "Make target, contributor instructions, and direct regressions. The full Make check and hosted release and native client gates are unchanged.",
+  "setup": "Use the repository's supported Python and installed test dependencies in a clean checkout.",
+  "constraints": "Run only named offline test selectors in one pytest session. No new runtime, dependency, trust boundary, or network access.",
+  "steps": [
+    {
+      "action": "Add the focused Make target and document when to run it.",
+      "paths": [
+        "Makefile",
+        "docs/contributing.md",
+        "tests/test_makefile_fast_checks.py"
+      ],
+      "verify": {
+        "command": "make test-fast PYTHON=.venv/bin/python",
+        "expected": "The single focused offline test session passes."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "make test-fast",
+      "given": "A checkout with the retained Phase 1 tests",
+      "when": "The contributor runs the fast target",
+      "then": "Make invokes one pytest session with just the checked-in offline selections.",
+      "paths": [
+        "Makefile",
+        "tests/test_makefile_fast_checks.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_makefile_fast_checks.py::test_fast_is_one_allowlisted_offline_pytest_invocation"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "make check",
+      "given": "The optional fast subset exists",
+      "when": "The full baseline target is selected",
+      "then": "It still runs the prerequisite and full baseline scripts, not the subset.",
+      "paths": [
+        "Makefile",
+        "tests/test_makefile_fast_checks.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_makefile_fast_checks.py::test_full_check_does_not_depend_on_fast_subset"
+    }
+  ],
+  "pending": []
+}

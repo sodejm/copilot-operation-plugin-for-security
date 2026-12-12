@@ -8,7 +8,7 @@ Capabilities are classified into four explicit operational modes:
 - **`laboratory`**: Reserved historical classification; the laboratory engine is retired and unsupported.
 - **`live-validated`**: Reserved historical classification; current live execution is retired and unsupported.
 
-**Audit Status**: Validated across 89 capabilities (25 plugins, 27 specialist profiles, 37 scenarios).
+**Audit Status**: Validated across 87 capabilities (23 plugins, 27 specialist profiles, 37 scenarios).
 
 | ID | Capability Name | Kind | Maturity | Operational Mode | Practical Truth Boundary |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -30,12 +30,10 @@ Capabilities are classified into four explicit operational modes:
 | `incident-response-sandbox` | **COPS Incident Response Sandbox** | plugin | experimental | `import` | Only synthetic local JSON fixture actions are executable; production integrations are unavailable.; Approver identity... |
 | `host-assessment-workbench` | **COPS Host Assessment Workbench** | plugin | experimental | `import` | The native Windows bridge reads bounded configuration, ACL, token, and protection metadata; it never performs a privi... |
 | `offensive-engagement-workbench` | **COPS Offensive Engagement Workbench** | plugin | experimental | `planned` | Historical fixture inspection only; execution and plan compilation are retired.; Declared scope and credential refere... |
-| `compliance-posture-workbench` | **COPS Compliance Posture Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
-| `cloud-posture-workbench` | **COPS Cloud Posture Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
-| `supply-chain-cicd-workbench` | **COPS Supply Chain and CI/CD Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
+| `governance-evidence-workbench` | **COPS Governance Evidence Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
+| `artifact-security-workbench` | **COPS Artifact Security Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Results descri... |
 | `secrets-remediation-workbench` | **COPS Secrets Remediation Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Worker executi... |
 | `network-segmentation-workbench` | **COPS Network Segmentation Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
-| `tls-crypto-workbench` | **COPS TLS and Crypto Workbench** | plugin | experimental | `import` | The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated labor... |
 | `web-api-assessment-workbench` | **COPS Web API Assessment Workbench** | plugin | experimental | `import` | Imports supplied local files only; inventory does not establish endpoint reachability or authorization posture.; Cred... |
 | `cops-pentest-specialist` | **COPS Penetration Testing Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |
 | `cops-host-specialist` | **COPS Host Assessment Specialist** | specialist | — | `planned` | Offline advisory and supplied-evidence review profile. Active execution, worker dispatch and authorization issuance a... |

@@ -57,7 +57,7 @@ def test_web_api_vendored_runtime_manifest_matches_files() -> None:
     _runtime_manifest(WEB_API_VENDOR)
 
 
-def test_installed_web_api_does_not_ship_live_replay(tmp_path: Path) -> None:
+def test_installed_web_api_omits_retired_replay(tmp_path: Path) -> None:
     installed = tmp_path / "installed/vendor"
     shutil.copytree(WEB_API_VENDOR, installed, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     result = subprocess.run(
@@ -65,8 +65,17 @@ def test_installed_web_api_does_not_ship_live_replay(tmp_path: Path) -> None:
             sys.executable,
             "-I",
             "-c",
-            "import importlib.util, sys; sys.path.insert(0, sys.argv[1]); "
-            "assert importlib.util.find_spec('cops.web_api.replay') is None",
+            """
+from importlib.util import find_spec
+from pathlib import Path
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from cops.web_api import importer
+
+assert Path(importer.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve())
+assert find_spec("cops.web_api.replay") is None
+""",
             str(installed),
         ],
         cwd=tmp_path,
@@ -112,7 +121,16 @@ def test_portable_export_preserves_expansion_assets_and_runs_installed_demo(
     dataset = b'{"cases":[{"id":"offline-preview"}]}\n'
     dataset_digest = hashlib.sha256(dataset).hexdigest()
     assets: dict[str, str | bytes] = {
-        "examples/openapi.json": '{"openapi":"3.0.0","paths":{}}\n',
+        "examples/openapi.json": json.dumps(
+            {
+                "openapi": "3.0.0",
+                "info": {"title": "Installed fixture", "version": "1"},
+                "servers": [{"url": "https://api.example.test"}],
+                "paths": {"/health": {"get": {"responses": {"200": {"description": "ok"}}}}},
+            },
+            sort_keys=True,
+        )
+        + "\n",
         "playbooks/offline-preview.md": "# Offline preview\n\nRun the package demo.\n",
         "walkthroughs/installed-package.md": "# Installed package\n\nNo source checkout is required.\n",
         "datasets/cases.json": dataset,
@@ -136,37 +154,28 @@ def test_portable_export_preserves_expansion_assets_and_runs_installed_demo(
     _write(
         package / "scripts/demo.py",
         '''#!/usr/bin/env python3
-"""Run an offline replay using only this installed package."""
+"""Import a saved API inventory using only this installed package."""
 
+from importlib.util import find_spec
 import json
 from pathlib import Path
 import sys
 
-
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT / "vendor"))
 
-import cops
-from cops.web_api.importer import import_openapi
-import importlib.util
+from cops.web_api import importer
 
-inventory = import_openapi(
-    {
-        "openapi": "3.0.0",
-        "info": {"title": "Installed fixture", "version": "1"},
-        "servers": [{"url": "https://api.example.test"}],
-        "paths": {"/health": {"get": {"responses": {"200": {"description": "ok"}}}}},
-    }
-)
-assert importlib.util.find_spec("cops.web_api.replay") is None
+inventory = importer.import_openapi(PACKAGE_ROOT / "examples/openapi.json")
+assert find_spec("cops.web_api.replay") is None
 print(
     json.dumps(
         {
             "status": "passed",
-            "runtime_root": str(Path(cops.__file__).resolve()),
-            "endpoint_count": len(inventory.endpoints),
-            "network_requests": 0,
-            "live_replay_available": False,
+            "importer": str(Path(importer.__file__).resolve()),
+            "operations": [[entry.method, entry.path] for entry in inventory.endpoints],
+            "target_hosts": inventory.target_hosts,
+            "credentials_redacted": inventory.credentials_redacted,
         },
         sort_keys=True,
     )
@@ -211,11 +220,12 @@ print(
         capture_output=True,
         text=True,
     )
+    assert completed.stderr == ""
     result = json.loads(completed.stdout)
     assert result == {
-        "endpoint_count": 1,
-        "network_requests": 0,
-        "live_replay_available": False,
-        "runtime_root": str((destination / "vendor/cops/__init__.py").resolve()),
+        "credentials_redacted": True,
+        "importer": str((destination / "vendor/cops/web_api/importer.py").resolve()),
+        "operations": [["GET", "/health"]],
         "status": "passed",
+        "target_hosts": ["api.example.test"],
     }

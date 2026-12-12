@@ -1,16 +1,16 @@
 {
   "schema_version": "cops.capabilities/v1",
-  "updated_at": "2026-12-06T03:34:19.054163Z",
+  "updated_at": "2026-12-07T02:52:23.806887Z",
   "summary": {
-    "total_capabilities": 89,
+    "total_capabilities": 87,
     "by_kind": {
-      "plugin": 25,
+      "plugin": 23,
       "specialist": 27,
       "scenario": 37
     },
     "by_mode": {
       "planned": 66,
-      "import": 23,
+      "import": 21,
       "laboratory": 0,
       "live-validated": 0
     }
@@ -285,8 +285,8 @@
       "live_evidence_verified": false
     },
     {
-      "id": "compliance-posture-workbench",
-      "name": "COPS Compliance Posture Workbench",
+      "id": "governance-evidence-workbench",
+      "name": "COPS Governance Evidence Workbench",
       "kind": "plugin",
       "mode": "import",
       "domain": "governance-compliance",
@@ -300,28 +300,13 @@
       "live_evidence_verified": false
     },
     {
-      "id": "cloud-posture-workbench",
-      "name": "COPS Cloud Posture Workbench",
+      "id": "artifact-security-workbench",
+      "name": "COPS Artifact Security Workbench",
       "kind": "plugin",
       "mode": "import",
       "domain": "vulnerability-management",
       "validation_status": "unverified",
-      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated laboratory acceptance and production integrations require separate execution evidence.; Only documented local input formats are supported; external acquisition is not verified.",
-      "evidence_requirements": [
-        "Local static file/manifest parsing",
-        "Deterministic AST/schema validation",
-        "Zero live service mutation"
-      ],
-      "live_evidence_verified": false
-    },
-    {
-      "id": "supply-chain-cicd-workbench",
-      "name": "COPS Supply Chain and CI/CD Workbench",
-      "kind": "plugin",
-      "mode": "import",
-      "domain": "vulnerability-management",
-      "validation_status": "unverified",
-      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated laboratory acceptance and production integrations require separate execution evidence.; Only documented local input formats are supported; external acquisition is not verified.",
+      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Results describe supplied artifacts and provide no production or host verification.; Prepare unsupported formats as documented JSON inputs before assessment.",
       "evidence_requirements": [
         "Local static file/manifest parsing",
         "Deterministic AST/schema validation",
@@ -347,21 +332,6 @@
     {
       "id": "network-segmentation-workbench",
       "name": "COPS Network Segmentation Workbench",
-      "kind": "plugin",
-      "mode": "import",
-      "domain": "vulnerability-management",
-      "validation_status": "unverified",
-      "truth_boundaries": "The built-in rules inspect bounded supplied artifacts; absence of findings does not establish safety.; Isolated laboratory acceptance and production integrations require separate execution evidence.; Only documented local input formats are supported; external acquisition is not verified.",
-      "evidence_requirements": [
-        "Local static file/manifest parsing",
-        "Deterministic AST/schema validation",
-        "Zero live service mutation"
-      ],
-      "live_evidence_verified": false
-    },
-    {
-      "id": "tls-crypto-workbench",
-      "name": "COPS TLS and Crypto Workbench",
       "kind": "plugin",
       "mode": "import",
       "domain": "vulnerability-management",

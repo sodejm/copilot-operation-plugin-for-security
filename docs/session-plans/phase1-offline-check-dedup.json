@@ -1,0 +1,86 @@
+{
+  "stage": "implementation",
+  "request": "Remove duplicated Phase 1 test selection between required GitHub CI and the local baseline.",
+  "scope": "Share the existing offline pytest invocations; keep the job names, triggers, three-platform wheel matrix, and full push gate unchanged.",
+  "setup": "Use the repository's supported Python with the test dependencies installed.",
+  "constraints": "The two existing invocations stay sequential and disjoint. Do not enable default pytest discovery, run retired code, add dependencies, or require network access.",
+  "steps": [
+    {
+      "action": "Route local and hosted validation through the same offline fixture check.",
+      "paths": [
+        "scripts/agent/check_offline_pack.py",
+        "scripts/agent/check.py",
+        ".github/workflows/repository-contract.yml",
+        "tests/test_check_offline_pack.py",
+        "docs/contributing.md",
+        "tests/test_local_push_gate.py",
+        "tests/step_defs/test_repository_conformance.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_check_offline_pack.py",
+        "expected": "The two explicit groups run from the checkout with the same interpreter; a failure in either group fails validation."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "python scripts/agent/check_offline_pack.py",
+      "given": "Both groups pass",
+      "when": "The shared offline fixture check runs",
+      "then": "The check succeeds and runs both explicit groups in order.",
+      "paths": [
+        "scripts/agent/check_offline_pack.py",
+        "scripts/agent/check.py",
+        ".github/workflows/repository-contract.yml",
+        "tests/test_check_offline_pack.py",
+        "docs/contributing.md"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_check_offline_pack.py::test_main_runs_both_explicit_groups"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "python scripts/agent/check_offline_pack.py",
+      "given": "Either test group fails",
+      "when": "The shared offline fixture check runs",
+      "then": "The entry point returns a failure status; both groups run.",
+      "paths": [
+        "scripts/agent/check_offline_pack.py",
+        "scripts/agent/check.py",
+        ".github/workflows/repository-contract.yml",
+        "tests/test_check_offline_pack.py",
+        "docs/contributing.md"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_check_offline_pack.py::test_main_fails_when_either_group_fails"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "repository contract workflow",
+      "given": "The shared offline test runner and three-platform smoke matrix are configured",
+      "when": "The required workflow evaluates each combination of prerequisite outcomes",
+      "then": "The gate passes only when the offline runner and all portability jobs succeed.",
+      "paths": [
+        ".github/workflows/repository-contract.yml",
+        "tests/test_local_push_gate.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_review_workflow_requires_the_offline_pack_on_every_platform"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "make check",
+      "given": "An earlier aggregate check fails",
+      "when": "The repository's aggregate validation runs",
+      "then": "The aggregate command returns failure and still invokes the shared offline fixture runner.",
+      "paths": [
+        "scripts/agent/check.py",
+        "tests/step_defs/test_repository_conformance.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_repository_conformance.py::test_propagate_a_failed_aggregate_check"
+    }
+  ],
+  "pending": []
+}

@@ -87,18 +87,25 @@ def _spec(
     extra_runtime: tuple[str, ...] = (),
 ) -> dict:
     example = f"examples/{example}"
+    assets = (
+        "LICENSE",
+        example,
+        *(f"examples/{item}" for item in extra_examples),
+        *(_RUNTIME + item for item in (*_REVIEW_FILES, *extra_runtime)),
+    )
+    extra_assets = {}
+    if plugin in {"secrets-remediation-workbench", "network-segmentation-workbench"}:
+        shared = f"plugins/{_ARTIFACT_CATEGORY}/{_ARTIFACT_PACKAGE}"
+        extra_assets = {f"{shared}/{relative}": relative for relative in assets}
+        assets = ()
     return {
         "source_skill": name,
         "plugin_id": plugin,
         "category": category,
         "description": description,
         "module": "",
-        "assets": (
-            "LICENSE",
-            example,
-            *(f"examples/{item}" for item in extra_examples),
-            *(_RUNTIME + item for item in (*_REVIEW_FILES, *extra_runtime)),
-        ),
+        "assets": assets,
+        "extra_assets": extra_assets,
         "launcher": _LAUNCHER.format(capability=capability, example=example, demo_time=_DEMO_TIME),
         "instructions": (
             f"The demo assesses the synthetic input in `assets/{example}`. "
@@ -144,6 +151,8 @@ SPECS = (
         "synthetic or opaque author identifiers, and recorded redaction or rotation flags. "
         "Leave provider revocation and credential validity unknown. Keep raw credential "
         "values and source history out of the input, labels, and report.",
+        category="identity-access",
+        plugin="secrets-remediation-workbench",
     ),
     _spec(
         "tls-crypto-workbench",
@@ -174,6 +183,7 @@ SPECS = (
         "flow and DNS evidence. The legacy segmentation-model format is illustrated by "
         "`assets/examples/network-segmentation.json`. Review evidence mismatches and "
         "keep policy intent, dated observations, and unsupported reachability distinct.",
+        plugin="network-segmentation-workbench",
         extra_examples=("network-segmentation.json",),
     ),
     _spec(

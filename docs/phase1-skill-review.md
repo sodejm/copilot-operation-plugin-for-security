@@ -31,10 +31,10 @@ For each included row, prefix the source ID with `cops-` to find it in the host.
 | `network-messaging-services` | Excluded | Its assessments interact with messaging endpoints. |
 | [`network-passive-discovery`](../plugins/offensive-security/attack-surface-planner/skills/network-passive-discovery/SKILL.md) | Included | Summarize observations from previously collected passive network evidence. |
 | `network-remote-and-file-services` | Excluded | Its assessments interact with remote-access and file-service endpoints. |
-| [`network-segmentation-workbench`](../plugins/vulnerability-management/artifact-security-workbench/skills/network-segmentation-workbench/SKILL.md) | Included | Compare supplied segmentation policies with recorded flow and DNS evidence. |
+| [`network-segmentation-workbench`](../plugins/vulnerability-management/network-segmentation-workbench/skills/network-segmentation-workbench/SKILL.md) | Included | Compare supplied segmentation policies with recorded flow and DNS evidence. |
 | [`patch-review`](../plugins/vulnerability-management/patch-security-review/skills/patch-review/SKILL.md) | Included | Review a bounded diff between two pinned local Git revisions for candidates requiring analyst review. |
 | `scenario-laboratory-management` | Excluded | It manages lab scenarios, their execution and cleanup. |
-| [`secrets-remediation-workbench`](../plugins/vulnerability-management/artifact-security-workbench/skills/secrets-remediation-workbench/SKILL.md) | Included | Read redacted credential-history records and identify gaps in recorded containment evidence. |
+| [`secrets-remediation-workbench`](../plugins/identity-access/secrets-remediation-workbench/skills/secrets-remediation-workbench/SKILL.md) | Included | Read redacted credential-history records and identify gaps in recorded containment evidence. |
 | [`soc-investigation-planning`](../plugins/detection-hunting/soc-investigation-workbench/skills/soc-investigation-planning/SKILL.md) | Included | Validate a saved SOC case and rank proposed steps against its evidence and budgets. |
 | [`soc-investigation-review`](../plugins/detection-hunting/soc-investigation-workbench/skills/soc-investigation-review/SKILL.md) | Included | Report hypothesis support, contradictory observations and missing coverage from a saved SOC case. |
 | [`supply-chain-cicd-workbench`](../plugins/vulnerability-management/artifact-security-workbench/skills/supply-chain-cicd-workbench/SKILL.md) | Included | Assess supplied lockfiles, CI configuration and provenance records. |

@@ -1,0 +1,50 @@
+{
+  "stage": "implementation",
+  "request": "Keep the portable Web API acceptance tests aligned with the offline Phase 1 product after replay retirement.",
+  "scope": "Update the fixture export, installed-runtime boundary, and real Web API demo expectations. Preserve portable asset and provenance coverage.",
+  "setup": "Use the supported Python and the repository test dependencies in an isolated checkout.",
+  "constraints": "Use saved and synthetic data only. Do not restore replay, run the broad catalog demo, or change release or CI gates.",
+  "steps": [
+    {
+      "action": "Check the portable fixture asset export and run only the exported Web API demo from the package catalog.",
+      "paths": ["tests/test_portable_expansion.py", "tests/step_defs/test_portable_operator_workflow.py"],
+      "verify": {
+        "command": "python -m pytest -q tests/test_portable_expansion.py tests/step_defs/test_portable_operator_workflow.py::test_exported_web_api_demo_reports_offline_inventory",
+        "expected": "The exported fixture retains its assets and opens the saved OpenAPI document with the vendored importer. The installed package omits retired replay, and the Web API demo reports equivalent inventory results on both runs."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "exported Web API package demo",
+      "given": "The Web API package was exported into an isolated directory",
+      "when": "The declared demo runs twice with isolated Python",
+      "then": "Both runs report the same redacted four-operation inventory, with no replay summary and no reported network requests.",
+      "paths": ["tests/step_defs/test_portable_operator_workflow.py"],
+      "runner": "pytest",
+      "test": "tests/step_defs/test_portable_operator_workflow.py::test_exported_web_api_demo_reports_offline_inventory"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "portable fixture export and installed demo",
+      "given": "A fixture package contains a saved OpenAPI document and vendored importer",
+      "when": "Its portable export is validated and the installed demo imports the saved document",
+      "then": "The artifact contents, provenance, and checksum match, and the importer comes from the export and returns the expected redacted operation.",
+      "paths": ["tests/test_portable_expansion.py"],
+      "runner": "pytest",
+      "test": "tests/test_portable_expansion.py::test_portable_export_preserves_expansion_assets_and_runs_installed_demo"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "installed Web API vendor module discovery",
+      "given": "The installed importer resolves from the copied vendor directory",
+      "when": "Python checks for the retired replay module without importing it",
+      "then": "The installed runtime does not expose a replay module.",
+      "paths": ["tests/test_portable_expansion.py"],
+      "runner": "pytest",
+      "test": "tests/test_portable_expansion.py::test_installed_web_api_omits_retired_replay"
+    }
+  ],
+  "pending": []
+}

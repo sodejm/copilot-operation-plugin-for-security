@@ -6,6 +6,13 @@
   offline Phase 1 pack continues to process local evidence. The
   [retirement record](docs/decisions/0002-lab-engine-retirement.md) identifies
   the verified source archive and its custodian.
+- Consolidate cloud posture, supply-chain and TLS checks into Artifact Security,
+  and compliance checks into Governance Evidence. Keep the 38 installed skill
+  IDs available and show the replacement when a caller selects a retired package.
+- Add `make test-fast` for quick contributor feedback and share the offline
+  validation runner between local checks and CI.
+- Exercise saved API inventory inputs through the installed offline workflow,
+  including input rejection and redaction in exported evidence.
 
 ### Earlier changes
 

@@ -1079,7 +1079,7 @@
       "criticality": "normal",
       "interactive_authorization_required": false,
       "description": "Offline evidence review for COPS Cybersecurity Compliance & GRC Auditor; analyze supplied local artifacts and disclose coverage limits.",
-      "primary_plugin": "compliance-posture-workbench",
+      "primary_plugin": "governance-evidence-workbench",
       "skills": [
         "compliance-posture-workbench",
         "logging-recommendations",
@@ -1136,7 +1136,7 @@
       "criticality": "normal",
       "interactive_authorization_required": false,
       "description": "Offline evidence review for COPS Cloud Posture Specialist; analyze supplied local artifacts and disclose coverage limits.",
-      "primary_plugin": "cloud-posture-workbench",
+      "primary_plugin": "artifact-security-workbench",
       "skills": [
         "cloud-posture-workbench"
       ],
@@ -1186,7 +1186,7 @@
       "criticality": "normal",
       "interactive_authorization_required": false,
       "description": "Offline evidence review for COPS Supply Chain and CI/CD Specialist; analyze supplied local artifacts and disclose coverage limits.",
-      "primary_plugin": "supply-chain-cicd-workbench",
+      "primary_plugin": "artifact-security-workbench",
       "skills": [
         "supply-chain-cicd-workbench"
       ],
@@ -1336,7 +1336,7 @@
       "criticality": "normal",
       "interactive_authorization_required": false,
       "description": "Offline evidence review for COPS TLS and Crypto Specialist; analyze supplied local artifacts and disclose coverage limits.",
-      "primary_plugin": "tls-crypto-workbench",
+      "primary_plugin": "artifact-security-workbench",
       "skills": [
         "tls-crypto-workbench"
       ],
