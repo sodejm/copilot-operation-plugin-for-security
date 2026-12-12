@@ -21,7 +21,6 @@ from cops.orchestration_store import (
     run_response,
 )
 
-
 PLAN = "a" * 64
 SNAPSHOT = "b" * 64
 EVIDENCE = b'{ "source": "fixture", "value": 1 }'

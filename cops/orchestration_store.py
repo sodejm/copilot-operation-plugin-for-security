@@ -14,9 +14,10 @@ import re
 import secrets
 import sqlite3
 import stat
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from cops.evidence.filesystem import SecureDirectoryError, open_directory_no_symlinks
 
