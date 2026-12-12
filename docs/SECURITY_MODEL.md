@@ -49,7 +49,7 @@ COPS is engineered to safeguard five core assets:
 | :--- | :--- | :--- |
 | **Developer Workstations & CI Runners** | A compromised developer environment or runner can pivot into internal networks and secrets. | We reject arbitrary shell strings, enforce strict input size limits, and require standard-library-only offline runners. |
 | **Credentials & Authority** | Cloud tokens (Azure, AWS, GCP), SSH keys, and API secrets must never be exposed. | No credentials in Git; commands use least privilege; sensitive data is sanitized before entering prompts or reports. |
-| **Telemetry & Sensitive Customer Data** | Audit logs often contain internal IPs, usernames, and customer records. | Analyzers process data offline; reports record metadata and hashes rather than raw evidence prose; outputs use owner-only permissions (`0600`). |
+| **Telemetry & Sensitive Customer Data** | Audit logs often contain internal IPs, usernames, and customer records. | Analyzers process data offline; reports record metadata and hashes rather than raw evidence prose; protected report writers request mode `0600` on POSIX and rely on private directory ACLs on Windows. |
 | **Source Integrity & History** | Contaminated code or poisoned dependencies could slip into production releases. | Automated drift checks (`validate_contract.py`), deterministic generators, and strict CODEOWNERS reviews. |
 | **Agent Decision Context** | Adversaries can use prompt injection to hijack model instructions. | External logs, documents, and tool outputs are treated strictly as data payloads, never as operational authority. |
 
@@ -80,7 +80,7 @@ flowchart TD
 
     subgraph Boundary3["3. Deterministic Tool Execution"]
         Argv["Subprocess Argument Arrays<br/>(No shell=True, no shell injection)"]
-        Perms["Owner-only file permissions (0600)<br/>Private working directories"]
+        Perms["Private working directories<br/>POSIX mode 0600 for protected reports<br/>Operator-managed Windows ACLs"]
     end
 
     subgraph SafeOutputs["4. Auditable Evidence Outputs"]
@@ -149,8 +149,29 @@ The repository includes audit tools (such as `session-usage-audit`) to help team
 
 1. **Completely Local & Static**: Audits read only local Git commits and local files. They make zero network calls and invoke no remote AI models.
 2. **No Transcript Code or Secrets**: Audit summaries record file paths and change metrics, but strip out raw patch bodies, shell commands, and prompts.
-3. **Owner-Only Permissions**: Generated reports are written with restricted permissions (`0600` on POSIX systems), preventing other local users from reading your session metrics. These permissions are access controls, not encryption at rest. Raw execution values are prohibited from persistence. The owner of local evidence and generated reports must apply the engagement's retention and deletion schedule.
+3. **Private Reports**: Keep audit inputs and reports in private directories. Protected report writers request mode `0600` on POSIX. Apply the engagement's retention and deletion schedule to local evidence, generated reports, and copies.
 4. **Guardrail Ignored Patterns**: Local reports (`churn-v*.json`, `*.local.json`) are automatically ignored by Git to prevent accidental commits.
+
+### Private directories on Windows
+
+Before processing sensitive data, select a trusted private directory for the
+inputs and a trusted private parent for new outputs. Verify the effective
+Windows access control lists (ACLs) on the input directory and files, and check
+the output parent's ACL and what a new test file inherits. Grant access to the
+account running COPS and any explicitly authorized identities. Other identities
+must be unable to read or change the evidence, or create or replace output
+entries. Avoid shared or externally writable parents.
+
+The report writers described here rely on inherited permissions. COPS neither
+sets nor verifies a private Windows discretionary ACL (DACL) for those reports.
+Exclusive creation and path checks address file replacement. Protect copies and
+console output separately. File permissions provide access control. At-rest
+encryption and access by the same account or an administrator are separate
+considerations.
+
+The direct Exposure Triage workbench accepts reviewed local bundles within its
+[documented input contract](../plugins/vulnerability-management/exposure-triage-workbench/README.md#supported-inputs).
+The Phase 1 native exposure-triage demo uses a bundled synthetic fixture.
 
 ---
 
