@@ -1,5 +1,5 @@
 {
-  "stage": "plan",
+  "stage": "implementation",
   "request": "Deliver issue #383, a durable, checkout-scoped SQLite run store and versioned orchestration-run and MCP-response JSON schemas. Record plan bindings, handoffs, evidence, and history. Exercise recovery, concurrency, malformed input, isolation, and integrity, then pass the COPS repository gates.",
   "scope": "Expose an offline Python API through cops.orchestration_store.RunStore and publish two schemas under catalog/schemas. Keep the existing cops CLI and retired engine boundary. Defer review automation to #384 and MCP transport to #385. Reconcile #334 and ADR 0002 before any execution feature is considered.",
   "setup": "Use the isolated worktree on codex/issue-383-run-store. Base is origin/main at 1d35bc5a4d2f13b89358027141d19e9b1c895ff0. Refresh live main before delivery. Preserve the registered checkout and the planning commit 080e1ac920359ecd501849aa133f53ad7d493c5d on codex/orchestration-refactor.\n\nFrom the task worktree, use Python 3.14 with the repository requirements installed in a virtual environment. Run make check-prerequisites PYTHON=python3.14. Baseline make check passed at 1d35bc5 with Python 3.14.8, including conformance, the selected offline suite, the isolated installation, and wheel acceptance.",
@@ -62,7 +62,7 @@
       "action": "Document API, threat and recovery boundaries, and local checkout identity in the specification, architecture, threat model, review inventory, and project context. Verify the source and installed wheel API plus catalog schemas with an isolated test. Record absent platform evidence and completed acceptance in this same implementation handoff. Run quick staged validation and the full repository checks, then run named push acceptance against the committed tree before any separately authorized publication.",
       "paths": [
         "specs/orchestration-run-store.spec.md",
-        "docs/ARCHITECTURE.md",
+        "docs/REPOSITORY_LAYOUT.md",
         "docs/THREAT_MODEL.md",
         "docs/security/REVIEW_COVERAGE.md",
         ".specify/project-context.md",
@@ -202,7 +202,7 @@
     }
   ],
   "pending": [
-    "Before implementation, switch to gpt-daybreak-blue-latest at High as recommended by the COPS preflight, or obtain the user's explicit authorization to proceed on the current model.",
-    "Record implementation acceptance and platform results in this handoff. Qualify the POSIX path on macOS and Linux where available and verify safe unsupported-platform behavior without asserting Windows ACL coverage."
+    "All nine focused acceptance and unit selectors pass on the macOS host after the initial missing-module failure. Record the installed wheel and full-gate results at the committed head. Linux and native Windows platform qualification are not available on this host; do not assert their evidence.",
+    "Independent human security review under R-RUN and any later execution authorization remain separate gates."
   ]
 }

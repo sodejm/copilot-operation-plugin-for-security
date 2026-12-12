@@ -12,6 +12,16 @@ evidence boundaries; JSON holds catalogs, manifests, package contracts, schemas,
 fixtures, and examples. The operator path uses only the standard library. Pytest
 and pytest-bdd are contributor dependencies for executable acceptance scenarios.
 
+## Local run persistence
+
+`cops.orchestration_store.RunStore` records bounded handoffs and exact evidence
+bytes in a private SQLite database bound to a caller-supplied checkout and
+snapshot identity. Its versioned run and MCP-response JSON schemas are
+application data contracts. The store does not dispatch agents, implement MCP
+transport, or grant execution authority. See the
+[run-store specification](../specs/orchestration-run-store.spec.md) and
+[retirement decision](../docs/decisions/0002-lab-engine-retirement.md).
+
 The Linux SSH supervisor supports an explicit owner-configured offline-only
 construction path. Its standard scoped mode remains the default; offline mode
 requires the signed offline research profile and cannot configure external scope,
