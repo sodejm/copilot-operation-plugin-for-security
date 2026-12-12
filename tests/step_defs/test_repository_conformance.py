@@ -174,7 +174,7 @@ def aggregate(context):
 @then("the gate returns failure and still runs the scenario suite")
 def aggregate_failed(context):
     assert context["exit"] == 1
-    assert any("pytest" in command for command in context["commands"])
+    assert [sys.executable, "scripts/agent/check_offline_pack.py"] in context["commands"]
 
 
 @given("an aggregate gate with missing test prerequisites")

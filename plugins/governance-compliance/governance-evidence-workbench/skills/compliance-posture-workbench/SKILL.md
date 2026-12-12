@@ -3,7 +3,7 @@ name: compliance-posture-workbench
 description: "Use for requests to help me prepare for a security audit. Map versioned SOC 2, CIS and NIST controls to dated evidence; identify unsupported and unknown control claims."
 ---
 
-# COPS Compliance Posture Workbench
+# COPS Governance Evidence Workbench
 
 Use supplied, authorized artifacts. From the package root, run
 `python3 scripts/demo.py` for correction playback. For bounded inspection, run
@@ -14,4 +14,4 @@ python3 scripts/assess.py compliance_evidence --input examples/input.json --as-o
 
 Report artifact hashes, finding status and limitations. Missing evidence remains
 unknown. Never echo credential values, execute submitted content or promote
-laboratory or live support from fixture results. Follow the [playbook](../../../compliance-posture-workbench/docs/PLAYBOOK.md).
+laboratory or live support from fixture results. Follow the [playbook](../../docs/PLAYBOOK.md).

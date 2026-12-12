@@ -91,8 +91,14 @@ def test_diagnose_packages_all():
     pkg_ids = [p.package_id for p in packages]
     assert "offensive-engagement-workbench" in pkg_ids
     assert "security-logging-advisor" in pkg_ids
-    assert "artifact-security-workbench" not in pkg_ids
-    assert "governance-evidence-workbench" not in pkg_ids
+    assert "artifact-security-workbench" in pkg_ids
+    assert {
+        "cloud-posture-workbench",
+        "supply-chain-cicd-workbench",
+        "tls-crypto-workbench",
+    }.isdisjoint(pkg_ids)
+    assert "compliance-posture-workbench" not in pkg_ids
+    assert "governance-evidence-workbench" in pkg_ids
 
 
 def test_run_diagnostics_report():
@@ -101,14 +107,14 @@ def test_run_diagnostics_report():
     assert isinstance(report, DiagnosticReport)
     assert report.system.is_supported is True
     assert report.capability_truth_passed is True
-    assert report.capability_count == 89
+    assert report.capability_count == 87
     assert len(report.packages) >= 17
     assert report.all_ready is True
 
     # Test serialization
     as_dict = report.to_dict()
     assert as_dict["capability_truth_passed"] is True
-    assert as_dict["capability_count"] == 89
+    assert as_dict["capability_count"] == 87
     assert "system" in as_dict
     assert "tools" in as_dict
     assert "packages" in as_dict
@@ -148,7 +154,7 @@ def test_command_diagnostics_cli(capsys):
     assert "Tool Prerequisites Matrix" in captured
     assert "Plugin Package Workflows" in captured
     assert "Capability Reconciliation" in captured
-    assert "Total Audited Capabilities: 89" in captured
+    assert "Total Audited Capabilities: 87" in captured
 
     # JSON execution
     code_json = command_diagnostics(root=ROOT, as_json=True)
@@ -156,7 +162,7 @@ def test_command_diagnostics_cli(capsys):
     captured_json = capsys.readouterr().out
     data = json.loads(captured_json)
     assert data["capability_truth_passed"] is True
-    assert data["capability_count"] == 89
+    assert data["capability_count"] == 87
 
     # Scoped package execution
     code_pkg = command_diagnostics(root=ROOT, package="offensive-engagement-workbench")

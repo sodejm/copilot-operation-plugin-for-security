@@ -2,9 +2,10 @@
 
 This is the historical record for the expansion release. Its lab commands and evidence paths refer to the archived source at `9193b9fd`. For current interfaces and verification, see the [retirement decision](decisions/0002-lab-engine-retirement.md) and the [offline pack guide](skill-installation.md).
 
-This expansion preserves existing plugin IDs and adds six experimental packages,
-six specialist profiles, and the existing API workbench. The catalog contains 25
-packages, 27 specialist profiles, and 37 canonical scenarios. No production
+The expansion preserved existing plugin IDs and added six experimental packages,
+six specialist profiles, and the existing API workbench. After the Phase 1
+consolidations, the current catalog contains 23 packages, 27 specialist
+profiles, and 37 canonical scenarios. No production
 integration receives `live-validated` status from fixture or laboratory results.
 
 ## Routing clients
@@ -114,6 +115,16 @@ unsupported formats return limitations rather than successful assessments.
 
 ## Reports and readiness
 
+Use `python3 -m cops report artifact` with a capability selector to create a
+`cops.assessment-report/v1` from supplied offline artifacts. Pass the local JSON
+file with `--input` or use `--input -` for standard input. Provide `--as-of`,
+`--report-id`, `--engagement-id`, `--scenario-id`, `--result-id`, and
+`--target` to record the source context and scope. Use `--exclude-target`
+once per excluded target. The command reads only the supplied data and records
+its coverage as imported evidence. The JSON report goes to standard output
+and can contain the supplied record IDs, targets, exclusions, and evidence
+digests. Direct sensitive reports to a private destination.
+
 `python -m cops report export --format sarif|junit|pr-markdown` exports review
 artifacts. The portable gate now requires offline conformance to the bundled,
 hash-pinned official SARIF 2.1.0 schema and the GitHub-supported subset checks;
@@ -162,7 +173,7 @@ New `certificate_chain` and `jwt_verification` artifacts use the optional pinned
 `crypto` extra and explicit local trust. Reports add `verification_results` with
 accepted, rejected or unknown outcomes. A rejection is a local observation,
 not a remote vulnerability. Missing dependencies or trust remain unknown.
-See the [typed contract](../plugins/vulnerability-management/tls-crypto-workbench/docs/CRYPTO_INPUTS.md).
+See the [typed contract](../plugins/vulnerability-management/artifact-security-workbench/docs/CRYPTO_INPUTS.md).
 
 ## Credential pattern coverage
 
@@ -224,3 +235,37 @@ candidate even with an empty DACL; missing owner evidence remains unassessed. De
 unsupported descriptors keep service coverage incomplete; consumers must not
 interpret a missing observation as a corrected host. Existing API inventory and
 replay contracts are unchanged.
+
+## Phase 1 governance evidence package
+
+The package catalog and marketplaces list the **Governance Evidence Workbench**
+under `governance-evidence-workbench`. Update package references and repository
+commands such as `python3 -m cops demo governance-evidence-workbench` to use
+the new ID. The skill ID remains `compliance-posture-workbench` and the
+assessment selector remains `compliance_evidence`.
+
+The package and the Phase 1 skill share the reduced offline assessment runtime.
+The portable commands accept the existing flags, with an optional
+`compliance_evidence` selector before them. The evidence format remains
+`cops.artifact-assessment/v1` and reports retain `cops.assessment-report/v1`
+with imported provenance and explicit target scope.
+
+The Codex and OpenCode installers keep the name
+`cops-compliance-posture-workbench`. Install the refreshed pack into a clean
+skill root. To upgrade in place, back up and move the existing managed skill
+before reinstalling. The installer refuses to overwrite conflicting content.
+
+Existing handoff records retain their original implementation paths and digests. For a handoff accepted before consolidation whose review is still pending, create and accept a new proposal to bind the review to the current skill bytes.
+
+## Phase 1 Artifact Security Workbench
+
+Use `artifact-security-workbench` in package references and marketplace installs
+that previously named the standalone Cloud Posture, Supply Chain or TLS
+workbench. The package retains the `cloud_configuration`, `supply_chain` and
+`transport_identity` assessment selectors. Codex and OpenCode retain their
+existing skill IDs. Assessments and reports continue to consume local evidence
+and preserve their existing schemas.
+
+Run `python3 -m cops demo artifact-security-workbench` for the combined offline
+correction cases. For specialist reviews accepted before consolidation, start a
+new handoff to bind the review to the current implementation and digest.

@@ -68,6 +68,7 @@ private payloads and real identifiers must never be copied into this document.
 | Operator model catalog → offline advisor → host model selection | Catalog records are bounded, untrusted assertions about exact model capabilities, access and supported effort. Advice cannot establish entitlement or authorize a model switch, agent launch or security operation. |
 | Approved scan plan and IP scope → live active scanner → network and durable checkpoint | Target names, DNS answers, scope files, received banners, imported observations, and checkpoint contents are untrusted. The CLI bounds and canonically validates scope, target-list, and offline synthetic fixture JSON before planning or dispatch; an explicitly named fixture must exist and contain an object. The full Cartesian plan must fit the cumulative probe budget and a 131,070-key in-memory materialization cap; the cap does not guarantee that variable-size evidence will fit the checkpoint document limit. The scanner binds TCP and UDP selections, including opted-in DNS queries, plan, and IP scope to a checkpoint; applies one cumulative time/probe budget; and reserves each probe before dispatch. Offline fixtures distinguish TCP and UDP, classify missing or timed-out UDP evidence as unknown, and require exact selected-probe provenance before a positive DNS result. Masscan and Nmap imports accept only TCP and UDP and maintain separate protocol ledgers. UDP sends can affect service state; silence is inconclusive. A generic UDP reply does not identify a service; a matching response to an explicitly selected DNS query identifies only DNS, without authenticating the responder. The scanner retains UDP response length and a hash of a bounded prefix, not the UDP body. For non-TLS TCP, it may retain up to 512 raw banner bytes and a decoded display form in the checkpoint. These bytes can contain sensitive or hostile content and self-reported product claims; operators must protect checkpoint storage and must not treat a banner as authenticated identity or host-OS proof. Uncertain effects stop automatic retries. Lock identity is revalidated immediately after advisory-lock acquisition. Advisory locking cannot prevent a process with the same filesystem authority from replacing the lock pathname later in the run, so operators must protect the checkpoint directory from all other writers for the full controller lifetime. A same-authority local writer can replace both plan and checkpoint, so the engagement controller must protect and independently authorize them. |
 | Handoff proposal → specialist acceptance → auditor completion | A proposed skill ID and capability must resolve to the recipient's registered specialist profile and local skill file; acceptance records the resolved target and checksum. Skeptic review and audit re-resolve the current target. Completion is a reviewed handoff record, not tool execution. |
+| Compliance auditor → Governance Evidence skill | The existing skill ID resolves only through the auditor's registered profile to the package-local skill. Handoff review rechecks the path and digest, and the skill uses the same bounded local evidence runtime as the Phase 1 pack. |
 | Attack Path input → descriptor-anchored report writer → operator-selected output directory | Output paths and concurrent filesystem names remain untrusted; a report set is complete only when the completion marker and recorded hashes validate. |
 | Laboratory operator observation → signed receipt → controller case classification | Execution requires fresh `observed` verification from an explicitly configured provider; `simulated` verification cannot authorize execution. The controller atomically reserves the authorization ID before dispatch, validates the returned identity before treating a result as trusted, and stores exact-byte-hashed evidence in a separately configured owner-only directory. These controls remain inside the local owner's trust boundary. |
 | Plugin demo → source playback / isolated export → semantic acceptance | Every declared synthetic demo runs twice from source and twice from a Git-index export with source-only package files omitted. Acceptance checks the final JSON contract and rejects an exit-zero no-op; it does not establish behavior of an installed release artifact or live integration. |
@@ -94,6 +95,7 @@ private payloads and real identifiers must never be copied into this document.
 | Local asset context and service attack notice registry → bounded offline matcher → applicability report | Asset claims and notice content remain untrusted. Exact allowlists and prerequisite evidence produce conservative classifications, not vulnerability or exploitability findings. The matcher performs no network access or input-directed execution. |
 | Authorized local exposure bundle → intake and evaluator → private report | A bundle can contain asset, owner, subscription, and vulnerability details. The installed skill resolves the package locally and writes a new report in a private operator-selected directory; explicit stdout is limited to synthetic or sanitized data. Intake validation does not establish source completeness or exploitability. |
 | Caller-supplied engagement, plan, run, finding, and evidence records → offline assessment report → operator | All records and free text are untrusted. Contract and semantic checks constrain scope, provenance, evidence links, and coverage claims; hashes establish internal integrity, not source authenticity or authorized execution. Reports can still disclose identifiers or repeat false source assertions. |
+| Caller-selected JSON file or stdin → offline artifact report → stdout | The repository CLI, portable package, and installed launcher read bounded JSON with the caller's filesystem permissions. Caller-supplied record IDs, included and excluded targets, and evidence digests can appear in stdout. Validation checks consistency and preserves imported coverage limits. Source identity, scope authorization, and deployed state require independent evidence. Direct sensitive output to a private destination. |
 | Operator-supplied reproduction plan and local artifacts → offline preflight → private report | Plan fields, HTTPS source URIs, acquisition receipts, artifact bytes, version claims, and lab references are untrusted declarations. Descriptor-relative, no-follow reads and bounded streaming hashes check local consistency; they do not authenticate sources, authorize execution, or bind bytes after preflight. The report is a local metadata result, not lab evidence. |
 
 ### Native offline skill pack
@@ -111,10 +113,11 @@ subsets for mixed IR and AD workflows. IR review checks a saved plan's hash and
 expiry without executing or issuing approvals; AD inventory rejects path queries.
 Saved threat-intelligence claims do not trigger provider calls. Sentinel and SOC
 facets disclose shared evaluators, and evidence hashes establish consistency,
-not independent corroboration or source authenticity. Public CLI and MCP routes
-select fixed runnable workflows; user text cannot select modules, commands or
-arbitrary evidence paths. Native qualification proves discovery and local
-help/demo execution for the measured host versions, not live-provider behavior.
+not independent corroboration or source authenticity. The CLI and MCP workflow
+routers select from fixed runnable workflows and their declared evidence paths.
+The explicit artifact report command accepts the operator-selected input described
+above. Native qualification measures discovery and local help/demo execution on
+the tested host versions.
 
 ### Discovery live execution boundary
 
@@ -865,7 +868,9 @@ include private keys, expand parsing work, or manipulate time and client identit
 The registered verifier bounds bytes, chains and key sets; rejects ambiguous keys
 and unsupported algorithms; requires explicit trust and assessment time; and uses
 a pinned cryptographic library. Client certificates also require an explicit
-fingerprint allowlist. Results expose fingerprints and fixed codes only.
+fingerprint allowlist. The verifier returns derived fingerprints and fixed
+status and reason codes. The adapted report also includes supplied artifact IDs
+and evidence digests.
 Caller-supplied trust and clocks are not authenticated, and local acceptance does
 not establish revocation status or deployed behavior. No token-controlled URL,
 issuer discovery, AIA or revocation endpoint is fetched. Correction tests and

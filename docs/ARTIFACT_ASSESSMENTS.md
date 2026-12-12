@@ -69,7 +69,7 @@ Install the optional repository extra with `python3 -m pip install '.[crypto]'`
 in the configured environment. Exported packages require `cryptography==50.0.2`.
 The registered `cryptographic-verification/v1` adapter is limited to 256 KiB per
 artifact and performs no key, intermediate, issuer or revocation discovery.
-See the [typed input contract](../plugins/vulnerability-management/tls-crypto-workbench/docs/CRYPTO_INPUTS.md).
+See the [typed input contract](../plugins/vulnerability-management/artifact-security-workbench/docs/CRYPTO_INPUTS.md).
 
 Typed verification emits content-free `verification_results` with `accepted`,
 `rejected` or `unknown` status, a bounded reason code and public-key/certificate
