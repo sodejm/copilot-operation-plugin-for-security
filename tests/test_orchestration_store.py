@@ -127,6 +127,9 @@ def test_invalid_ids_and_payloads_leave_storage_unchanged(store):
 def test_unsafe_storage_is_rejected(store, tmp_path):
     run = store.create_run(PLAN)
     db_path = _db_path(store, run["run_id"])
+    assert tmp_path.stat().st_mode & 0o077 == 0
+    # The private pytest root contains this deliberately unsafe test file.
+    # codeql[py/overly-permissive-file]
     os.chmod(db_path, 0o644)
     with pytest.raises(RunStoreError):
         store.read_run(run["run_id"])
@@ -139,6 +142,8 @@ def test_unsafe_storage_is_rejected(store, tmp_path):
         store.read_run(run["run_id"])
     assert sentinel.read_text() == "intact"
     journal.unlink()
+    # The private pytest root contains this deliberately unsafe test directory.
+    # codeql[py/overly-permissive-file]
     os.chmod(db_path.parent, 0o755)
     with pytest.raises(RunStoreError):
         store.read_run(run["run_id"])
