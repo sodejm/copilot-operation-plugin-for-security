@@ -18,6 +18,8 @@ sys.path.insert(0, str(ROOT / "scripts" / "agent"))
 import check as gate
 import check_prerequisites as prerequisites
 
+from scripts.agent import check_offline_pack
+
 
 class PrerequisiteTests(unittest.TestCase):
     def setUp(self):
@@ -179,6 +181,49 @@ class PrerequisiteTests(unittest.TestCase):
             self.assertEqual(gate.main(), 1)
         syntax.assert_not_called()
         run.assert_not_called()
+
+    def test_push_gate_coverage_option_runs_root_tests_once_with_its_policy(self):
+        with (
+            patch.object(gate, "check_prerequisites", return_value=True),
+            patch.object(gate, "validate_python", return_value=True),
+            patch.object(gate, "run", return_value=True) as run,
+        ):
+            self.assertEqual(gate.main(coverage=True), 0)
+        commands = [call.args[0] for call in run.call_args_list]
+        offline = "scripts/agent/check_offline_pack.py"
+        wheel = [sys.executable, "tools/check_offline_wheel.py", "--wheel-dir", "dist"]
+        self.assertIn(wheel, commands)
+        self.assertEqual(
+            [command for command in commands if offline in command],
+            [
+                [sys.executable, offline, "--coverage"],
+            ],
+        )
+        self.assertEqual(commands[-1], [sys.executable, offline, "--coverage"])
+
+    def test_push_gate_coverage_option_skips_report_after_failed_root_tests(self):
+        commands = []
+
+        def run(command):
+            if command[1:] == ["scripts/agent/check_offline_pack.py", "--coverage"]:
+                return check_offline_pack.main(coverage=True) == 0
+            return True
+
+        def run_pytest(command, **_kwargs):
+            commands.append(command)
+            return subprocess.CompletedProcess(command, 1 if len(commands) == 1 else 0)
+
+        with (
+            patch.object(gate, "check_prerequisites", return_value=True),
+            patch.object(gate, "validate_python", return_value=True),
+            patch.object(gate, "run", side_effect=run),
+            patch.object(check_offline_pack.subprocess, "run", side_effect=run_pytest),
+        ):
+            self.assertEqual(gate.main(coverage=True), 1)
+        self.assertEqual(
+            [command[1:4] for command in commands],
+            [["-m", "coverage", "run"], ["-m", "coverage", "run"]],
+        )
 
 
 if __name__ == "__main__":

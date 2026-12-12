@@ -40,6 +40,15 @@ scanner overrides are removed, but PATH, HOME and SSH agent access remain truste
 Local hooks are bypassable, so CI remains required. Installation, prerequisites,
 recovery and coverage limits are documented in `docs/LOCAL_PUSH_GATE.md`.
 
+## Full pytest coverage
+
+The full COPS profile runs the named acceptance cases before `make check-full`.
+The full test suite collects the default pytest selection in two disjoint
+processes. The first process runs the regular tests. The installed-runtime
+self-containment test runs in a separate process and appends its branch coverage
+to the same data. Both processes apply the existing temporary-source omissions.
+After both processes pass, the gate prints one coverage.py text report.
+
 ## Draft pull requests
 
 A push exclusively to `codex/draft/` on the canonical repository may defer the

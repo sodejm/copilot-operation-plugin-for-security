@@ -1,0 +1,121 @@
+{
+  "stage": "implementation",
+  "request": "Refresh PR 367 against main, remove duplicate local pytest execution, and time the complete gate on the refreshed commit.",
+  "scope": "Change the full local COPS push profile, including review promotion. Keep the shared hosted and ordinary local offline runner available as before.",
+  "setup": "Use the reviewed installed push gate, Python 3.14, the pinned validation dependencies, and the scanners named in docs/LOCAL_PUSH_GATE.md.",
+  "constraints": "Keep the named handoff acceptance, the isolated runtime-install check, wheel validation, and both temporary-source coverage omissions. Keep draft routing and hosted requirements in force.",
+  "steps": [
+    {
+      "action": "Route the full profile through make check-full after named acceptance and use the selected interpreter.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "tests/test_local_push_gate.py",
+        "Makefile",
+        "scripts/agent/check.py",
+        "tests/test_check_prerequisites.py"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_check_prerequisites.py tests/test_local_push_gate.py::PolicyTests",
+        "expected": "The full route adds one aggregate command, the installed wheel check precedes coverage, and the draft route retains named acceptance and dependency scanning."
+      }
+    },
+    {
+      "action": "Partition full pytest coverage around the isolated install case, then print the combined text report.",
+      "paths": [
+        "scripts/agent/check_offline_pack.py",
+        "tests/test_check_offline_pack.py",
+        "docs/LOCAL_PUSH_GATE.md",
+        "specs/local-push-gate.spec.md"
+      ],
+      "verify": {
+        "command": "python -m pytest -q tests/test_check_offline_pack.py",
+        "expected": "The full test groups use both source omissions. The isolated group appends its measured branches, and the report runs only after both groups pass."
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "kind": "success",
+      "entrypoint": "make check-full",
+      "given": "The standard profile has passed its named acceptance cases.",
+      "when": "Run the aggregate repository check with coverage.",
+      "then": "The wheel is validated before the single invocation of the full partitioned coverage runner.",
+      "paths": [
+        "Makefile",
+        "scripts/agent/check.py",
+        "tests/test_check_prerequisites.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_check_prerequisites.py::PrerequisiteTests::test_push_gate_coverage_option_runs_root_tests_once_with_its_policy"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "make check-full",
+      "given": "The regular root pytest group fails.",
+      "when": "Run the aggregate repository check with coverage.",
+      "then": "The isolated group still runs, the coverage report is skipped, and the aggregate command fails.",
+      "paths": [
+        "Makefile",
+        "scripts/agent/check.py",
+        "tests/test_check_prerequisites.py",
+        "scripts/agent/check_offline_pack.py",
+        "tests/test_check_offline_pack.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_check_prerequisites.py::PrerequisiteTests::test_push_gate_coverage_option_skips_report_after_failed_root_tests"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "python scripts/agent/check_offline_pack.py --coverage",
+      "given": "Both test groups pass.",
+      "when": "Run full pytest with branch coverage.",
+      "then": "The complementary selections execute in separate processes with matching omissions and produce one combined text report.",
+      "paths": [
+        "scripts/agent/check_offline_pack.py",
+        "tests/test_check_offline_pack.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_check_offline_pack.py::test_coverage_runs_disjoint_groups_before_one_report"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "python scripts/agent/check_offline_pack.py --coverage",
+      "given": "A test group or the coverage report exits with an error.",
+      "when": "Run the full coverage command.",
+      "then": "The command fails, and a report is produced only if both test groups pass.",
+      "paths": [
+        "scripts/agent/check_offline_pack.py",
+        "tests/test_check_offline_pack.py"
+      ],
+      "runner": "pytest",
+      "test": "tests/test_check_offline_pack.py::test_coverage_propagates_test_and_report_failures"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "COPS full and draft push profiles",
+      "given": "The same change is validated under each profile.",
+      "when": "Compare the draft and full command selection.",
+      "then": "Only the full suite is deferred for the draft. Named acceptance and dependency scanning run in both.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "tests/test_local_push_gate.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_local_push_gate.py::PolicyTests::test_draft_defers_only_the_full_suite"
+    },
+    {
+      "kind": "boundary",
+      "entrypoint": "COPS full push profile",
+      "given": "The selected Python path contains spaces.",
+      "when": "Invoke the full suite from the gate.",
+      "then": "Make receives the selected interpreter as one argument.",
+      "paths": [
+        "tools/push_gate/checks.py",
+        "tests/test_local_push_gate.py"
+      ],
+      "runner": "unittest",
+      "test": "tests/test_local_push_gate.py::PolicyTests::test_full_suite_passes_the_selected_python_to_make"
+    }
+  ],
+  "pending": []
+}

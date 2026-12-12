@@ -31,7 +31,16 @@ do not reuse older tools through a PATH override or relax scanner enforcement.
 
 Python >=3.14, uv, make; requirements.txt.
 
-make check; branch-wide issue coverage; repository-wide Ruff lint and branch-changed Python formatting (matching the existing lint-only CI and avoiding unrelated formatting churn); pytest with branch coverage report; pip-audit.
+The full profile runs named session-plan acceptance and `make check-full`. The
+latter runs the repository checks and installed wheel validation, then runs the
+full pytest selection under branch coverage. The installed-runtime test runs in
+its own pytest process and appends to the same coverage data. Both processes
+exclude temporary source copies. A single coverage.py text report follows two
+successful runs. The full profile also runs branch-wide issue coverage,
+repository-wide Ruff lint, branch-changed Python formatting, and pip-audit.
+
+`make check` and hosted offline validation continue to use the two explicit
+offline test groups.
 
 Every profile also validates the gate with Ruff lint/format and its disposable Git regression tests, checks whitespace, and runs the scanners before dependency installation or generated build artifacts. Checks never apply automatic fixes, stage, commit or push. Builds, dependency downloads and generated files stay in disposable snapshots or tool caches. Canonical tools may use caches outside the snapshot.
 
