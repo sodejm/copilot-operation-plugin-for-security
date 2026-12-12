@@ -67,6 +67,8 @@
         "docs/security/REVIEW_COVERAGE.md",
         ".specify/project-context.md",
         "tests/test_orchestration_store.py",
+        "tools/installed_orchestration_store_smoke.py",
+        "tools/check_offline_wheel.py",
         "docs/session-plans/issue-383-run-store.json"
       ],
       "verify": {
@@ -93,7 +95,7 @@
     {
       "kind": "success",
       "entrypoint": "RunStore.read_run and the bundled JSON Schema contracts",
-      "given": "An installed wheel, a synthetic successful snapshot and a public error payload.",
+      "given": "Source run payloads, a synthetic successful snapshot and a public error payload.",
       "when": "Resolve schemas under cops.catalog.ROOT and validate the generated payloads.",
       "then": "Both v1 documents validate. Mixed success/error branches, extra fields, and unknown contract versions are rejected.",
       "paths": [
@@ -104,6 +106,19 @@
       ],
       "runner": "pytest",
       "test": "tests/test_orchestration_store.py::test_versioned_payloads_match_bundled_schemas"
+    },
+    {
+      "kind": "success",
+      "entrypoint": "Installed RunStore and bundled JSON Schema files",
+      "given": "A freshly built wheel installed without dependencies in an isolated virtual environment outside the checkout on a qualified POSIX host.",
+      "when": "Create and append a synthetic run, reopen it, and resolve the two schema files through the installed package.",
+      "then": "The installed API preserves exact evidence and response shapes, both v1 schema files are present, and the import originates in the virtual environment.",
+      "paths": [
+        "tools/installed_orchestration_store_smoke.py",
+        "tools/check_offline_wheel.py"
+      ],
+      "runner": "make check",
+      "test": "tools/check_offline_wheel.py -> tools/installed_orchestration_store_smoke.py"
     },
     {
       "kind": "boundary",
